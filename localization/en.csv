@@ -25,3 +25,6 @@ ENEMY_ORC_WARRIOR_NAME,Orc Warrior
 ENEMY_ORC_WARRIOR_DESC,An axe-wielding brute who hacks through anything in his way.
 ENEMY_REACHED_BASE,An enemy broke through to the base!
 DEBUG_SPAWN_HINT,Debug: keys 1–5 spawn an orc on a lane
+RESOURCE_NATURE_ENERGY,Nature Energy
+NOT_ENOUGH_RESOURCE,Not enough %s
+CARD_RECHARGING,This card is still recharging

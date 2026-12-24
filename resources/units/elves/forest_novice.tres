@@ -1,7 +1,7 @@
 [gd_resource type="Resource" script_class="UnitData" format=3]
 
 [ext_resource type="Script" path="res://scripts/core/unit_data.gd" id="1_unit"]
-[ext_resource type="PackedScene" path="res://scenes/units/defenders/defender_base.tscn" id="2_scene"]
+[ext_resource type="PackedScene" path="res://scenes/units/defenders/forest_novice.tscn" id="2_scene"]
 
 [resource]
 script = ExtResource("1_unit")
@@ -15,6 +15,9 @@ attack_range = 0.0
 resource_cost = 50
 cooldown = 7.5
 unit_role = &"economy"
+production_amount = 25
+production_interval = 24.0
+first_production_delay = 7.0
 special_ability = &"produce_resource"
 character_scene = ExtResource("2_scene")
 placeholder_style = &"elf_caster"

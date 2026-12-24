@@ -25,3 +25,6 @@ ENEMY_ORC_WARRIOR_NAME,Орк-воин
 ENEMY_ORC_WARRIOR_DESC,"Громила с топором, прорубающий всё на своём пути."
 ENEMY_REACHED_BASE,Враг прорвался к базе!
 DEBUG_SPAWN_HINT,Отладка: клавиши 1–5 выпускают орка на линию
+RESOURCE_NATURE_ENERGY,Энергия природы
+NOT_ENOUGH_RESOURCE,Недостаточно ресурса: %s
+CARD_RECHARGING,Карточка ещё перезаряжается

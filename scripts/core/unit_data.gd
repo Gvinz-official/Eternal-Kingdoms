@@ -22,6 +22,14 @@ const ROLES: Array[StringName] = [
 @export_group("Behaviour")
 @export var unit_role: StringName
 
+@export_group("Economy")
+## Resource produced per cycle by a ResourceProducer component (0 = none).
+@export var production_amount: int = 0
+## Seconds between productions.
+@export var production_interval: float = 0.0
+## Seconds before the first production after placement.
+@export var first_production_delay: float = 0.0
+
 
 ## Returns a list of human-readable problems; an empty list means valid.
 func validate() -> PackedStringArray:
@@ -35,4 +43,10 @@ func validate() -> PackedStringArray:
 		errors.append("%s: cooldown must not be negative" % label)
 	if not ROLES.has(unit_role):
 		errors.append("%s: unknown unit_role '%s'" % [label, unit_role])
+	if production_amount < 0 or production_interval < 0.0 or first_production_delay < 0.0:
+		errors.append("%s: production values must not be negative" % label)
+	if production_amount > 0 and production_interval <= 0.0:
+		errors.append("%s: production_interval must be positive when producing" % label)
+	if unit_role == &"economy" and production_amount <= 0:
+		errors.append("%s: an economy unit must produce resource" % label)
 	return errors

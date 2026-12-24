@@ -20,6 +20,10 @@ extends Resource
 @export var secondary_color: Color = Color.GRAY
 @export var accent_color: Color = Color.GOLD
 
+@export_group("Economy")
+## Battle economy used when the player plays this faction.
+@export var economy: EconomyConfig
+
 @export_group("Army")
 ## Every defender the faction can ever field, in card order.
 @export var units: Array[UnitData] = []
@@ -52,6 +56,10 @@ func validate() -> PackedStringArray:
 		errors.append("%s: display_name is empty" % label)
 	if is_playable and units.is_empty():
 		errors.append("%s: a playable faction needs at least one unit" % label)
+	if is_playable and economy == null:
+		errors.append("%s: a playable faction needs an economy" % label)
+	if economy != null:
+		errors.append_array(economy.validate())
 	var seen := {}
 	for unit in units:
 		if unit == null:

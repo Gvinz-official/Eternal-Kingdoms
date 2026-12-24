@@ -11,6 +11,12 @@
 [ext_resource type="Script" path="res://scripts/managers/enemy_manager.gd" id="9_enemies"]
 [ext_resource type="Script" path="res://scripts/battle/debug_spawner.gd" id="10_debug"]
 [ext_resource type="Resource" path="res://resources/enemies/orcs/orc_warrior.tres" id="11_orc"]
+[ext_resource type="Script" path="res://scripts/managers/resource_manager.gd" id="12_resources"]
+[ext_resource type="Script" path="res://scripts/economy/card_deck.gd" id="13_deck"]
+[ext_resource type="Script" path="res://scripts/battle/deployment.gd" id="14_deployment"]
+[ext_resource type="Script" path="res://scripts/economy/resource_drop_spawner.gd" id="15_drops"]
+[ext_resource type="Script" path="res://scripts/economy/pickup_manager.gd" id="16_pickups"]
+[ext_resource type="PackedScene" path="res://scenes/battle/resource_pickup.tscn" id="17_pickup"]
 
 [node name="Battle" type="Node2D"]
 process_mode = 3
@@ -48,11 +54,37 @@ combat = NodePath("../../Combat")
 [node name="Projectiles" type="Node2D" parent="Field"]
 z_index = 5
 
+[node name="Pickups" type="Node2D" parent="Field" node_paths=PackedStringArray("grid", "resources")]
+z_index = 10
+script = ExtResource("16_pickups")
+pickup_scene = ExtResource("17_pickup")
+grid = NodePath("../Grid")
+resources = NodePath("../../Economy/Resources")
+
 [node name="Combat" type="Node" parent="." node_paths=PackedStringArray("grid", "projectile_layer")]
 process_mode = 1
 script = ExtResource("8_combat")
 grid = NodePath("../Field/Grid")
 projectile_layer = NodePath("../Field/Projectiles")
+
+[node name="Economy" type="Node" parent="."]
+process_mode = 1
+
+[node name="Resources" type="Node" parent="Economy"]
+script = ExtResource("12_resources")
+
+[node name="Deck" type="Node" parent="Economy"]
+script = ExtResource("13_deck")
+
+[node name="Deployment" type="Node" parent="Economy" node_paths=PackedStringArray("units", "resources", "deck")]
+script = ExtResource("14_deployment")
+units = NodePath("../../Field/Units")
+resources = NodePath("../Resources")
+deck = NodePath("../Deck")
+
+[node name="SkyDrops" type="Node" parent="Economy" node_paths=PackedStringArray("pickups")]
+script = ExtResource("15_drops")
+pickups = NodePath("../../Field/Pickups")
 
 [node name="DebugSpawner" type="Node" parent="." node_paths=PackedStringArray("enemies")]
 process_mode = 1

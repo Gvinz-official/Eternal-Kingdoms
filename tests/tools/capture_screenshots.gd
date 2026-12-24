@@ -71,6 +71,21 @@ func _run() -> void:
 	await create_timer(12.0).timeout
 	Engine.time_scale = 1.0
 	await _save("battle_combat_late%s.png" % suffix)
+	battle.free()
+
+	# Economy: resource counter, recharging/unaffordable cards, pickups.
+	battle = load("res://scenes/battle/battle.tscn").instantiate()
+	root.add_child(battle)
+	await process_frame
+	battle.deployment.deploy(novice, Vector2i(0, 1))
+	battle.deployment.deploy(novice, Vector2i(0, 3))  # refused: still recharging
+	battle.pickups.spawn_produced(25, battle.grid.cell_to_global(Vector2i(0, 1)))
+	battle.pickups.spawn_sky_drop(25, 4)
+	battle.pickups.spawn_sky_drop(25, 6)
+	Engine.time_scale = 4.0
+	await create_timer(2.0).timeout
+	Engine.time_scale = 1.0
+	await _save("battle_economy%s.png" % suffix)
 	quit()
 
 

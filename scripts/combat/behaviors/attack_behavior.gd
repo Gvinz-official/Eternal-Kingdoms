@@ -1,5 +1,5 @@
 class_name AttackBehavior
-extends Node
+extends CombatantComponent
 ## Base attack component. A combatant gets its attacks by having one or more
 ## AttackBehavior children, so attack logic never lives in the unit script.
 ##
@@ -24,12 +24,8 @@ var _target: Combatant
 var _active := true
 
 
-func get_combatant() -> Combatant:
-	return get_parent() as Combatant
-
-
 ## Copies the stats this behaviour needs. Called by the owning combatant.
-func configure(stats: CombatantData) -> void:
+func configure(stats: CombatantData) -> void:  # override
 	_stats = stats
 	damage = stats.damage
 	attack_speed = stats.attack_speed
@@ -45,7 +41,7 @@ func get_target() -> Combatant:
 
 
 ## Permanently disables the behaviour (owner died or left the field).
-func stop() -> void:
+func stop() -> void:  # override
 	_active = false
 	_target = null
 	set_physics_process(false)

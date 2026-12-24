@@ -3,7 +3,7 @@ extends Node2D
 ## Base for everything that fights on the field (defenders and enemies).
 ##
 ## Holds lane, health and presentation, registers itself with the
-## CombatManager and hosts behaviour components ([AttackBehavior] children).
+## CombatManager and hosts behaviour components ([CombatantComponent] children).
 ## Combat rules live in CombatManager and in the behaviours, not here.
 
 signal died(combatant: Combatant)
@@ -45,6 +45,14 @@ func is_alive() -> bool:
 	return is_inside_tree() and not _dying and not health.is_dead
 
 
+func get_components() -> Array[CombatantComponent]:
+	var result: Array[CombatantComponent] = []
+	for child in get_children():
+		if child is CombatantComponent:
+			result.append(child)
+	return result
+
+
 func get_behaviors() -> Array[AttackBehavior]:
 	var result: Array[AttackBehavior] = []
 	for child in get_children():
@@ -62,8 +70,8 @@ func _ready() -> void:
 	var bar := get_node_or_null("HealthBar") as HealthBar
 	if bar != null:
 		bar.bind(health)
-	for behavior in get_behaviors():
-		behavior.configure(stats)
+	for component in get_components():
+		component.configure(stats)
 	if combat != null:
 		combat.register(self)
 
@@ -77,8 +85,8 @@ func notify_damaged(info: DamageInfo) -> void:
 
 func _on_health_died() -> void:
 	_dying = true
-	for behavior in get_behaviors():
-		behavior.stop()
+	for component in get_components():
+		component.stop()
 	died.emit(self)
 	# The combatant is already out of the fight; the fade is only cosmetic.
 	var tween := create_tween()

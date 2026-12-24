@@ -1,16 +1,23 @@
 class_name UnitCard
 extends Button
-## A deployable unit card: portrait, name and cost.
-## Availability and cooldown display are added with the economy (Stage 3).
+## A deployable unit card: portrait, name, cost, availability and recharge.
 
 signal card_pressed(unit: UnitData)
 
+const COST_COLOR := Color(0.55, 0.95, 0.75)
+const COST_COLOR_UNAFFORDABLE := Color(1.0, 0.42, 0.38)
+const UNAVAILABLE_TINT := Color(0.55, 0.55, 0.6)
+
 var unit: UnitData
+
+var _affordable := true
+var _cooldown_ratio := 0.0
 
 @onready var _portrait: UnitPortrait = %Portrait
 @onready var _name_label: Label = %NameLabel
 @onready var _cost_label: Label = %CostLabel
 @onready var _selection_frame: Panel = %SelectionFrame
+@onready var _cooldown_shade: CooldownShade = %CooldownShade
 
 
 func setup(unit_data: UnitData) -> void:
@@ -23,6 +30,23 @@ func _ready() -> void:
 	pressed.connect(func() -> void: card_pressed.emit(unit))
 	set_selected(false)
 	_refresh()
+
+
+## Updates the availability display: dimmed when the unit cannot be bought,
+## with a shrinking curtain while the card recharges.
+func set_availability(affordable: bool, cooldown_ratio: float) -> void:
+	if affordable == _affordable and is_equal_approx(cooldown_ratio, _cooldown_ratio):
+		return
+	_affordable = affordable
+	_cooldown_ratio = cooldown_ratio
+	_cooldown_shade.ratio = cooldown_ratio
+	_cost_label.add_theme_color_override(&"font_color",
+		COST_COLOR if affordable else COST_COLOR_UNAFFORDABLE)
+	modulate = Color.WHITE if is_available() else UNAVAILABLE_TINT
+
+
+func is_available() -> bool:
+	return _affordable and _cooldown_ratio <= 0.0
 
 
 func set_selected(selected: bool) -> void:

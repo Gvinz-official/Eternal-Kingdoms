@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://scripts/ui/unit_card.gd" id="1_card"]
 [ext_resource type="Script" path="res://scripts/ui/unit_portrait.gd" id="2_portrait"]
+[ext_resource type="Script" path="res://scripts/ui/cooldown_shade.gd" id="3_shade"]
 
 [sub_resource type="StyleBoxFlat" id="card_normal"]
 content_margin_left = 4.0
@@ -103,6 +104,21 @@ layout_mode = 2
 theme_override_colors/font_color = Color(0.55, 0.95, 0.75, 1)
 theme_override_font_sizes/font_size = 16
 horizontal_alignment = 1
+
+[node name="CooldownShade" type="Control" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 2.0
+offset_top = 2.0
+offset_right = -2.0
+offset_bottom = -3.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("3_shade")
 
 [node name="SelectionFrame" type="Panel" parent="."]
 unique_name_in_owner = true

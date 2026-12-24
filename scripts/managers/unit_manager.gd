@@ -10,6 +10,8 @@ extends Node2D
 signal unit_placed(defender: Defender, cell: Vector2i)
 signal unit_removed(defender: Defender, cell: Vector2i)
 signal placement_failed(result: PlacementResult, cell: Vector2i)
+## Forwarded from ResourceProducer components of placed defenders.
+signal resource_produced(amount: int, origin: Vector2)
 
 enum PlacementResult {
 	OK,
@@ -58,6 +60,9 @@ func place_unit(unit_data: UnitData, cell: Vector2i) -> Defender:
 	defender.combat = combat
 	defender.position = to_local(grid.cell_to_global(cell))
 	grid.occupy(cell, defender)
+	for component in defender.get_children():
+		if component is ResourceProducer:
+			(component as ResourceProducer).resource_produced.connect(resource_produced.emit)
 	defender.died.connect(_on_defender_died)
 	defender.tree_exiting.connect(_on_defender_exiting.bind(defender, cell))
 	add_child(defender)

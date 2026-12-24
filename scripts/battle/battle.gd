@@ -19,6 +19,11 @@ var selected_unit: UnitData
 @onready var units: UnitManager = $Field/Units
 @onready var enemies: EnemyManager = $Field/Enemies
 @onready var combat: CombatManager = $Combat
+@onready var resources: ResourceManager = $Economy/Resources
+@onready var deck: CardDeck = $Economy/Deck
+@onready var deployment: Deployment = $Economy/Deployment
+@onready var sky_drops: ResourceDropSpawner = $Economy/SkyDrops
+@onready var pickups: PickupManager = $Field/Pickups
 @onready var debug_spawner: DebugSpawner = get_node_or_null("DebugSpawner")
 @onready var hud: BattleHud = $HUD
 
@@ -29,7 +34,18 @@ func _ready() -> void:
 	assert(faction != null, "Battle: no faction selected")
 	background.cell_size = grid.cell_size
 
-	hud.setup(faction.units)
+	var economy := faction.economy
+	resources.amount_changed.connect(hud.set_resource_amount)
+	resources.setup(economy)
+	hud.set_resource_amount(resources.get_amount())
+	pickups.config = economy
+	pickups.collect_target_provider = hud.get_resource_anchor_global
+	sky_drops.setup(economy)
+	units.resource_produced.connect(_on_resource_produced)
+	enemies.enemy_killed.connect(_on_enemy_killed)
+	deployment.deployment_failed.connect(_on_deployment_failed)
+
+	hud.setup(faction.units, deployment, economy)
 	hud.card_pressed.connect(_on_card_pressed)
 	hud.pause_requested.connect(set_paused.bind(true))
 	hud.resume_requested.connect(set_paused.bind(false))
@@ -52,6 +68,7 @@ func select_unit(unit: UnitData) -> void:
 func set_paused(paused: bool) -> void:
 	get_tree().paused = paused
 	grid.input_enabled = not paused
+	pickups.input_enabled = not paused
 	hud.set_pause_menu_visible(paused)
 
 
@@ -60,7 +77,7 @@ func try_place_selected(cell: Vector2i) -> Defender:
 	if selected_unit == null:
 		hud.show_message("HINT_SELECT_CARD")
 		return null
-	var defender := units.place_unit(selected_unit, cell)
+	var defender := deployment.deploy(selected_unit, cell)
 	if defender != null:
 		select_unit(null)
 	return defender
@@ -89,7 +106,38 @@ func _on_back_requested() -> void:
 
 
 func _on_card_pressed(unit: UnitData) -> void:
-	select_unit(null if selected_unit == unit else unit)
+	if selected_unit == unit:
+		select_unit(null)
+		return
+	var state := deployment.get_card_state(unit)
+	if state != Deployment.Result.OK:
+		_show_deployment_problem(state)
+		return
+	select_unit(unit)
+
+
+func _on_deployment_failed(result: Deployment.Result, _unit: UnitData, _cell: Vector2i) -> void:
+	# PLACEMENT_REFUSED is explained by UnitManager.placement_failed.
+	if result != Deployment.Result.PLACEMENT_REFUSED:
+		_show_deployment_problem(result)
+
+
+func _show_deployment_problem(result: Deployment.Result) -> void:
+	match result:
+		Deployment.Result.ON_COOLDOWN:
+			hud.show_message("CARD_RECHARGING")
+		Deployment.Result.NOT_ENOUGH_RESOURCE:
+			hud.show_message(tr("NOT_ENOUGH_RESOURCE") % tr(faction.economy.display_name))
+
+
+func _on_resource_produced(amount: int, origin: Vector2) -> void:
+	pickups.spawn_produced(amount, origin)
+
+
+func _on_enemy_killed(enemy: Enemy) -> void:
+	var reward := roundi(enemy.data.reward * faction.economy.kill_reward_multiplier)
+	if reward > 0:
+		resources.add(reward)
 
 
 func _on_cell_pressed(cell: Vector2i) -> void:

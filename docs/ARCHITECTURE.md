@@ -53,8 +53,14 @@ Battle (Node2D, battle.gd, process: ALWAYS)      — координатор
 │   │   └── Overlay (GridOverlay)                — подсветка, предпросмотр
 │   ├── Units (UnitManager, y-sort)              — защитники
 │   ├── Enemies (EnemyManager, y-sort)           — враги
-│   └── Projectiles (Node2D, z 5)                — пулы снарядов
+│   ├── Projectiles (Node2D, z 5)                — пулы снарядов
+│   └── Pickups (PickupManager, z 10)            — сферы ресурса, сбор нажатием
 ├── Combat (CombatManager, PAUSABLE)             — реестры линий, урон, снаряды
+├── Economy (PAUSABLE)
+│   ├── Resources (ResourceManager)              — счёт боевого ресурса
+│   ├── Deck (CardDeck)                          — перезарядка карточек
+│   ├── Deployment                               — правило покупки юнита
+│   └── SkyDrops (ResourceDropSpawner)           — сферы с неба
 ├── DebugSpawner (только debug-сборки)           — клавиши 1–5: орк на линию
 └── HUD (BattleHud, CanvasLayer, process: ALWAYS) — карточки, сообщения, пауза
 ```
@@ -62,10 +68,24 @@ Battle (Node2D, battle.gd, process: ALWAYS)      — координатор
 Поток размещения:
 
 ```
-UnitCard.pressed → BattleHud.card_pressed → Battle.select_unit()
-GridManager.cell_pressed → Battle.try_place_selected()
-   → UnitManager.place_unit() → can_place() → instantiate UnitData.character_scene
-   → GridManager.occupy() → unit_placed / placement_failed → HUD.show_message()
+UnitCard.pressed → BattleHud.card_pressed → Battle: Deployment.get_card_state()
+   (перезарядка? хватает ресурса?) → Battle.select_unit()
+GridManager.cell_pressed → Battle.try_place_selected() → Deployment.deploy():
+   get_card_state → UnitManager.place_unit() (клетка) → только при успехе:
+   ResourceManager.try_spend(cost) → CardDeck.start_cooldown()
+   ошибки → deployment_failed / placement_failed → HUD.show_message()
+```
+
+Поток экономики:
+
+```
+ResourceDropSpawner (таймер из EconomyConfig) → PickupManager.spawn_sky_drop
+ResourceProducer (компонент юнита, данные из UnitData) → resource_produced
+   → UnitManager.resource_produced → Battle → PickupManager.spawn_produced
+нажатие → PickupManager._unhandled_input (раньше сетки) → collect()
+   → ResourceManager.add (ровно один раз) → сфера летит к счётчику HUD
+EnemyManager.enemy_killed → Battle → add(reward × kill_reward_multiplier)
+ResourceManager.amount_changed → HUD; HUD._process читает CardDeck/ResourceManager
 ```
 
 Поток боя:
@@ -116,6 +136,7 @@ Enemy: есть цель у атаки → стоит (ATTACKING), иначе и
 | `FactionData` | `scripts/core/faction_data.gd` | `resources/factions/*.tres` |
 | `FactionCatalog` | `scripts/core/faction_catalog.gd` | `resources/factions/faction_catalog.tres` |
 | `BattlefieldTheme` | `scripts/core/battlefield_theme.gd` | `resources/battlefields/*.tres` |
+| `EconomyConfig` | `scripts/economy/economy_config.gd` | `resources/factions/<faction>_economy.tres` |
 
 `WaveData`, `LevelData`, `TerritoryData`, `UpgradeData` создаются в этапах,
 которые их используют (не заранее «пустыми»).
@@ -123,8 +144,13 @@ Enemy: есть цель у атаки → стоит (ATTACKING), иначе и
 Общие боевые поля (`CombatantData`): здоровье, урон, скорость атаки, дальность
 (в клетках), тип урона (`physical`/`magic`), шанс и множитель крита, броня,
 магзащита, способность, сцена, стиль/цвета заглушки. `UnitData` добавляет
-стоимость, перезарядку, роль; `EnemyData` — скорость (клеток/с), тип атаки,
-награду. `FactionData.enemies` — армия фракции как противника.
+стоимость, перезарядку, роль и производство (`production_amount`,
+`production_interval`, `first_production_delay`); `EnemyData` — скорость
+(клеток/с), тип атаки, награду. `FactionData.enemies` — армия фракции как
+противника, `FactionData.economy` — её боевая экономика.
+
+Компоненты юнита наследуют `CombatantComponent` (`configure(stats)`,
+`stop()`): `AttackBehavior` и его наследники, `ResourceProducer`.
 
 Правила:
 * Текстовые поля содержат **ключи локализации**, не текст.
@@ -171,7 +197,7 @@ xvfb-run -a godot --path . --rendering-driver opengl3 --resolution 1280x720 -s r
 | Этап | Новые элементы |
 |---|---|
 | 2. Бой ✅ | `CombatantData`/`EnemyData`, `Combatant`, `Enemy`, `EnemyManager`, `CombatManager`, `AttackBehavior`/`RangedAttack`/`MeleeAttack`, `Projectile` + `ObjectPool`, `HealthBar` |
-| 3. Экономика | `EconomyConfig` в `FactionData`, `ResourceManager` (общий интерфейс + конфигурация фракции), перезарядка карточек, сферы природы |
+| 3. Экономика ✅ | `EconomyConfig`, `ResourceManager`, `PickupManager` + `ResourcePickup` (пул), `ResourceDropSpawner`, `ResourceProducer`, `CardDeck`, `Deployment`, панель ресурса и состояния карточек |
 | 4. Волны | `WaveData`, `LevelData`, `WaveManager`, индикатор волн, победа/поражение |
 | 5. Контент | 8 эльфов, 8 орков, способности, `BossController` (Орочий вождь), `BaseManager` (последняя защита) |
 | 6. Карта | `TerritoryData`, `WorldMapManager`, `ProgressionManager`, `SaveManager` (ConfigFile, защита от повреждённых сохранений) |
