@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="UnitData" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/unit_data.gd" id="1_unit_data"]
+[ext_resource type="PackedScene" path="res://scenes/units/defenders/frost_seer.tscn" id="2_frost_seer"]
+[ext_resource type="Resource" path="res://resources/effects/frost_slow.tres" id="3_frost_slow"]
+[ext_resource type="Script" path="res://scripts/combat/abilities/on_hit_effect_data.gd" id="4_on_hit_effec"]
+[ext_resource type="Script" path="res://scripts/combat/abilities/ability_data.gd" id="5_ability_data"]
+
+[sub_resource type="Resource" id="sub_1"]
+script = ExtResource("4_on_hit_effec")
+effect = ExtResource("3_frost_slow")
+chance = 1.0
+
+[resource]
+script = ExtResource("1_unit_data")
+unit_id = &"frost_seer"
+display_name = "UNIT_FROST_SEER_NAME"
+description = "UNIT_FROST_SEER_DESC"
+health = 200.0
+damage = 12.0
+attack_speed = 0.6
+attack_range = 9.0
+damage_type = &"magic"
+magic_resist = 10.0
+character_scene = ExtResource("2_frost_seer")
+placeholder_style = &"elf_frost_seer"
+placeholder_tint = Color(0.55, 0.72, 0.9, 1.0)
+placeholder_accent = Color(0.7, 0.95, 1.0, 1.0)
+resource_cost = 150
+cooldown = 10.0
+unit_role = &"control"
+special_ability = &"frost_slow"
+abilities = Array[ExtResource("5_ability_data")]([SubResource("sub_1")])

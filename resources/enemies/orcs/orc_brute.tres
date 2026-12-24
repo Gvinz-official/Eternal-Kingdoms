@@ -1,0 +1,34 @@
+[gd_resource type="Resource" script_class="EnemyData" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/enemy_data.gd" id="1_enemy_data"]
+[ext_resource type="PackedScene" path="res://scenes/units/enemies/orc_warrior.tscn" id="2_orc_warrior"]
+[ext_resource type="Resource" path="res://resources/effects/stunned.tres" id="3_stunned"]
+[ext_resource type="Script" path="res://scripts/combat/abilities/on_hit_effect_data.gd" id="4_on_hit_effec"]
+[ext_resource type="Script" path="res://scripts/combat/abilities/ability_data.gd" id="5_ability_data"]
+
+[sub_resource type="Resource" id="sub_1"]
+script = ExtResource("4_on_hit_effec")
+effect = ExtResource("3_stunned")
+chance = 1.0
+
+[resource]
+script = ExtResource("1_enemy_data")
+enemy_id = &"orc_brute"
+display_name = "ENEMY_ORC_BRUTE_NAME"
+description = "ENEMY_ORC_BRUTE_DESC"
+health = 1300.0
+damage = 90.0
+attack_speed = 0.5
+attack_range = 0.25
+armor = 30.0
+magic_resist = 10.0
+character_scene = ExtResource("2_orc_warrior")
+placeholder_style = &"orc_brute"
+placeholder_tint = Color(0.35, 0.25, 0.15, 1.0)
+placeholder_accent = Color(0.9, 0.2, 0.1, 1.0)
+move_speed = 0.14
+attack_type = &"melee"
+reward = 75
+special_ability = &"stun_blow"
+abilities = Array[ExtResource("5_ability_data")]([SubResource("sub_1")])
+placeholder_scale = 1.3

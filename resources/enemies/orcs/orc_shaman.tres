@@ -1,0 +1,36 @@
+[gd_resource type="Resource" script_class="EnemyData" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/enemy_data.gd" id="1_enemy_data"]
+[ext_resource type="PackedScene" path="res://scenes/units/enemies/orc_warrior.tscn" id="2_orc_warrior"]
+[ext_resource type="Script" path="res://scripts/combat/abilities/heal_aura_data.gd" id="3_heal_aura_da"]
+[ext_resource type="Script" path="res://scripts/combat/abilities/ability_data.gd" id="4_ability_data"]
+
+[sub_resource type="Resource" id="sub_1"]
+script = ExtResource("3_heal_aura_da")
+interval = 4.0
+first_delay = 2.0
+lane_radius = 1
+cell_radius = 1.5
+heal_amount = 35.0
+max_targets = 2
+
+[resource]
+script = ExtResource("1_enemy_data")
+enemy_id = &"orc_shaman"
+display_name = "ENEMY_ORC_SHAMAN_NAME"
+description = "ENEMY_ORC_SHAMAN_DESC"
+health = 200.0
+damage = 12.0
+attack_speed = 0.8
+attack_range = 0.15
+damage_type = &"magic"
+magic_resist = 30.0
+character_scene = ExtResource("2_orc_warrior")
+placeholder_style = &"orc_shaman"
+placeholder_tint = Color(0.3, 0.22, 0.32, 1.0)
+placeholder_accent = Color(0.55, 1.0, 0.4, 1.0)
+move_speed = 0.2
+attack_type = &"melee"
+reward = 45
+special_ability = &"heal_allies"
+abilities = Array[ExtResource("4_ability_data")]([SubResource("sub_1")])

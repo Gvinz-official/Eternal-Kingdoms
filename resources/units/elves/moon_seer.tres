@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="UnitData" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/unit_data.gd" id="1_unit_data"]
+[ext_resource type="PackedScene" path="res://scenes/units/defenders/moon_seer.tscn" id="2_moon_seer"]
+[ext_resource type="Script" path="res://scripts/combat/abilities/splash_data.gd" id="3_splash_data"]
+[ext_resource type="Script" path="res://scripts/combat/abilities/ability_data.gd" id="4_ability_data"]
+
+[sub_resource type="Resource" id="sub_1"]
+script = ExtResource("3_splash_data")
+radius_cells = 0.9
+damage_ratio = 0.6
+
+[resource]
+script = ExtResource("1_unit_data")
+unit_id = &"moon_seer"
+display_name = "UNIT_MOON_SEER_NAME"
+description = "UNIT_MOON_SEER_DESC"
+health = 200.0
+damage = 32.0
+attack_speed = 0.5
+attack_range = 9.0
+damage_type = &"magic"
+magic_resist = 10.0
+character_scene = ExtResource("2_moon_seer")
+placeholder_style = &"elf_moon_seer"
+placeholder_tint = Color(0.2, 0.22, 0.45, 1.0)
+placeholder_accent = Color(0.85, 0.85, 1.0, 1.0)
+resource_cost = 175
+cooldown = 10.0
+unit_role = &"area_damage"
+special_ability = &"moon_splash"
+abilities = Array[ExtResource("4_ability_data")]([SubResource("sub_1")])

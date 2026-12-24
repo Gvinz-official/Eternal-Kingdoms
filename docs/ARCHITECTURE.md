@@ -55,6 +55,7 @@ Battle (Node2D, battle.gd, process: ALWAYS)      — координатор
 │   ├── Enemies (EnemyManager, y-sort)           — враги
 │   ├── Base (BaseManager, z 4)                  — последняя защита каждой линии (LastDefense ×5)
 │   ├── Projectiles (Node2D, z 5)                — пулы снарядов
+│   ├── Effects (Node2D, z 6)                    — пул визуальных эффектов (≤ 48 одновременно)
 │   └── Pickups (PickupManager, z 10)            — сферы ресурса, сбор нажатием
 ├── Combat (CombatManager, PAUSABLE)             — реестры линий, урон, снаряды
 ├── Economy (PAUSABLE)
@@ -125,6 +126,34 @@ Battle._finish(VICTORY|DEFEAT): один раз; WaveManager.stop(), ввод в
 WaveManager._exit_tree → stop(): удаление сцены боя не засчитывается ни победой, ни поражением
 ```
 
+Способности и эффекты (Этап 5):
+
+```
+CombatantData.abilities: Array[AbilityData]  — данные способностей
+Combatant._ready: StatusEffects (всегда) + ability.create_component() для каждой
+   → компоненты CombatantComponent с хуками:
+     modify_payload(payload) — OnHitEffectAbility (замедление/оглушение), SplashAbility
+     absorb_damage(amount)   — Shield
+     PulseComponent (таймер) — HealAura, EffectAura, Summoner
+     прочие                  — Regeneration, Enrage, Leap, Lifetime (у призванных)
+AttackBehavior.make_payload: урон × множитель эффектов, затем modify_payload компонентов
+CombatManager.resolve_hit: deal_damage (броня/магзащита → щит → здоровье → эффекты при
+   попадании) + урон по площади; heal(); apply_effect(); find_in_area();
+   summon_defender()/summon_enemy(); spawn_effect() (пул VisualEffect)
+StatusEffects: множители move_speed / attack_speed / damage, бонус брони, оттенок фигуры;
+   эффект с ends_with_source снимается, когда источник мёртв
+```
+
+Враги дальнего боя: `RangedAttack` выбирает цель по команде (`find_defender_target`
+для врагов), снаряд летит влево и бьёт защитников. Защитники ближнего боя
+(духи-волки) используют тот же `MeleeAttack`, что и враги.
+
+Босс: `BossController ← Enemy`, данные `BossData ← EnemyData` + `BossPhaseData`.
+Стадии входят по порогам здоровья (`phase_changed`), подкрепления вызываются через
+`CombatManager.summon_enemy` и учитываются `WaveManager` (он считает всех врагов,
+появившихся во время волны). `LastDefense` вместо убийства вызывает
+`take_last_defense_hit()` (урон долей здоровья + отбрасывание, `Enemy.knock_back`).
+
 Принципы:
 
 * **Данные / логика / интерфейс разделены.** `UnitData` — только данные;
@@ -161,21 +190,27 @@ WaveManager._exit_tree → stop(): удаление сцены боя не за�
 | `EconomyConfig` | `scripts/economy/economy_config.gd` | `resources/factions/<faction>_economy.tres` |
 | `WaveSpawnEntry` | `scripts/core/wave_spawn_entry.gd` | группа одинаковых врагов: count, start_delay, spawn_interval, lanes |
 | `WaveData` | `scripts/core/wave_data.gd` | delay_before, is_big_wave, entries |
-| `LevelData` | `scripts/core/level_data.gd` | `resources/levels/forest_edge/forest_edge_1.tres` |
+| `LevelData` | `scripts/core/level_data.gd` | `resources/levels/forest_edge/forest_edge_1..5.tres` |
+| `StatusEffectData` | `scripts/combat/effects/status_effect_data.gd` | `resources/effects/*.tres` |
+| `AbilityData` и наследники | `scripts/combat/abilities/*_data.gd` | вложены в ресурсы юнитов и врагов |
+| `BossData` ← EnemyData, `BossPhaseData` | `scripts/bosses/` | `resources/enemies/orcs/bosses/orc_chieftain.tres` |
 
-`WaveData`, `LevelData`, `TerritoryData`, `UpgradeData` создаются в этапах,
-которые их используют (не заранее «пустыми»).
+`TerritoryData`, `UpgradeData` создаются на Этапе 6 (не заранее «пустыми»).
+Призванные юниты (дух-волк) лежат в `resources/units/elves/summons/` и не входят
+в колоду фракции. Ближние орки используют общую сцену `orc_warrior.tscn`:
+отличия — только в данных и способностях.
 
 Общие боевые поля (`CombatantData`): здоровье, урон, скорость атаки, дальность
 (в клетках), тип урона (`physical`/`magic`), шанс и множитель крита, броня,
-магзащита, способность, сцена, стиль/цвета заглушки. `UnitData` добавляет
+магзащита, способность и список `abilities`, сцена, стиль/цвета/масштаб заглушки. `UnitData` добавляет
 стоимость, перезарядку, роль и производство (`production_amount`,
 `production_interval`, `first_production_delay`); `EnemyData` — скорость
 (клеток/с), тип атаки, награду. `FactionData.enemies` — армия фракции как
 противника, `FactionData.economy` — её боевая экономика.
 
 Компоненты юнита наследуют `CombatantComponent` (`configure(stats)`,
-`stop()`): `AttackBehavior` и его наследники, `ResourceProducer`.
+`stop()`, хуки `modify_payload`, `absorb_damage`): `AttackBehavior` и его
+наследники, `ResourceProducer`, `StatusEffects`, компоненты способностей.
 
 Правила:
 * Текстовые поля содержат **ключи локализации**, не текст.
@@ -188,7 +223,10 @@ WaveManager._exit_tree → stop(): удаление сцены боя не за�
 ## 6. Временная графика
 
 `PlaceholderArt` (статические функции рисования) используется и юнитами на
-поле (`PlaceholderFigure`), и портретами карточек (`UnitPortrait`). Анимация
+поле (`PlaceholderFigure`), и портретами карточек (`UnitPortrait`). У каждого
+из 8 эльфов, духа-волка, 8 орков и вождя свой силуэт (`placeholder_style`);
+сломанное снаряжение (щит) — флаг `gear_broken`, эффекты окрашивают фигуру
+через `self_modulate`. Анимация
 ожидания — твин трансформации (без перерисовки каждый кадр). При появлении
 финальных ассетов `Visual` в сцене юнита заменяется на `AnimatedSprite2D`,
 а в `UnitData.icon` назначается иконка — код логики не меняется.
@@ -211,6 +249,7 @@ tests/run_tests.sh grid       # только тесты, содержащие "g
 
 ```bash
 xvfb-run -a godot --path . --rendering-driver opengl3 --resolution 1280x720 -s res://tests/tools/capture_screenshots.gd
+xvfb-run -a godot --path . --rendering-driver opengl3 --resolution 1280x720 -s res://tests/tools/capture_screenshots.gd -- --scenario=content
 ```
 
 Скриншоты сохраняются в `tests/output/screenshots/` (не в git).
@@ -224,6 +263,6 @@ xvfb-run -a godot --path . --rendering-driver opengl3 --resolution 1280x720 -s r
 | 2. Бой ✅ | `CombatantData`/`EnemyData`, `Combatant`, `Enemy`, `EnemyManager`, `CombatManager`, `AttackBehavior`/`RangedAttack`/`MeleeAttack`, `Projectile` + `ObjectPool`, `HealthBar` |
 | 3. Экономика ✅ | `EconomyConfig`, `ResourceManager`, `PickupManager` + `ResourcePickup` (пул), `ResourceDropSpawner`, `ResourceProducer`, `CardDeck`, `Deployment`, панель ресурса и состояния карточек |
 | 4. Волны ✅ | `WaveSpawnEntry`/`WaveData`/`LevelData`, `WaveManager`, `BaseManager` + `LastDefense` (последняя защита перенесена сюда: от неё зависит поражение), `WaveProgressBar`, баннеры, экран итогов |
-| 5. Контент | 8 эльфов, 8 орков, способности, эффекты состояний, `BossController` (Орочий вождь) |
+| 5. Контент ✅ | 8 эльфов, 8 орков, `AbilityData` + компоненты способностей, `StatusEffects`, `AreaBlastAttack`, двусторонние снаряды, `VisualEffect` (пул), `BossController` + `BossData` (Орочий вождь), полоса босса, уровни 1–5 |
 | 6. Карта | `TerritoryData`, `WorldMapManager`, `ProgressionManager`, `SaveManager` (ConfigFile, защита от повреждённых сохранений) |
 | 7. Полировка | `AudioManager`, настройки качества, анимации UI, экспорт Android |

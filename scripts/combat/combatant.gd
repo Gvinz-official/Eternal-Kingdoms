@@ -18,6 +18,9 @@ var lane: int = -1
 ## Injected by the manager that spawns the combatant; may be null in tests.
 var combat: CombatManager
 
+## Active status effects; created for every combatant on spawn.
+var status: StatusEffects
+
 var _dying := false
 
 @onready var health: HealthComponent = $HealthComponent
@@ -34,7 +37,35 @@ func get_team() -> Team:
 
 
 func get_armor() -> float:
-	return get_stats().armor
+	var bonus := status.get_armor_bonus() if status != null else 0.0
+	return maxf(0.0, get_stats().armor + bonus)
+
+
+## Combined multiplier of status effects for move_speed, attack_speed or damage.
+func get_stat_multiplier(stat: StringName) -> float:
+	return status.get_multiplier(stat) if status != null else 1.0
+
+
+## False while the combatant is busy with something that forbids attacking
+## (e.g. jumping). Stuns work through the attack_speed multiplier instead.
+func can_act() -> bool:
+	return is_alive()
+
+
+## Lets components absorb damage (shields). Returns the damage that remains.
+func absorb_damage(amount: float) -> float:
+	var remaining := amount
+	for component in get_components():
+		remaining = component.absorb_damage(remaining)
+		if remaining <= 0.0:
+			return 0.0
+	return remaining
+
+
+## Ends the combatant without a hit (expired summons, dismissals).
+func kill() -> void:
+	if is_alive():
+		health.take_damage(health.current_health)
 
 
 func get_magic_resist() -> float:
@@ -70,6 +101,17 @@ func _ready() -> void:
 	var bar := get_node_or_null("HealthBar") as HealthBar
 	if bar != null:
 		bar.bind(health)
+		if stats.placeholder_scale != 1.0:
+			bar.position.y = visual.position.y \
+				- PlaceholderArt.FIGURE_HEIGHT * stats.placeholder_scale - 18.0
+	status = StatusEffects.new()
+	status.name = "StatusEffects"
+	add_child(status)
+	for ability in stats.abilities:
+		var component := ability.create_component()
+		if component != null:
+			component.name = ability.get_script().get_global_name()
+			add_child(component, true)
 	for component in get_components():
 		component.configure(stats)
 	if combat != null:

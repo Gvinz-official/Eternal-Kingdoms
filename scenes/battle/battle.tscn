@@ -10,7 +10,7 @@
 [ext_resource type="Script" path="res://scripts/managers/combat_manager.gd" id="8_combat"]
 [ext_resource type="Script" path="res://scripts/managers/enemy_manager.gd" id="9_enemies"]
 [ext_resource type="Script" path="res://scripts/battle/debug_spawner.gd" id="10_debug"]
-[ext_resource type="Resource" path="res://resources/enemies/orcs/orc_warrior.tres" id="11_orc"]
+[ext_resource type="Resource" path="res://resources/factions/orcs.tres" id="11_orc"]
 [ext_resource type="Script" path="res://scripts/managers/resource_manager.gd" id="12_resources"]
 [ext_resource type="Script" path="res://scripts/economy/card_deck.gd" id="13_deck"]
 [ext_resource type="Script" path="res://scripts/battle/deployment.gd" id="14_deployment"]
@@ -62,6 +62,9 @@ combat = NodePath("../../Combat")
 [node name="Projectiles" type="Node2D" parent="Field"]
 z_index = 5
 
+[node name="Effects" type="Node2D" parent="Field"]
+z_index = 6
+
 [node name="Pickups" type="Node2D" parent="Field" node_paths=PackedStringArray("grid", "resources")]
 z_index = 10
 script = ExtResource("16_pickups")
@@ -69,11 +72,14 @@ pickup_scene = ExtResource("17_pickup")
 grid = NodePath("../Grid")
 resources = NodePath("../../Economy/Resources")
 
-[node name="Combat" type="Node" parent="." node_paths=PackedStringArray("grid", "projectile_layer")]
+[node name="Combat" type="Node" parent="." node_paths=PackedStringArray("grid", "projectile_layer", "effect_layer", "units", "enemies")]
 process_mode = 1
 script = ExtResource("8_combat")
 grid = NodePath("../Field/Grid")
 projectile_layer = NodePath("../Field/Projectiles")
+effect_layer = NodePath("../Field/Effects")
+units = NodePath("../Field/Units")
+enemies = NodePath("../Field/Enemies")
 
 [node name="Economy" type="Node" parent="."]
 process_mode = 1
@@ -103,6 +109,6 @@ enemies = NodePath("../Field/Enemies")
 process_mode = 1
 script = ExtResource("10_debug")
 enemies = NodePath("../Field/Enemies")
-enemy_data = ExtResource("11_orc")
+enemy_faction = ExtResource("11_orc")
 
 [node name="HUD" parent="." instance=ExtResource("7_hud")]

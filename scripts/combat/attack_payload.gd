@@ -7,6 +7,11 @@ var damage: float = 0.0
 var damage_type: StringName = &"physical"
 var crit_chance: float = 0.0
 var crit_multiplier: float = 1.5
+## Splash around the impact (0 = single target), in cells, and its share.
+var splash_radius_cells: float = 0.0
+var splash_ratio: float = 0.0
+## Status effects applied to whoever is hit: [[StatusEffectData, chance], ...].
+var on_hit_effects: Array = []
 var _source: WeakRef
 
 
@@ -18,6 +23,20 @@ static func from_stats(source: Node, stats: CombatantData) -> AttackPayload:
 	payload.crit_multiplier = stats.crit_multiplier
 	payload._source = weakref(source) if source != null else null
 	return payload
+
+
+func add_on_hit_effect(effect: StatusEffectData, chance: float = 1.0) -> void:
+	on_hit_effects.append([effect, chance])
+
+
+## Copy for secondary hits (splash): no further splash, same effects.
+func make_splash_copy() -> AttackPayload:
+	var copy := AttackPayload.new()
+	copy.damage = damage * splash_ratio
+	copy.damage_type = damage_type
+	copy.on_hit_effects = on_hit_effects
+	copy._source = _source
+	return copy
 
 
 ## The attacker, or null if it no longer exists.

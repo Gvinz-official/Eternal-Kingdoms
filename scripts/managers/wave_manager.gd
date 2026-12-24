@@ -32,6 +32,11 @@ var _last_lane: int = -1
 
 func _ready() -> void:
 	rng.randomize()
+	if enemies != null:
+		# Every enemy that appears during a wave belongs to it, including
+		# reinforcements summoned by a boss: the wave is cleared only when
+		# all of them are gone.
+		enemies.enemy_spawned.connect(_on_enemy_spawned)
 
 
 ## Starts the level. Returns false if waves are already running or done.
@@ -52,6 +57,8 @@ func _exit_tree() -> void:
 
 ## Halts everything (defeat or leaving the battle). Cannot be restarted.
 func stop() -> void:
+	if state == State.COMPLETED:
+		return  # a won level stays won
 	state = State.STOPPED
 	_schedule.clear()
 
@@ -148,6 +155,12 @@ func _spawn(enemy_data: EnemyData, lane: int) -> void:
 	var enemy := enemies.spawn_enemy(enemy_data, lane)
 	if enemy == null:
 		enemies_remaining_changed.emit(get_remaining_enemies())
+
+
+func _on_enemy_spawned(enemy: Enemy) -> void:
+	if state != State.SPAWNING and state != State.FIGHTING:
+		return
+	if _alive.has(enemy):
 		return
 	_alive.append(enemy)
 	enemy.died.connect(func(_c: Combatant) -> void: _forget(enemy))

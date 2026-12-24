@@ -1,7 +1,8 @@
 extends SceneTree
 ## Renders key screens to PNG for visual review (needs a real renderer, e.g.
 ## xvfb-run godot --path . -s res://tests/tools/capture_screenshots.gd).
-## Optional: -- --size=WxH to test other aspect ratios (also pass --resolution).
+## Optional: -- --size=WxH to test other aspect ratios (also pass --resolution);
+## -- --scenario=content renders only the Stage 5 content screens.
 ## Output: res://tests/output/screenshots/ (git-ignored).
 ## Autoloads are reached through the tree: their global names are not yet
 ## available when a -s script is compiled, so game classes stay untyped here.
@@ -17,12 +18,19 @@ func _run() -> void:
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(OUT_DIR))
 	var size := Vector2i(1280, 720)
 	var suffix := ""
+	var content_only := false
 	for arg in OS.get_cmdline_user_args():
+		if arg == "--scenario=content":
+			content_only = true
 		if arg.begins_with("--size="):
 			var parts := arg.trim_prefix("--size=").split("x")
 			size = Vector2i(int(parts[0]), int(parts[1]))
 			suffix = "_%dx%d" % [size.x, size.y]
 	root.size = size
+	if content_only:
+		await _content(suffix)
+		quit()
+		return
 
 	for locale in ["ru", "en"]:
 		root.get_node("GameManager").set_locale(locale)
@@ -115,7 +123,79 @@ func _run() -> void:
 	await _save("battle_big_wave%s.png" % suffix)
 	battle._finish(battle.Outcome.DEFEAT)
 	await _save("battle_defeat%s.png" % suffix)
+	battle.free()
+	paused = false
+	await _content(suffix)
 	quit()
+
+
+# Stage 5: every elf and orc, a mixed fight and the boss.
+func _content(suffix: String) -> void:
+	root.get_node("GameManager").set_locale("ru")
+	var battle = load("res://scenes/battle/battle.tscn").instantiate()
+	battle.auto_start_waves = false
+	root.add_child(battle)
+	await process_frame
+	var units: Array = battle.faction.units
+	for i in units.size():
+		battle.units.place_unit(units[i], Vector2i(i % 2, i / 2))
+	var orcs: Array = load("res://resources/factions/orcs.tres").enemies
+	var spots := [Vector2(4, 0), Vector2(5, 0), Vector2(6, 0), Vector2(4, 1), Vector2(5, 1),
+		Vector2(4, 3), Vector2(5, 3), Vector2(4, 4), Vector2(7, 2)]
+	for i in orcs.size():
+		var orc = battle.enemies.spawn_enemy(orcs[i], int(spots[i].y))
+		orc.global_position.x = battle.grid.to_global(Vector2((spots[i].x + 0.5) * battle.grid.cell_size.x, 0)).x
+	battle.combat.process_mode = Node.PROCESS_MODE_DISABLED
+	battle.enemies.process_mode = Node.PROCESS_MODE_DISABLED
+	battle.units.process_mode = Node.PROCESS_MODE_DISABLED
+	await create_timer(0.4).timeout
+	await _save("content_roster%s.png" % suffix)
+	battle.free()
+
+	# Mixed fight: frost, heals, summons, splash and storm against an orc mix.
+	battle = load("res://scenes/battle/battle.tscn").instantiate()
+	battle.auto_start_waves = false
+	root.add_child(battle)
+	await process_frame
+	var f = battle.faction
+	var layout := {
+		Vector2i(0, 0): &"moon_seer", Vector2i(1, 0): &"frost_seer", Vector2i(2, 0): &"grove_guardian",
+		Vector2i(0, 1): &"sun_priestess", Vector2i(1, 1): &"high_archmage",
+		Vector2i(0, 2): &"spirit_summoner", Vector2i(1, 2): &"rune_sorcerer",
+		Vector2i(0, 3): &"frost_seer", Vector2i(2, 3): &"grove_guardian",
+		Vector2i(0, 4): &"rune_sorcerer", Vector2i(1, 4): &"moon_seer",
+	}
+	for cell in layout:
+		battle.units.place_unit(f.get_unit(layout[cell]), cell)
+	var o: Array = load("res://resources/factions/orcs.tres").enemies
+	var mix := [[1, 0], [6, 1], [3, 1], [4, 2], [2, 3], [5, 3], [0, 4], [7, 4], [0, 0]]
+	for i in mix.size():
+		var e = battle.enemies.spawn_enemy(o[mix[i][0]], mix[i][1])
+		e.position.x -= 120.0 + (i % 3) * 90.0
+	Engine.time_scale = 4.0
+	await create_timer(16.0).timeout
+	Engine.time_scale = 1.0
+	await create_timer(0.25).timeout
+	await _save("content_fight%s.png" % suffix)
+	battle.free()
+
+	# Boss: second stage with reinforcements, slam and the HUD boss bar.
+	battle = load("res://scenes/battle/battle.tscn").instantiate()
+	battle.auto_start_waves = false
+	root.add_child(battle)
+	await process_frame
+	for cell in [Vector2i(0, 1), Vector2i(0, 2), Vector2i(0, 3), Vector2i(1, 2), Vector2i(2, 2), Vector2i(2, 1), Vector2i(2, 3)]:
+		battle.units.place_unit(f.get_unit(&"rune_sorcerer" if cell.x < 2 else &"grove_guardian"), cell)
+	var boss = battle.enemies.spawn_enemy(load("res://resources/enemies/orcs/bosses/orc_chieftain.tres"), 2)
+	boss.global_position.x = battle.grid.to_global(Vector2(4.6 * battle.grid.cell_size.x, 0)).x
+	await create_timer(0.2).timeout
+	boss.health.take_damage(boss.health.max_health * 0.4)
+	Engine.time_scale = 3.0
+	await create_timer(4.0).timeout
+	Engine.time_scale = 1.0
+	await create_timer(0.2).timeout
+	await _save("content_boss%s.png" % suffix)
+	battle.free()
 
 
 func _save(file_name: String) -> void:

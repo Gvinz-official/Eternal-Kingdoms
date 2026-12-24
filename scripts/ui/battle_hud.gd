@@ -22,6 +22,7 @@ var _message_tween: Tween
 var _deployment: Deployment
 var _resource_tween: Tween
 var _waves: WaveManager
+var _boss: BossController
 var _wave_count: int = 0
 var _banner_tween: Tween
 
@@ -40,6 +41,9 @@ var _banner_tween: Tween
 @onready var _wave_progress: WaveProgressBar = %WaveProgress
 @onready var _wave_status: Label = %WaveStatus
 @onready var _banner_label: Label = %BannerLabel
+@onready var _boss_panel: Control = %BossPanel
+@onready var _boss_name: Label = %BossName
+@onready var _boss_bar: ProgressBar = %BossBar
 @onready var _result_overlay: Control = %ResultOverlay
 @onready var _result_title: Label = %ResultTitle
 @onready var _result_text: Label = %ResultText
@@ -171,6 +175,7 @@ func _update_waves() -> void:
 func _process(_delta: float) -> void:
 	if _waves != null:
 		_update_waves()
+	_update_boss()
 	if _deployment == null:
 		return
 	for card in _cards:
@@ -196,6 +201,36 @@ func show_message(key: String) -> void:
 
 func set_debug_hint_visible(visible_now: bool) -> void:
 	_debug_hint.visible = visible_now
+
+
+func set_debug_hint_text(text: String) -> void:
+	_debug_hint.text = text
+
+
+## Shows the boss health bar until the boss is gone.
+func show_boss(boss: BossController) -> void:
+	_boss = boss
+	_boss_name.text = tr(boss.data.display_name)
+	_boss_bar.value = boss.health.get_ratio()
+	_boss_panel.show()
+
+
+func is_boss_bar_visible() -> bool:
+	return _boss_panel.visible
+
+
+func get_boss_bar_ratio() -> float:
+	return _boss_bar.value
+
+
+func _update_boss() -> void:
+	if _boss == null:
+		return
+	if not is_instance_valid(_boss) or not _boss.is_alive():
+		_boss = null
+		_boss_panel.hide()
+		return
+	_boss_bar.value = _boss.health.get_ratio()
 
 
 func set_pause_menu_visible(visible_now: bool) -> void:

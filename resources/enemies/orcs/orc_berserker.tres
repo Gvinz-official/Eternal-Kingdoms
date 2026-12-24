@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="EnemyData" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/enemy_data.gd" id="1_enemy_data"]
+[ext_resource type="PackedScene" path="res://scenes/units/enemies/orc_warrior.tscn" id="2_orc_warrior"]
+[ext_resource type="Resource" path="res://resources/effects/berserk_rage.tres" id="3_berserk_rage"]
+[ext_resource type="Script" path="res://scripts/combat/abilities/enrage_data.gd" id="4_enrage_data"]
+[ext_resource type="Script" path="res://scripts/combat/abilities/ability_data.gd" id="5_ability_data"]
+
+[sub_resource type="Resource" id="sub_1"]
+script = ExtResource("4_enrage_data")
+health_threshold = 0.5
+effect = ExtResource("3_berserk_rage")
+
+[resource]
+script = ExtResource("1_enemy_data")
+enemy_id = &"orc_berserker"
+display_name = "ENEMY_ORC_BERSERKER_NAME"
+description = "ENEMY_ORC_BERSERKER_DESC"
+health = 300.0
+damage = 30.0
+attack_speed = 1.2
+attack_range = 0.15
+armor = 5.0
+character_scene = ExtResource("2_orc_warrior")
+placeholder_style = &"orc_berserker"
+placeholder_tint = Color(0.25, 0.2, 0.18, 1.0)
+placeholder_accent = Color(0.95, 0.2, 0.1, 1.0)
+move_speed = 0.26
+attack_type = &"melee"
+reward = 40
+special_ability = &"enrage"
+abilities = Array[ExtResource("5_ability_data")]([SubResource("sub_1")])

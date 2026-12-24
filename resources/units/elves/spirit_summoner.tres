@@ -1,0 +1,36 @@
+[gd_resource type="Resource" script_class="UnitData" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/unit_data.gd" id="1_unit_data"]
+[ext_resource type="PackedScene" path="res://scenes/units/defenders/defender_base.tscn" id="2_defender_bas"]
+[ext_resource type="Resource" path="res://resources/units/elves/summons/spirit_wolf.tres" id="3_spirit_wolf"]
+[ext_resource type="Script" path="res://scripts/combat/abilities/summon_data.gd" id="4_summon_data"]
+[ext_resource type="Script" path="res://scripts/combat/abilities/ability_data.gd" id="5_ability_data"]
+
+[sub_resource type="Resource" id="sub_1"]
+script = ExtResource("4_summon_data")
+unit = ExtResource("3_spirit_wolf")
+interval = 14.0
+first_delay = 3.0
+lifetime = 22.0
+max_active = 1
+search_cells = 3
+
+[resource]
+script = ExtResource("1_unit_data")
+unit_id = &"spirit_summoner"
+display_name = "UNIT_SPIRIT_SUMMONER_NAME"
+description = "UNIT_SPIRIT_SUMMONER_DESC"
+health = 220.0
+damage = 0.0
+attack_speed = 0.0
+attack_range = 0.0
+magic_resist = 15.0
+character_scene = ExtResource("2_defender_bas")
+placeholder_style = &"elf_summoner"
+placeholder_tint = Color(0.25, 0.45, 0.4, 1.0)
+placeholder_accent = Color(0.55, 1.0, 0.9, 1.0)
+resource_cost = 125
+cooldown = 15.0
+unit_role = &"summoner"
+special_ability = &"summon_spirit"
+abilities = Array[ExtResource("5_ability_data")]([SubResource("sub_1")])

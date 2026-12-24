@@ -22,8 +22,8 @@ UNIT_RUNE_SORCERER_DESC,Hurls rune bolts of magic down the whole lane.
 FACTION_ORCS_NAME,Orcs — Blood Tribes
 FACTION_ORCS_DESC,"Brutal warriors, berserkers and war chants. Weak against magic."
 ENEMY_ORC_WARRIOR_NAME,Orc Warrior
-ENEMY_ORC_WARRIOR_DESC,An axe-wielding brute who hacks through anything in his way.
-DEBUG_SPAWN_HINT,Debug: keys 1–5 spawn an orc on a lane
+ENEMY_ORC_WARRIOR_DESC,An axe-wielding warrior who hacks through anything in its way.
+DEBUG_SPAWN_HINT,"Debug: 1–5 spawn «%s», Tab — next"
 RESOURCE_NATURE_ENERGY,Nature Energy
 NOT_ENOUGH_RESOURCE,Not enough %s
 CARD_RECHARGING,This card is still recharging
@@ -41,3 +41,40 @@ DEFEAT_TITLE,Defeat
 DEFEAT_TEXT,The orcs broke into the grove.
 RESULT_RETRY,Try again
 RESULT_MAIN_MENU,Main Menu
+UNIT_FROST_SEER_NAME,Frost Seer
+UNIT_FROST_SEER_DESC,Ice shards slow enemies' steps and blows.
+UNIT_SUN_PRIESTESS_NAME,Sun Priestess
+UNIT_SUN_PRIESTESS_DESC,Heals the most wounded allies around her.
+UNIT_GROVE_GUARDIAN_NAME,Grove Guardian
+UNIT_GROVE_GUARDIAN_DESC,A living tree that holds the line and slowly regrows its bark.
+UNIT_SPIRIT_SUMMONER_NAME,Spirit Summoner
+UNIT_SPIRIT_SUMMONER_DESC,Calls a spirit wolf into a free cell ahead. Spirits leave with her.
+UNIT_SPIRIT_WOLF_NAME,Spirit Wolf
+UNIT_SPIRIT_WOLF_DESC,A temporary guardian that bites the enemy in front of it.
+UNIT_MOON_SEER_NAME,Moon Seer
+UNIT_MOON_SEER_DESC,Moon orbs burst and hurt every enemy near the impact.
+UNIT_HIGH_ARCHMAGE_NAME,High Archmage
+UNIT_HIGH_ARCHMAGE_DESC,An arcane storm strikes every enemy in range on three lanes.
+ENEMY_ORC_SHIELDBEARER_NAME,Orc Shieldbearer
+ENEMY_ORC_SHIELDBEARER_DESC,"Its shield takes the blows; once broken, the bearer charges."
+ENEMY_ORC_WOLF_RIDER_NAME,Wolf Rider
+ENEMY_ORC_WOLF_RIDER_DESC,Fast; leaps over the first defender in its way.
+ENEMY_ORC_BERSERKER_NAME,Berserker
+ENEMY_ORC_BERSERKER_DESC,"Wounded, it flies into a rage: faster and deadlier."
+ENEMY_ORC_SHAMAN_NAME,Orc Shaman
+ENEMY_ORC_SHAMAN_DESC,Heals nearby orcs with blood magic.
+ENEMY_ORC_AXE_THROWER_NAME,Axe Thrower
+ENEMY_ORC_AXE_THROWER_DESC,Stops at a distance and hurls axes at defenders.
+ENEMY_ORC_DRUMMER_NAME,War Drummer
+ENEMY_ORC_DRUMMER_DESC,War drums make nearby orcs faster and stronger.
+ENEMY_ORC_BRUTE_NAME,Orc Brute
+ENEMY_ORC_BRUTE_DESC,Huge and slow; its club stuns defenders.
+ENEMY_ORC_CHIEFTAIN_NAME,Orc Chieftain
+ENEMY_ORC_CHIEFTAIN_DESC,"Leader of the Blood Tribes. Calls his warriors, slams the ground and rages when wounded."
+BOSS_ARRIVES,%s is coming!
+BOSS_PHASE_REINFORCE,The Chieftain calls his warriors!
+BOSS_PHASE_RAGE,The Chieftain is enraged!
+LEVEL_FOREST_EDGE_2,Forest Trail
+LEVEL_FOREST_EDGE_3,Trial at the Brook
+LEVEL_FOREST_EDGE_4,Assault on the Grove
+LEVEL_FOREST_EDGE_5,The Chieftain at the Gates

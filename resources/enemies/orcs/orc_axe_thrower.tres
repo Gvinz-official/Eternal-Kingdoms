@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="EnemyData" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/enemy_data.gd" id="1_enemy_data"]
+[ext_resource type="PackedScene" path="res://scenes/units/enemies/orc_axe_thrower.tscn" id="2_orc_axe_thro"]
+
+[resource]
+script = ExtResource("1_enemy_data")
+enemy_id = &"orc_axe_thrower"
+display_name = "ENEMY_ORC_AXE_THROWER_NAME"
+description = "ENEMY_ORC_AXE_THROWER_DESC"
+health = 180.0
+damage = 20.0
+attack_speed = 0.6
+attack_range = 3.0
+armor = 5.0
+character_scene = ExtResource("2_orc_axe_thro")
+placeholder_style = &"orc_axe_thrower"
+placeholder_tint = Color(0.55, 0.1, 0.12, 1.0)
+placeholder_accent = Color(0.95, 0.75, 0.2, 1.0)
+move_speed = 0.24
+attack_type = &"ranged"
+reward = 35
+special_ability = &"throw_axes"

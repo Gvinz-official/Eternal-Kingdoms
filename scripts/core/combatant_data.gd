@@ -5,7 +5,12 @@ extends Resource
 
 const DAMAGE_TYPES: Array[StringName] = [&"physical", &"magic"]
 ## Procedural placeholder styles known to [PlaceholderArt].
-const PLACEHOLDER_STYLES: Array[StringName] = [&"elf_caster", &"elf_rune_mage", &"orc_warrior"]
+const PLACEHOLDER_STYLES: Array[StringName] = [
+	&"elf_caster", &"elf_rune_mage", &"elf_frost_seer", &"elf_sun_priestess",
+	&"elf_grove_guardian", &"elf_summoner", &"elf_moon_seer", &"elf_archmage", &"spirit_wolf",
+	&"orc_warrior", &"orc_shieldbearer", &"orc_wolf_rider", &"orc_berserker",
+	&"orc_shaman", &"orc_axe_thrower", &"orc_drummer", &"orc_brute", &"orc_chieftain",
+]
 
 ## Localization key of the name.
 @export var display_name: String
@@ -31,7 +36,10 @@ const PLACEHOLDER_STYLES: Array[StringName] = [&"elf_caster", &"elf_rune_mage", 
 @export var magic_resist: float = 0.0
 
 @export_group("Abilities")
+## Short id of the signature ability (used by descriptions and balance docs).
 @export var special_ability: StringName
+## Abilities turned into components when the combatant spawns.
+@export var abilities: Array[AbilityData] = []
 
 @export_group("Presentation")
 @export var icon: Texture2D
@@ -40,6 +48,8 @@ const PLACEHOLDER_STYLES: Array[StringName] = [&"elf_caster", &"elf_rune_mage", 
 @export var placeholder_style: StringName = &"elf_caster"
 @export var placeholder_tint: Color = Color(0.3, 0.65, 0.4)
 @export var placeholder_accent: Color = Color(0.95, 0.8, 0.35)
+## Size of the figure; bosses are drawn larger than one cell.
+@export var placeholder_scale: float = 1.0
 
 
 ## Checks the shared fields; subclasses add their own checks.
@@ -67,4 +77,11 @@ func validate_common(label: String) -> PackedStringArray:
 		errors.append("%s: unknown placeholder_style '%s'" % [label, placeholder_style])
 	if character_scene == null:
 		errors.append("%s: character_scene is not set" % label)
+	if placeholder_scale <= 0.0:
+		errors.append("%s: placeholder_scale must be positive" % label)
+	for ability in abilities:
+		if ability == null:
+			errors.append("%s: empty ability slot" % label)
+		else:
+			errors.append_array(ability.validate(label))
 	return errors

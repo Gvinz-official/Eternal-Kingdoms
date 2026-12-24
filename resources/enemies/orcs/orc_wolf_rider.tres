@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="EnemyData" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/enemy_data.gd" id="1_enemy_data"]
+[ext_resource type="PackedScene" path="res://scenes/units/enemies/orc_warrior.tscn" id="2_orc_warrior"]
+[ext_resource type="Script" path="res://scripts/combat/abilities/leap_data.gd" id="3_leap_data"]
+[ext_resource type="Script" path="res://scripts/combat/abilities/ability_data.gd" id="4_ability_data"]
+
+[sub_resource type="Resource" id="sub_1"]
+script = ExtResource("3_leap_data")
+duration = 0.5
+landing_cells = 0.45
+
+[resource]
+script = ExtResource("1_enemy_data")
+enemy_id = &"orc_wolf_rider"
+display_name = "ENEMY_ORC_WOLF_RIDER_NAME"
+description = "ENEMY_ORC_WOLF_RIDER_DESC"
+health = 230.0
+damage = 28.0
+attack_speed = 1.0
+attack_range = 0.15
+armor = 10.0
+character_scene = ExtResource("2_orc_warrior")
+placeholder_style = &"orc_wolf_rider"
+placeholder_tint = Color(0.5, 0.12, 0.1, 1.0)
+placeholder_accent = Color(1.0, 0.85, 0.3, 1.0)
+move_speed = 0.45
+attack_type = &"melee"
+reward = 40
+special_ability = &"leap"
+abilities = Array[ExtResource("4_ability_data")]([SubResource("sub_1")])

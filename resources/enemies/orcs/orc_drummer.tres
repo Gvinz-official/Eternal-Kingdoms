@@ -1,0 +1,37 @@
+[gd_resource type="Resource" script_class="EnemyData" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/enemy_data.gd" id="1_enemy_data"]
+[ext_resource type="PackedScene" path="res://scenes/units/enemies/orc_warrior.tscn" id="2_orc_warrior"]
+[ext_resource type="Resource" path="res://resources/effects/war_drums.tres" id="3_war_drums"]
+[ext_resource type="Script" path="res://scripts/combat/abilities/effect_aura_data.gd" id="4_effect_aura_"]
+[ext_resource type="Script" path="res://scripts/combat/abilities/ability_data.gd" id="5_ability_data"]
+
+[sub_resource type="Resource" id="sub_1"]
+script = ExtResource("4_effect_aura_")
+interval = 0.5
+first_delay = 0.5
+lane_radius = 1
+cell_radius = 2.0
+effect = ExtResource("3_war_drums")
+affects_allies = true
+include_self = false
+
+[resource]
+script = ExtResource("1_enemy_data")
+enemy_id = &"orc_drummer"
+display_name = "ENEMY_ORC_DRUMMER_NAME"
+description = "ENEMY_ORC_DRUMMER_DESC"
+health = 260.0
+damage = 15.0
+attack_speed = 0.8
+attack_range = 0.15
+armor = 10.0
+character_scene = ExtResource("2_orc_warrior")
+placeholder_style = &"orc_drummer"
+placeholder_tint = Color(0.62, 0.3, 0.12, 1.0)
+placeholder_accent = Color(1.0, 0.6, 0.2, 1.0)
+move_speed = 0.2
+attack_type = &"melee"
+reward = 45
+special_ability = &"war_drums"
+abilities = Array[ExtResource("5_ability_data")]([SubResource("sub_1")])

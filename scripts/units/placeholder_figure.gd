@@ -26,6 +26,11 @@ extends Node2D
 	set(value):
 		opacity = value
 		queue_redraw()
+## Breakable gear is gone (a shieldbearer's shield).
+@export var gear_broken: bool = false:
+	set(value):
+		gear_broken = value
+		queue_redraw()
 @export var idle_animation: bool = true
 ## Offset of the attack lunge (enemies lunge left, casters recoil).
 @export var attack_lunge: Vector2 = Vector2(-3, 0)
@@ -47,12 +52,14 @@ func apply_stats(stats: CombatantData) -> void:
 	style = stats.placeholder_style
 	tint = stats.placeholder_tint
 	accent = stats.placeholder_accent
+	figure_scale = stats.placeholder_scale
 
 
 func _draw() -> void:
 	PlaceholderArt.draw_shadow(self, Vector2.ZERO,
 		PlaceholderArt.shadow_radius(style) * figure_scale, 0.35 * opacity)
-	PlaceholderArt.draw_figure(self, style, Vector2.ZERO, figure_scale, tint, accent, opacity)
+	PlaceholderArt.draw_figure(self, style, Vector2.ZERO, figure_scale, tint, accent, opacity,
+		gear_broken)
 
 
 ## Short "pop" played when the unit appears on the field.
@@ -79,7 +86,9 @@ func play_attack() -> void:
 func play_hit() -> void:
 	if _hit_tween != null:
 		_hit_tween.kill()
-	modulate = Color(2.2, 2.2, 2.2, modulate.a)
+	# Large figures (bosses) are hit constantly: a softer flash keeps them readable.
+	var flash := 1.7 if figure_scale <= 1.2 else 1.25
+	modulate = Color(flash, flash, flash, modulate.a)
 	_hit_tween = create_tween()
 	_hit_tween.tween_property(self, "modulate", Color(1, 1, 1, modulate.a), 0.18)
 

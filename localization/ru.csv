@@ -22,8 +22,8 @@ UNIT_RUNE_SORCERER_DESC,Метает рунные заряды магии чер
 FACTION_ORCS_NAME,Орки — Кровавые Племена
 FACTION_ORCS_DESC,"Свирепые воины, берсерки и боевые кличи. Уязвимы к магии."
 ENEMY_ORC_WARRIOR_NAME,Орк-воин
-ENEMY_ORC_WARRIOR_DESC,"Громила с топором, прорубающий всё на своём пути."
-DEBUG_SPAWN_HINT,Отладка: клавиши 1–5 выпускают орка на линию
+ENEMY_ORC_WARRIOR_DESC,"Воин с топором, прорубающий всё на своём пути."
+DEBUG_SPAWN_HINT,"Отладка: 1–5 — «%s», Tab — другой"
 RESOURCE_NATURE_ENERGY,Энергия природы
 NOT_ENOUGH_RESOURCE,Недостаточно ресурса: %s
 CARD_RECHARGING,Карточка ещё перезаряжается
@@ -41,3 +41,40 @@ DEFEAT_TITLE,Поражение
 DEFEAT_TEXT,Орки ворвались в рощу.
 RESULT_RETRY,Ещё раз
 RESULT_MAIN_MENU,Главное меню
+UNIT_FROST_SEER_NAME,Ледяная провидица
+UNIT_FROST_SEER_DESC,Ледяные осколки замедляют шаг и удары врагов.
+UNIT_SUN_PRIESTESS_NAME,Жрица Солнца
+UNIT_SUN_PRIESTESS_DESC,Лечит самых раненых союзников рядом с собой.
+UNIT_GROVE_GUARDIAN_NAME,Страж Древней Рощи
+UNIT_GROVE_GUARDIAN_DESC,Живое дерево: держит линию и медленно восстанавливает кору.
+UNIT_SPIRIT_SUMMONER_NAME,Призыватель духов
+UNIT_SPIRIT_SUMMONER_DESC,Призывает духа-волка на свободную клетку впереди. Духи уходят вместе с ней.
+UNIT_SPIRIT_WOLF_NAME,Дух-волк
+UNIT_SPIRIT_WOLF_DESC,"Временный страж, кусает врага перед собой."
+UNIT_MOON_SEER_NAME,Лунный провидец
+UNIT_MOON_SEER_DESC,Лунные сферы взрываются и ранят всех врагов рядом с целью.
+UNIT_HIGH_ARCHMAGE_NAME,Верховный архимаг
+UNIT_HIGH_ARCHMAGE_DESC,Магическая буря бьёт всех врагов в радиусе на трёх линиях.
+ENEMY_ORC_SHIELDBEARER_NAME,Орк-щитоносец
+ENEMY_ORC_SHIELDBEARER_DESC,"Щит принимает удары; когда он сломан, орк бросается вперёд."
+ENEMY_ORC_WOLF_RIDER_NAME,Волчий наездник
+ENEMY_ORC_WOLF_RIDER_DESC,Быстрый; перепрыгивает первого защитника на пути.
+ENEMY_ORC_BERSERKER_NAME,Берсерк
+ENEMY_ORC_BERSERKER_DESC,Раненый впадает в ярость: быстрее и опаснее.
+ENEMY_ORC_SHAMAN_NAME,Орочий шаман
+ENEMY_ORC_SHAMAN_DESC,Лечит орков рядом кровавой магией.
+ENEMY_ORC_AXE_THROWER_NAME,Метатель топоров
+ENEMY_ORC_AXE_THROWER_DESC,Останавливается на расстоянии и метает топоры в защитников.
+ENEMY_ORC_DRUMMER_NAME,Боевой барабанщик
+ENEMY_ORC_DRUMMER_DESC,Боевые барабаны делают орков рядом быстрее и сильнее.
+ENEMY_ORC_BRUTE_NAME,Орочий громила
+ENEMY_ORC_BRUTE_DESC,Огромный и медленный; дубина оглушает защитников.
+ENEMY_ORC_CHIEFTAIN_NAME,Орочий вождь
+ENEMY_ORC_CHIEFTAIN_DESC,"Предводитель Кровавых Племён. Зовёт воинов, бьёт по земле и свирепеет от ран."
+BOSS_ARRIVES,%s наступает!
+BOSS_PHASE_REINFORCE,Вождь зовёт воинов!
+BOSS_PHASE_RAGE,Вождь в ярости!
+LEVEL_FOREST_EDGE_2,Лесная тропа
+LEVEL_FOREST_EDGE_3,Испытание у ручья
+LEVEL_FOREST_EDGE_4,Натиск на Рощу
+LEVEL_FOREST_EDGE_5,Вождь у врат Рощи

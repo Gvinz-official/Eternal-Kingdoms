@@ -1,0 +1,59 @@
+[gd_resource type="Resource" script_class="BossData" format=3]
+
+[ext_resource type="Script" path="res://scripts/bosses/boss_data.gd" id="1_boss_data"]
+[ext_resource type="PackedScene" path="res://scenes/bosses/orc_chieftain.tscn" id="2_orc_chieftai"]
+[ext_resource type="Resource" path="res://resources/enemies/orcs/orc_warrior.tres" id="3_orc_warrior"]
+[ext_resource type="Script" path="res://scripts/bosses/boss_phase_data.gd" id="4_boss_phase_d"]
+[ext_resource type="Resource" path="res://resources/enemies/orcs/orc_wolf_rider.tres" id="5_orc_wolf_rid"]
+[ext_resource type="Resource" path="res://resources/effects/chieftain_rage.tres" id="6_chieftain_ra"]
+[ext_resource type="Resource" path="res://resources/effects/war_cry.tres" id="7_war_cry"]
+[ext_resource type="Resource" path="res://resources/effects/slam_stun.tres" id="8_slam_stun"]
+
+[sub_resource type="Resource" id="sub_1"]
+script = ExtResource("4_boss_phase_d")
+health_threshold = 0.7
+announcement = "BOSS_PHASE_REINFORCE"
+reinforcement = ExtResource("3_orc_warrior")
+reinforcement_count = 3
+enables_slam = true
+
+[sub_resource type="Resource" id="sub_2"]
+script = ExtResource("4_boss_phase_d")
+health_threshold = 0.35
+announcement = "BOSS_PHASE_RAGE"
+reinforcement = ExtResource("5_orc_wolf_rid")
+reinforcement_count = 2
+self_effect = ExtResource("6_chieftain_ra")
+war_cry_effect = ExtResource("7_war_cry")
+
+[resource]
+script = ExtResource("1_boss_data")
+enemy_id = &"orc_chieftain"
+display_name = "ENEMY_ORC_CHIEFTAIN_NAME"
+description = "ENEMY_ORC_CHIEFTAIN_DESC"
+health = 6000.0
+damage = 120.0
+attack_speed = 0.6
+attack_range = 0.3
+armor = 35.0
+magic_resist = 20.0
+crit_chance = 0.1
+crit_multiplier = 1.5
+character_scene = ExtResource("2_orc_chieftai")
+placeholder_style = &"orc_chieftain"
+placeholder_tint = Color(0.45, 0.06, 0.06, 1.0)
+placeholder_accent = Color(1.0, 0.75, 0.2, 1.0)
+move_speed = 0.12
+attack_type = &"melee"
+reward = 300
+special_ability = &"boss_stages"
+placeholder_scale = 1.75
+phases = Array[ExtResource("4_boss_phase_d")]([SubResource("sub_1"), SubResource("sub_2")])
+slam_damage = 150.0
+slam_interval = 7.0
+slam_lane_radius = 1
+slam_reach_cells = 1.6
+slam_effect = ExtResource("8_slam_stun")
+last_defense_damage_ratio = 0.3
+last_defense_knockback_cells = 2.5
+reinforcement_offset_cells = 1.0

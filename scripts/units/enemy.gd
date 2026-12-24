@@ -14,6 +14,8 @@ const DEFAULT_CELL_WIDTH := 104.0
 
 var data: EnemyData
 var state: State = State.WALKING
+## Set while an ability moves the enemy itself (a leap): no walking, no attacks.
+var movement_locked := false
 
 var _attacks: Array[AttackBehavior] = []
 var _reached_base := false
@@ -33,10 +35,21 @@ func get_team() -> Team:
 	return Team.ENEMIES
 
 
-## Walking speed in pixels per second.
+## Walking speed in pixels per second, after status effects.
 func get_move_speed() -> float:
 	var cell_width := combat.grid.cell_size.x if combat != null else DEFAULT_CELL_WIDTH
-	return data.move_speed * cell_width
+	return data.move_speed * cell_width * get_stat_multiplier(&"move_speed")
+
+
+func can_act() -> bool:
+	return super() and not movement_locked
+
+
+## Pushes the enemy back towards the right (a last defence it survived).
+## It may then reach the base again.
+func knock_back(pixels: float) -> void:
+	position.x += pixels
+	_reached_base = false
 
 
 func _ready() -> void:
@@ -46,7 +59,7 @@ func _ready() -> void:
 
 
 func _physics_process(delta: float) -> void:
-	if state == State.DEAD or _reached_base or not is_alive():
+	if state == State.DEAD or _reached_base or movement_locked or not is_alive():
 		return
 	if _is_blocked():
 		state = State.ATTACKING

@@ -59,17 +59,33 @@ func _physics_process(delta: float) -> void:
 		_target = _find_target()
 		if _target != null and _target != previous:
 			_cooldown = maxf(_cooldown, first_attack_delay)
-	if has_target() and _cooldown <= 0.0 and attack_speed > 0.0:
-		_cooldown = 1.0 / attack_speed
+	var speed := get_effective_attack_speed()
+	if has_target() and _cooldown <= 0.0 and speed > 0.0 and owner_unit.can_act():
+		_cooldown = 1.0 / speed
 		_perform_attack(_target)
 		attacked.emit(_target)
 
 
-## Builds the payload for one attack from the configured stats.
+## Attack speed after status effects (0 while stunned).
+func get_effective_attack_speed() -> float:
+	return attack_speed * get_combatant().get_stat_multiplier(&"attack_speed")
+
+
+## Builds the payload for one attack: configured stats, damage effects and
+## whatever the owner's ability components add (splash, on-hit effects).
 func make_payload() -> AttackPayload:
-	var payload := AttackPayload.from_stats(get_combatant(), _stats)
-	payload.damage = damage
+	var unit := get_combatant()
+	var payload := AttackPayload.from_stats(unit, _stats)
+	payload.damage = damage * unit.get_stat_multiplier(&"damage")
+	for component in unit.get_components():
+		component.modify_payload(payload)
 	return payload
+
+
+## The team this attack hits.
+func get_target_team() -> Combatant.Team:
+	return Combatant.Team.ENEMIES if get_combatant().get_team() == Combatant.Team.DEFENDERS \
+		else Combatant.Team.DEFENDERS
 
 
 ## Returns the target to attack now, or null. Implemented by subclasses.

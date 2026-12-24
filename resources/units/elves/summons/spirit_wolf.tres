@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="UnitData" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/unit_data.gd" id="1_unit_data"]
+[ext_resource type="PackedScene" path="res://scenes/units/defenders/spirit_wolf.tscn" id="2_spirit_wolf"]
+
+[resource]
+script = ExtResource("1_unit_data")
+unit_id = &"spirit_wolf"
+display_name = "UNIT_SPIRIT_WOLF_NAME"
+description = "UNIT_SPIRIT_WOLF_DESC"
+health = 350.0
+damage = 30.0
+attack_speed = 1.0
+attack_range = 0.8
+armor = 10.0
+character_scene = ExtResource("2_spirit_wolf")
+placeholder_style = &"spirit_wolf"
+placeholder_tint = Color(0.6, 0.95, 0.9, 1.0)
+placeholder_accent = Color(0.85, 1.0, 1.0, 1.0)
+resource_cost = 0
+cooldown = 0.0
+unit_role = &"melee"
+special_ability = &""

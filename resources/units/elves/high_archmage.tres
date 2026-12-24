@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="UnitData" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/unit_data.gd" id="1_unit_data"]
+[ext_resource type="PackedScene" path="res://scenes/units/defenders/high_archmage.tscn" id="2_high_archmag"]
+
+[resource]
+script = ExtResource("1_unit_data")
+unit_id = &"high_archmage"
+display_name = "UNIT_HIGH_ARCHMAGE_NAME"
+description = "UNIT_HIGH_ARCHMAGE_DESC"
+health = 280.0
+damage = 55.0
+attack_speed = 0.33
+attack_range = 7.0
+damage_type = &"magic"
+crit_chance = 0.15
+crit_multiplier = 2.0
+magic_resist = 25.0
+character_scene = ExtResource("2_high_archmag")
+placeholder_style = &"elf_archmage"
+placeholder_tint = Color(0.35, 0.2, 0.5, 1.0)
+placeholder_accent = Color(0.85, 0.6, 1.0, 1.0)
+resource_cost = 300
+cooldown = 35.0
+unit_role = &"area_damage"
+special_ability = &"arcane_storm"
+placeholder_scale = 1.08

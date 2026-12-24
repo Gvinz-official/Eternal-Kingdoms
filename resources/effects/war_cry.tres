@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="StatusEffectData" format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/effects/status_effect_data.gd" id="1_status_effec"]
+
+[resource]
+script = ExtResource("1_status_effec")
+effect_id = &"war_cry"
+duration = 12.0
+move_speed_mult = 1.2
+damage_mult = 1.25
+ends_with_source = true
+tint = Color(1.0, 0.7, 0.45, 1.0)
+tint_priority = 1

@@ -1,0 +1,14 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/units/enemies/enemy_base.tscn" id="1_base"]
+[ext_resource type="Script" path="res://scripts/combat/behaviors/ranged_attack.gd" id="2_ranged"]
+[ext_resource type="PackedScene" path="res://scenes/projectiles/orc_axe.tscn" id="3_axe"]
+
+[node name="OrcAxeThrower" instance=ExtResource("1_base")]
+
+[node name="RangedAttack" type="Node" parent="."]
+script = ExtResource("2_ranged")
+first_attack_delay = 0.4
+projectile_scene = ExtResource("3_axe")
+projectile_speed = 380.0
+muzzle_offset = Vector2(-24, -62)

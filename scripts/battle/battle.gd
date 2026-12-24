@@ -56,6 +56,7 @@ func _ready() -> void:
 	sky_drops.setup(economy)
 	units.resource_produced.connect(_on_resource_produced)
 	enemies.enemy_killed.connect(_on_enemy_killed)
+	enemies.enemy_spawned.connect(_on_enemy_spawned)
 	deployment.deployment_failed.connect(_on_deployment_failed)
 
 	hud.setup(faction.units, deployment, economy)
@@ -74,6 +75,9 @@ func _ready() -> void:
 	hud.setup_waves(waves, level)
 	hud.retry_requested.connect(func() -> void: GameManager.start_battle(level))
 	hud.set_debug_hint_visible(debug_spawner != null and debug_spawner.is_enabled())
+	if debug_spawner != null and debug_spawner.is_enabled():
+		debug_spawner.selection_changed.connect(_update_debug_hint)
+		_update_debug_hint(debug_spawner.enemy_data)
 
 	get_viewport().size_changed.connect(_layout)
 	_layout()
@@ -195,6 +199,20 @@ func _on_last_defense_activated(_lane: int) -> void:
 func _on_big_wave_incoming(wave_index: int) -> void:
 	var final := wave_index == waves.get_wave_count() - 1
 	hud.show_banner(tr("FINAL_WAVE_WARNING") if final else tr("BIG_WAVE_WARNING"))
+
+
+func _on_enemy_spawned(enemy: Enemy) -> void:
+	var boss := enemy as BossController
+	if boss == null:
+		return
+	hud.show_boss(boss)
+	hud.show_banner(tr("BOSS_ARRIVES") % tr(boss.data.display_name))
+	boss.phase_changed.connect(func(_index: int, phase: BossPhaseData) -> void:
+		hud.show_banner(tr(phase.announcement)))
+
+
+func _update_debug_hint(enemy_data: EnemyData) -> void:
+	hud.set_debug_hint_text(tr("DEBUG_SPAWN_HINT") % tr(enemy_data.display_name))
 
 
 func _on_all_waves_completed() -> void:

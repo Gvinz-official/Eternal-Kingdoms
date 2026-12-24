@@ -2,7 +2,8 @@ class_name LastDefense
 extends Node2D
 ## The one-use defence of one lane (the elves' Guardian Spirit). When an
 ## enemy reaches the base it sweeps along the lane and destroys every enemy
-## on it, then is gone for the rest of the level.
+## on it, then is gone for the rest of the level. A boss is not destroyed:
+## it takes a heavy hit once and is thrown back.
 
 signal activated(lane: int)
 signal finished(lane: int)
@@ -20,6 +21,7 @@ var state: State = State.READY
 
 var _payload: AttackPayload
 var _idle_tween: Tween
+var _bosses_hit: Array[BossController] = []
 
 
 func _ready() -> void:
@@ -59,10 +61,17 @@ func _physics_process(delta: float) -> void:
 	position.x += speed * delta
 	var front := get_front_x()
 	for enemy in combat.get_combatants(Combatant.Team.ENEMIES, lane):
-		if combat.lane_x(enemy) <= front:
+		if combat.lane_x(enemy) > front:
+			continue
+		var boss := enemy as BossController
+		if boss == null:
 			combat.deal_damage(enemy, _payload)
+		elif not _bosses_hit.has(boss):
+			_bosses_hit.append(boss)
+			boss.take_last_defense_hit()
 	if combat.lane_x(self) > combat.get_projectile_limit_x():
 		state = State.USED
+		_bosses_hit.clear()
 		hide()
 		finished.emit(lane)
 
