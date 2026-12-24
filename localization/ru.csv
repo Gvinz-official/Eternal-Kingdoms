@@ -1,0 +1,19 @@
+keys,ru
+GAME_SUBTITLE,Война шести королевств
+MENU_PLAY,Играть
+MENU_LANGUAGE,Язык: %s
+LANGUAGE_NAME,Русский
+MENU_QUIT,Выход
+BATTLE_MENU,Меню
+PAUSE_TITLE,Пауза
+PAUSE_RESUME,Продолжить
+PAUSE_MAIN_MENU,Главное меню
+HINT_SELECT_CARD,"Выберите карточку, затем свободную клетку"
+PLACE_FAIL_OCCUPIED,Эта клетка уже занята
+PLACE_FAIL_BLOCKED,Сюда ничего нельзя поставить
+PLACE_FAIL_OUT_OF_FIELD,Юнитов можно размещать только на поле
+PLACE_FAIL_INVALID,Этого юнита нельзя разместить
+FACTION_ELVES_NAME,Эльфы — Лесное Королевство
+FACTION_ELVES_DESC,"Мастера магии природы, дальних атак и контроля поля боя."
+UNIT_FOREST_NOVICE_NAME,Лесной послушник
+UNIT_FOREST_NOVICE_DESC,"Юный послушник, собирающий энергию природы для рощи."

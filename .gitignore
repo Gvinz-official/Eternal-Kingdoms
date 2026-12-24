@@ -1,0 +1,23 @@
+# Godot 4 generated data
+.godot/
+/android/
+*.translation
+
+# Builds and exports
+/builds/
+/export/
+*.apk
+*.aab
+*.exe
+*.x86_64
+*.pck
+
+# Temporary / OS files
+*.tmp
+*.swp
+*~
+.DS_Store
+Thumbs.db
+
+# Test artifacts
+/tests/output/

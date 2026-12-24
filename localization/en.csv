@@ -1,0 +1,19 @@
+keys,en
+GAME_SUBTITLE,War of the Six Kingdoms
+MENU_PLAY,Play
+MENU_LANGUAGE,Language: %s
+LANGUAGE_NAME,English
+MENU_QUIT,Quit
+BATTLE_MENU,Menu
+PAUSE_TITLE,Paused
+PAUSE_RESUME,Resume
+PAUSE_MAIN_MENU,Main Menu
+HINT_SELECT_CARD,"Choose a card, then tap a free cell"
+PLACE_FAIL_OCCUPIED,This cell is already taken
+PLACE_FAIL_BLOCKED,Nothing can be placed here
+PLACE_FAIL_OUT_OF_FIELD,Units can only be placed on the field
+PLACE_FAIL_INVALID,This unit cannot be deployed
+FACTION_ELVES_NAME,Elves — Forest Kingdom
+FACTION_ELVES_DESC,"Masters of nature magic, ranged attacks and battlefield control."
+UNIT_FOREST_NOVICE_NAME,Forest Novice
+UNIT_FOREST_NOVICE_DESC,A young acolyte who gathers nature energy for the grove.

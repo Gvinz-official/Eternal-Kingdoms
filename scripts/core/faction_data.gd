@@ -1,0 +1,53 @@
+class_name FactionData
+extends Resource
+## Description of one of the six great kingdoms.
+##
+## Economy, last-defence and boss settings are added to this resource in the
+## development stages that introduce those systems.
+
+@export var faction_id: StringName
+## Localization key of the faction name.
+@export var display_name: String
+## Localization key of the faction description.
+@export_multiline var description: String
+## Only playable factions can be chosen by the player.
+@export var is_playable: bool = false
+
+@export_group("Colours")
+@export var primary_color: Color = Color.WHITE
+@export var secondary_color: Color = Color.GRAY
+@export var accent_color: Color = Color.GOLD
+
+@export_group("Army")
+## Every defender the faction can ever field, in card order.
+@export var units: Array[UnitData] = []
+
+
+func get_unit(unit_id: StringName) -> UnitData:
+	for unit in units:
+		if unit != null and unit.unit_id == unit_id:
+			return unit
+	return null
+
+
+## Returns a list of human-readable problems; an empty list means valid.
+## Also validates every unit of the faction.
+func validate() -> PackedStringArray:
+	var errors := PackedStringArray()
+	var label := String(faction_id) if faction_id != &"" else resource_path
+	if faction_id == &"":
+		errors.append("%s: faction_id is empty" % label)
+	if display_name.is_empty():
+		errors.append("%s: display_name is empty" % label)
+	if is_playable and units.is_empty():
+		errors.append("%s: a playable faction needs at least one unit" % label)
+	var seen := {}
+	for unit in units:
+		if unit == null:
+			errors.append("%s: units contains an empty entry" % label)
+			continue
+		if seen.has(unit.unit_id):
+			errors.append("%s: duplicate unit '%s'" % [label, unit.unit_id])
+		seen[unit.unit_id] = true
+		errors.append_array(unit.validate())
+	return errors

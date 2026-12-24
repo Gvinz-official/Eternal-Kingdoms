@@ -1,0 +1,34 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/battle/battle.gd" id="1_battle"]
+[ext_resource type="Script" path="res://scripts/battle/battlefield_background.gd" id="2_background"]
+[ext_resource type="Resource" path="res://resources/battlefields/elven_glade.tres" id="3_theme"]
+[ext_resource type="Script" path="res://scripts/managers/grid_manager.gd" id="4_grid"]
+[ext_resource type="Script" path="res://scripts/battle/grid_overlay.gd" id="5_overlay"]
+[ext_resource type="Script" path="res://scripts/managers/unit_manager.gd" id="6_units"]
+[ext_resource type="PackedScene" path="res://scenes/ui/battle_hud.tscn" id="7_hud"]
+
+[node name="Battle" type="Node2D"]
+process_mode = 3
+script = ExtResource("1_battle")
+
+[node name="Field" type="Node2D" parent="."]
+process_mode = 1
+position = Vector2(150, 136)
+
+[node name="Background" type="Node2D" parent="Field"]
+script = ExtResource("2_background")
+battlefield_theme = ExtResource("3_theme")
+
+[node name="Grid" type="Node2D" parent="Field"]
+script = ExtResource("4_grid")
+
+[node name="Overlay" type="Node2D" parent="Field/Grid"]
+script = ExtResource("5_overlay")
+
+[node name="Units" type="Node2D" parent="Field" node_paths=PackedStringArray("grid")]
+y_sort_enabled = true
+script = ExtResource("6_units")
+grid = NodePath("../Grid")
+
+[node name="HUD" parent="." instance=ExtResource("7_hud")]
