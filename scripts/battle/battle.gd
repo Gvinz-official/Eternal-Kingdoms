@@ -1,16 +1,23 @@
 class_name Battle
 extends Node2D
-## Battle scene controller: wires the grid, unit manager and HUD together and
-## owns the player's current card selection and the pause state.
+## Battle scene controller: wires the managers and HUD together and owns the
+## player's card selection, the pause state and the battle outcome.
 ## Game rules live in the managers; this script only coordinates them.
 
 ## Space reserved at the top of the screen for the card bar.
 const HUD_TOP_HEIGHT := 128.0
 const BOTTOM_MARGIN := 16.0
 
+enum Outcome { PLAYING, VICTORY, DEFEAT }
+
 ## Faction played in this battle. Defaults to the one chosen in FactionManager.
 var faction: FactionData
+## Level played in this battle. Defaults to GameManager's current level.
+var level: LevelData
+## Tests switch this off to drive enemies by hand.
+var auto_start_waves: bool = true
 var selected_unit: UnitData
+var outcome: Outcome = Outcome.PLAYING
 
 @onready var field: Node2D = $Field
 @onready var background: BattlefieldBackground = $Field/Background
@@ -24,6 +31,8 @@ var selected_unit: UnitData
 @onready var deployment: Deployment = $Economy/Deployment
 @onready var sky_drops: ResourceDropSpawner = $Economy/SkyDrops
 @onready var pickups: PickupManager = $Field/Pickups
+@onready var base: BaseManager = $Field/Base
+@onready var waves: WaveManager = $Waves
 @onready var debug_spawner: DebugSpawner = get_node_or_null("DebugSpawner")
 @onready var hud: BattleHud = $HUD
 
@@ -32,7 +41,11 @@ func _ready() -> void:
 	if faction == null:
 		faction = FactionManager.get_selected_faction()
 	assert(faction != null, "Battle: no faction selected")
+	if level == null:
+		level = GameManager.get_current_level()
+	assert(level != null, "Battle: no level to play")
 	background.cell_size = grid.cell_size
+	background.battlefield_theme = level.battlefield_theme
 
 	var economy := faction.economy
 	resources.amount_changed.connect(hud.set_resource_amount)
@@ -53,10 +66,19 @@ func _ready() -> void:
 	grid.cell_pressed.connect(_on_cell_pressed)
 	units.placement_failed.connect(_on_placement_failed)
 	enemies.enemy_reached_base.connect(_on_enemy_reached_base)
+	base.setup(faction)
+	base.last_defense_activated.connect(_on_last_defense_activated)
+	base.base_breached.connect(_on_base_breached)
+	waves.big_wave_incoming.connect(_on_big_wave_incoming)
+	waves.all_waves_completed.connect(_on_all_waves_completed)
+	hud.setup_waves(waves, level)
+	hud.retry_requested.connect(func() -> void: GameManager.start_battle(level))
 	hud.set_debug_hint_visible(debug_spawner != null and debug_spawner.is_enabled())
 
 	get_viewport().size_changed.connect(_layout)
 	_layout()
+	if auto_start_waves:
+		waves.start(level)
 
 
 func select_unit(unit: UnitData) -> void:
@@ -66,6 +88,8 @@ func select_unit(unit: UnitData) -> void:
 
 
 func set_paused(paused: bool) -> void:
+	if outcome != Outcome.PLAYING:
+		return
 	get_tree().paused = paused
 	grid.input_enabled = not paused
 	pickups.input_enabled = not paused
@@ -99,6 +123,8 @@ func _notification(what: int) -> void:
 
 # Esc / Android back: first drop the selection, then toggle the pause menu.
 func _on_back_requested() -> void:
+	if outcome != Outcome.PLAYING:
+		return
 	if selected_unit != null and not get_tree().paused:
 		select_unit(null)
 	else:
@@ -156,11 +182,41 @@ func _on_placement_failed(result: UnitManager.PlacementResult, _cell: Vector2i) 
 			hud.show_message("PLACE_FAIL_INVALID")
 
 
-# Stage 2 placeholder rule until the last defence (BaseManager) and the
-# defeat screen arrive: the base absorbs the enemy and the player is warned.
 func _on_enemy_reached_base(enemy: Enemy) -> void:
-	hud.show_message("ENEMY_REACHED_BASE")
-	enemies.remove_enemy(enemy)
+	if outcome == Outcome.PLAYING:
+		base.handle_enemy_at_base(enemy)
+
+
+func _on_last_defense_activated(_lane: int) -> void:
+	hud.show_banner(tr("LAST_DEFENSE_TRIGGERED") % tr(faction.last_defense_name),
+		faction.last_defense_color)
+
+
+func _on_big_wave_incoming(wave_index: int) -> void:
+	var final := wave_index == waves.get_wave_count() - 1
+	hud.show_banner(tr("FINAL_WAVE_WARNING") if final else tr("BIG_WAVE_WARNING"))
+
+
+func _on_all_waves_completed() -> void:
+	_finish(Outcome.VICTORY)
+
+
+func _on_base_breached(_enemy: Enemy) -> void:
+	_finish(Outcome.DEFEAT)
+
+
+# Ends the battle once: freezes the field and shows the result screen.
+func _finish(result: Outcome) -> void:
+	# A battle being torn down must never decide an outcome or pause the tree.
+	if outcome != Outcome.PLAYING or not is_inside_tree() or is_queued_for_deletion():
+		return
+	outcome = result
+	waves.stop()
+	select_unit(null)
+	grid.input_enabled = false
+	pickups.input_enabled = false
+	get_tree().paused = true
+	hud.show_result(result == Outcome.VICTORY)
 
 
 # Centres the field (with the base zone on the left and the enemy path on the

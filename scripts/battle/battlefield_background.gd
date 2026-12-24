@@ -95,17 +95,14 @@ func _draw_base(field: Vector2, t: BattlefieldTheme) -> void:
 		]), t.base_structure.lightened(0.1))
 		draw_rect(Rect2(stake_x - 8, y + 24, 16, 18), t.base_structure)
 		y += 38.0
-	# Ancient tree trunk with glowing runes.
+	# Ancient tree trunk guarding the grove (last defences stand in front of it).
 	var trunk := Rect2(-BASE_WIDTH + 6.0, -40.0, 62.0, field.y + 40.0)
 	draw_rect(trunk, t.base_structure.darkened(0.25))
 	draw_rect(Rect2(trunk.position + Vector2(10, 0), Vector2(10, trunk.size.y)),
 		t.base_structure.darkened(0.1))
 	for row in rows:
-		var rune := Vector2(trunk.get_center().x, (row + 0.5) * cell_size.y)
-		draw_circle(rune, 14.0, Color(t.base_glow, 0.18))
-		draw_colored_polygon(PackedVector2Array([
-			rune + Vector2(0, -8), rune + Vector2(5, 0), rune + Vector2(0, 8), rune + Vector2(-5, 0),
-		]), t.base_glow)
+		var knot := Vector2(trunk.get_center().x, (row + 0.5) * cell_size.y + 30.0)
+		draw_circle(knot, 6.0, t.base_structure.darkened(0.4))
 
 
 func _draw_decorations(field: Vector2, t: BattlefieldTheme) -> void:

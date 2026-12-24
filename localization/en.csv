@@ -23,8 +23,21 @@ FACTION_ORCS_NAME,Orcs — Blood Tribes
 FACTION_ORCS_DESC,"Brutal warriors, berserkers and war chants. Weak against magic."
 ENEMY_ORC_WARRIOR_NAME,Orc Warrior
 ENEMY_ORC_WARRIOR_DESC,An axe-wielding brute who hacks through anything in his way.
-ENEMY_REACHED_BASE,An enemy broke through to the base!
 DEBUG_SPAWN_HINT,Debug: keys 1–5 spawn an orc on a lane
 RESOURCE_NATURE_ENERGY,Nature Energy
 NOT_ENOUGH_RESOURCE,Not enough %s
 CARD_RECHARGING,This card is still recharging
+LEVEL_FOREST_EDGE_1,Forest Edge — Battle 1
+WAVE_COUNTER,Wave %d/%d
+ENEMIES_LEFT,Enemies: %d
+NEXT_WAVE_IN,Next wave: %d s
+BIG_WAVE_WARNING,A huge wave is approaching!
+FINAL_WAVE_WARNING,Final wave!
+LAST_DEFENSE_ELVES,Guardian Spirit
+LAST_DEFENSE_TRIGGERED,%s defends the lane!
+VICTORY_TITLE,Victory!
+VICTORY_TEXT,The orc assault has been repelled.
+DEFEAT_TITLE,Defeat
+DEFEAT_TEXT,The orcs broke into the grove.
+RESULT_RETRY,Try again
+RESULT_MAIN_MENU,Main Menu

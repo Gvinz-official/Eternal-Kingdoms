@@ -86,6 +86,35 @@ func _run() -> void:
 	await create_timer(2.0).timeout
 	Engine.time_scale = 1.0
 	await _save("battle_economy%s.png" % suffix)
+	battle.free()
+
+	# Waves: real level 1, wave indicator, last defence sweeping, results.
+	battle = load("res://scenes/battle/battle.tscn").instantiate()
+	root.add_child(battle)
+	await process_frame
+	for lane in [0, 1, 3, 4]:
+		battle.units.place_unit(sorcerer, Vector2i(0, lane))
+	battle.units.place_unit(novice, Vector2i(1, 2))
+	Engine.time_scale = 10.0
+	await create_timer(26.0).timeout
+	Engine.time_scale = 1.0
+	var runner = battle.enemies.spawn_enemy(orc, 2)
+	runner.position.x = battle.enemies.to_local(battle.grid.to_global(Vector2(-12, 0))).x
+	battle.enemies.spawn_enemy(orc, 2).position.x -= 380.0
+	await create_timer(0.45).timeout
+	await _save("battle_waves_last_defense%s.png" % suffix)
+	battle._finish(battle.Outcome.VICTORY)
+	await _save("battle_victory%s.png" % suffix)
+	battle.free()
+	paused = false
+	battle = load("res://scenes/battle/battle.tscn").instantiate()
+	battle.auto_start_waves = false
+	root.add_child(battle)
+	await process_frame
+	battle.hud.show_banner(tr("BIG_WAVE_WARNING"))
+	await _save("battle_big_wave%s.png" % suffix)
+	battle._finish(battle.Outcome.DEFEAT)
+	await _save("battle_defeat%s.png" % suffix)
 	quit()
 
 

@@ -23,8 +23,21 @@ FACTION_ORCS_NAME,Орки — Кровавые Племена
 FACTION_ORCS_DESC,"Свирепые воины, берсерки и боевые кличи. Уязвимы к магии."
 ENEMY_ORC_WARRIOR_NAME,Орк-воин
 ENEMY_ORC_WARRIOR_DESC,"Громила с топором, прорубающий всё на своём пути."
-ENEMY_REACHED_BASE,Враг прорвался к базе!
 DEBUG_SPAWN_HINT,Отладка: клавиши 1–5 выпускают орка на линию
 RESOURCE_NATURE_ENERGY,Энергия природы
 NOT_ENOUGH_RESOURCE,Недостаточно ресурса: %s
 CARD_RECHARGING,Карточка ещё перезаряжается
+LEVEL_FOREST_EDGE_1,Опушка леса — бой 1
+WAVE_COUNTER,Волна %d/%d
+ENEMIES_LEFT,Врагов: %d
+NEXT_WAVE_IN,До волны: %d с
+BIG_WAVE_WARNING,Надвигается большая волна!
+FINAL_WAVE_WARNING,Последняя волна!
+LAST_DEFENSE_ELVES,Дух-хранитель
+LAST_DEFENSE_TRIGGERED,%s защищает линию!
+VICTORY_TITLE,Победа!
+VICTORY_TEXT,Натиск орков отбит.
+DEFEAT_TITLE,Поражение
+DEFEAT_TEXT,Орки ворвались в рощу.
+RESULT_RETRY,Ещё раз
+RESULT_MAIN_MENU,Главное меню

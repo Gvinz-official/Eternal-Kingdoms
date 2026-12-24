@@ -5,9 +5,14 @@ signal locale_changed(locale: String)
 
 const SCENE_MAIN_MENU := "res://scenes/menus/main_menu.tscn"
 const SCENE_BATTLE := "res://scenes/battle/battle.tscn"
+## Level played from the main menu until the territory map exists (Stage 6).
+const DEFAULT_LEVEL_PATH := "res://resources/levels/forest_edge/forest_edge_1.tres"
 
 const SUPPORTED_LOCALES: PackedStringArray = ["ru", "en"]
 const FALLBACK_LOCALE := "en"
+
+## Level the next battle will play.
+var current_level: LevelData
 
 
 func _ready() -> void:
@@ -20,8 +25,18 @@ func goto_main_menu() -> void:
 	_change_scene(SCENE_MAIN_MENU)
 
 
-func start_battle() -> void:
+## Opens the battle scene for a level (default: the current/first level).
+func start_battle(level: LevelData = null) -> void:
+	if level != null:
+		current_level = level
 	_change_scene(SCENE_BATTLE)
+
+
+## The level to play: the chosen one, or the default level.
+func get_current_level() -> LevelData:
+	if current_level == null:
+		current_level = load(DEFAULT_LEVEL_PATH) as LevelData
+	return current_level
 
 
 func quit_game() -> void:

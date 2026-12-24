@@ -24,6 +24,13 @@ extends Resource
 ## Battle economy used when the player plays this faction.
 @export var economy: EconomyConfig
 
+@export_group("Last defence")
+## Localization key of the faction's one-use lane defence.
+@export var last_defense_name: String
+## Sweep speed of the last defence along its lane, pixels per second.
+@export var last_defense_speed: float = 480.0
+@export var last_defense_color: Color = Color(0.45, 1.0, 0.88)
+
 @export_group("Army")
 ## Every defender the faction can ever field, in card order.
 @export var units: Array[UnitData] = []
@@ -60,6 +67,10 @@ func validate() -> PackedStringArray:
 		errors.append("%s: a playable faction needs an economy" % label)
 	if economy != null:
 		errors.append_array(economy.validate())
+	if is_playable and last_defense_name.is_empty():
+		errors.append("%s: a playable faction needs a last defence" % label)
+	if last_defense_speed <= 0.0:
+		errors.append("%s: last_defense_speed must be positive" % label)
 	var seen := {}
 	for unit in units:
 		if unit == null:

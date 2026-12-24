@@ -1,13 +1,18 @@
 class_name BattleHud
 extends CanvasLayer
-## Battle interface: resource counter, unit card bar, short feedback
-## messages and pause menu. Emits intents; the Battle controller decides what
+## Battle interface: resource counter, unit card bar, wave indicator,
+## warnings, feedback messages, pause menu and victory/defeat screens. Emits intents; the Battle controller decides what
 ## they mean. Card availability is read (never changed) from [Deployment].
 
 signal card_pressed(unit: UnitData)
 signal pause_requested
 signal resume_requested
 signal main_menu_requested
+signal retry_requested
+
+const VICTORY_COLOR := Color(0.98, 0.84, 0.42)
+const DEFEAT_COLOR := Color(0.95, 0.35, 0.3)
+const WARNING_COLOR := Color(1.0, 0.38, 0.28)
 
 const UNIT_CARD_SCENE := preload("res://scenes/ui/unit_card.tscn")
 const MESSAGE_SECONDS := 1.6
@@ -16,6 +21,9 @@ var _cards: Array[UnitCard] = []
 var _message_tween: Tween
 var _deployment: Deployment
 var _resource_tween: Tween
+var _waves: WaveManager
+var _wave_count: int = 0
+var _banner_tween: Tween
 
 @onready var _card_bar: HBoxContainer = %CardBar
 @onready var _message_label: Label = %MessageLabel
@@ -27,14 +35,29 @@ var _resource_tween: Tween
 @onready var _resource_panel: Control = %ResourcePanel
 @onready var _resource_icon: ResourceIcon = %ResourceIcon
 @onready var _resource_label: Label = %ResourceLabel
+@onready var _wave_panel: Control = %WavePanel
+@onready var _wave_label: Label = %WaveLabel
+@onready var _wave_progress: WaveProgressBar = %WaveProgress
+@onready var _wave_status: Label = %WaveStatus
+@onready var _banner_label: Label = %BannerLabel
+@onready var _result_overlay: Control = %ResultOverlay
+@onready var _result_title: Label = %ResultTitle
+@onready var _result_text: Label = %ResultText
+@onready var _retry_button: Button = %RetryButton
+@onready var _result_menu_button: Button = %ResultMenuButton
 
 
 func _ready() -> void:
 	_menu_button.pressed.connect(pause_requested.emit)
 	_resume_button.pressed.connect(resume_requested.emit)
 	_main_menu_button.pressed.connect(main_menu_requested.emit)
+	_retry_button.pressed.connect(retry_requested.emit)
+	_result_menu_button.pressed.connect(main_menu_requested.emit)
 	_pause_overlay.hide()
+	_result_overlay.hide()
 	_message_label.modulate.a = 0.0
+	_banner_label.modulate.a = 0.0
+	_wave_panel.hide()
 
 
 ## Builds one card per unit, in order. [param deployment] (optional) is used
@@ -81,7 +104,73 @@ func get_resource_anchor_global() -> Vector2:
 	return _resource_icon.get_global_rect().get_center()
 
 
+## Shows the wave indicator for a level run by [param waves] (read-only).
+func setup_waves(waves: WaveManager, level: LevelData) -> void:
+	_waves = waves
+	_wave_count = level.waves.size()
+	var big: Array[bool] = []
+	for wave in level.waves:
+		big.append(wave.is_big_wave)
+	_wave_progress.set_waves(big)
+	_wave_panel.show()
+
+
+## Big centred announcement (big wave, final wave, last defence).
+func show_banner(text: String, color: Color = WARNING_COLOR) -> void:
+	_banner_label.text = text
+	_banner_label.add_theme_color_override(&"font_color", color)
+	if _banner_tween != null:
+		_banner_tween.kill()
+	_banner_label.pivot_offset = _banner_label.size * 0.5
+	_banner_label.scale = Vector2(0.6, 0.6)
+	_banner_label.modulate.a = 1.0
+	_banner_tween = create_tween()
+	_banner_tween.tween_property(_banner_label, "scale", Vector2.ONE, 0.3) \
+		.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	_banner_tween.tween_interval(1.8)
+	_banner_tween.tween_property(_banner_label, "modulate:a", 0.0, 0.5)
+
+
+func get_banner_text() -> String:
+	return _banner_label.text if _banner_label.modulate.a > 0.0 else ""
+
+
+## Victory or defeat screen.
+func show_result(victory: bool) -> void:
+	_pause_overlay.hide()
+	if _banner_tween != null:
+		_banner_tween.kill()
+	_banner_label.modulate.a = 0.0
+	_result_title.text = "VICTORY_TITLE" if victory else "DEFEAT_TITLE"
+	_result_title.add_theme_color_override(&"font_color", VICTORY_COLOR if victory else DEFEAT_COLOR)
+	_result_text.text = "VICTORY_TEXT" if victory else "DEFEAT_TEXT"
+	_result_overlay.show()
+	_retry_button.grab_focus()
+
+
+func is_result_visible() -> bool:
+	return _result_overlay.visible
+
+
+func get_result_title() -> String:
+	return _result_title.text
+
+
+func _update_waves() -> void:
+	_wave_label.text = tr("WAVE_COUNTER") % [maxi(_waves.get_wave_number(), 1), _wave_count]
+	_wave_progress.progress = _waves.get_progress()
+	match _waves.state:
+		WaveManager.State.PREPARING:
+			_wave_status.text = tr("NEXT_WAVE_IN") % ceili(_waves.get_time_to_next_wave())
+		WaveManager.State.SPAWNING, WaveManager.State.FIGHTING:
+			_wave_status.text = tr("ENEMIES_LEFT") % _waves.get_remaining_enemies()
+		_:
+			_wave_status.text = ""
+
+
 func _process(_delta: float) -> void:
+	if _waves != null:
+		_update_waves()
 	if _deployment == null:
 		return
 	for card in _cards:

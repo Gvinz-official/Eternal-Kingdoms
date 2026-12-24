@@ -35,6 +35,7 @@ func _start_battle(sky_drops := false, kill_multiplier := 0.0) -> void:
 	faction.economy = economy
 	battle = load(BATTLE).instantiate()
 	battle.faction = faction
+	battle.auto_start_waves = false
 	add_child(battle)
 	await wait_frames(1)
 

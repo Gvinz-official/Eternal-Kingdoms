@@ -17,6 +17,7 @@ func before_each() -> void:
 	novice = load(NOVICE)
 	sorcerer = load(SORCERER)
 	battle = load(BATTLE).instantiate()
+	battle.auto_start_waves = false
 	add_child(battle)
 	battle.combat.rng.seed = 12345
 	await wait_frames(1)
@@ -24,6 +25,7 @@ func before_each() -> void:
 
 func after_each() -> void:
 	Engine.time_scale = 1.0
+	get_tree().paused = false
 	battle.free()
 
 
@@ -33,6 +35,8 @@ func test_mitigation_formula() -> void:
 	assert_almost_eq(CombatManager.mitigate(100.0, &"magic", 100.0, 25.0), 80.0)
 	assert_almost_eq(CombatManager.mitigate(10.0, &"magic", 0.0, -50.0), 10.0, 0.0001,
 		"negative resistance is ignored")
+	assert_almost_eq(CombatManager.mitigate(10.0, &"true", 500.0, 500.0), 10.0, 0.0001,
+		"true damage ignores defences")
 
 
 func test_enemy_spawns_right_of_the_field_and_walks_left() -> void:
@@ -167,7 +171,7 @@ func test_dead_defender_stops_attacking() -> void:
 	assert_eq(shots[0], after_death, "no attacks after death")
 
 
-func test_enemy_reaching_the_base_is_reported() -> void:
+func test_enemy_reaching_the_base_is_reported_and_stopped_by_last_defence() -> void:
 	var reached: Array = []
 	battle.enemies.enemy_reached_base.connect(func(e: Enemy) -> void: reached.append(e))
 	var enemy := battle.enemies.spawn_enemy(orc, 0)
@@ -176,8 +180,9 @@ func test_enemy_reaching_the_base_is_reported() -> void:
 	# 30 px to the base line at ~23 px/s.
 	await simulate(2.0)
 	assert_eq(reached.size(), 1, "reported once")
-	await wait_frames(2)
-	assert_false(is_instance_valid(enemy), "battle removed the enemy")
+	# Killed and already freed after its death animation.
+	assert_false(is_instance_valid(enemy) and enemy.is_alive(), "the lane's last defence destroyed it")
+	assert_eq(battle.outcome, Battle.Outcome.PLAYING, "no defeat while a defence was ready")
 
 
 func test_enemy_data_is_valid_and_spawns_an_enemy() -> void:

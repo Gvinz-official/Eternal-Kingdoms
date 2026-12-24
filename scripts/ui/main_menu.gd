@@ -7,7 +7,7 @@ extends Control
 
 
 func _ready() -> void:
-	_play_button.pressed.connect(GameManager.start_battle)
+	_play_button.pressed.connect(func() -> void: GameManager.start_battle())
 	_language_button.pressed.connect(GameManager.cycle_locale)
 	_quit_button.pressed.connect(GameManager.quit_game)
 	_quit_button.visible = not OS.has_feature("web")

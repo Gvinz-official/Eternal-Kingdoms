@@ -131,7 +131,10 @@ func find_projectile_hit(lane: int, from_x: float, to_x: float) -> Combatant:
 # --- Damage ------------------------------------------------------------------
 
 ## Damage left after armour (physical) or magic resistance (magic).
+## "true" damage (last defences) ignores both.
 static func mitigate(amount: float, damage_type: StringName, armor: float, magic_resist: float) -> float:
+	if damage_type == &"true":
+		return amount
 	var defence := armor if damage_type == &"physical" else magic_resist
 	defence = maxf(defence, 0.0)
 	return amount * 100.0 / (100.0 + defence)

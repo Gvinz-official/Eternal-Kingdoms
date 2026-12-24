@@ -53,6 +53,7 @@ Battle (Node2D, battle.gd, process: ALWAYS)      — координатор
 │   │   └── Overlay (GridOverlay)                — подсветка, предпросмотр
 │   ├── Units (UnitManager, y-sort)              — защитники
 │   ├── Enemies (EnemyManager, y-sort)           — враги
+│   ├── Base (BaseManager, z 4)                  — последняя защита каждой линии (LastDefense ×5)
 │   ├── Projectiles (Node2D, z 5)                — пулы снарядов
 │   └── Pickups (PickupManager, z 10)            — сферы ресурса, сбор нажатием
 ├── Combat (CombatManager, PAUSABLE)             — реестры линий, урон, снаряды
@@ -61,8 +62,10 @@ Battle (Node2D, battle.gd, process: ALWAYS)      — координатор
 │   ├── Deck (CardDeck)                          — перезарядка карточек
 │   ├── Deployment                               — правило покупки юнита
 │   └── SkyDrops (ResourceDropSpawner)           — сферы с неба
+├── Waves (WaveManager, PAUSABLE)                — волны уровня по LevelData
 ├── DebugSpawner (только debug-сборки)           — клавиши 1–5: орк на линию
-└── HUD (BattleHud, CanvasLayer, process: ALWAYS) — карточки, сообщения, пауза
+└── HUD (BattleHud, CanvasLayer, process: ALWAYS) — карточки, индикатор волн,
+                                                    баннеры, пауза, экран итогов
 ```
 
 Поток размещения:
@@ -106,16 +109,35 @@ HealthComponent.died → Combatant: стоп поведений, died → сня
 Enemy: есть цель у атаки → стоит (ATTACKING), иначе идёт; x ≤ −10 → reached_base
 ```
 
+Поток волн и итогов боя:
+
+```
+GameManager.start_battle(level) → current_level → Battle.level (или явная подмена в тестах)
+Battle._ready → WaveManager.start(level) (только из IDLE; повторный старт = false)
+WaveManager: PREPARING (delay_before) → big_wave_incoming → SPAWNING (расписание
+   из WaveSpawnEntry: start_delay + i·interval, линия из lanes или случайная без повтора)
+   → FIGHTING → все враги волны мертвы/удалены → следующая волна … → all_waves_completed
+Enemy.reached_base → EnemyManager.enemy_reached_base → Battle → BaseManager.handle_enemy_at_base:
+   защита линии READY → activate(): дух идёт вправо, true-урон всем врагам линии позади фронта
+   защита ACTIVE и враг перед ней → её дело;  иначе → base_breached
+Battle._finish(VICTORY|DEFEAT): один раз; WaveManager.stop(), ввод выключен,
+   дерево на паузе, HUD.show_result(); пауза-меню и Esc больше не действуют
+WaveManager._exit_tree → stop(): удаление сцены боя не засчитывается ни победой, ни поражением
+```
+
 Принципы:
 
 * **Данные / логика / интерфейс разделены.** `UnitData` — только данные;
   `UnitManager` / `GridManager` — правила; `GridOverlay`, `BattleHud`,
   `UnitCard` — только отображение и сигналы-намерения.
 * `Battle` не содержит игровых правил — только связывает менеджеры.
-  На Этапе 3 сюда добавится проверка `ResourceManager` перед `place_unit`.
+  Правила покупки — в `Deployment`, волн — в `WaveManager`, линии базы — в `BaseManager`.
+* HUD читает `WaveManager` только для отображения и ничего в нём не меняет.
+* Последняя защита наносит урон типа `true` (игнорирует броню и магзащиту);
+  этот тип внутренний и не допускается в данных юнитов.
 * Занятость клеток всегда синхронна с живыми юнитами: клетка освобождается
   при смерти, при `remove_unit_at` и (страховка) при любом удалении узла.
-* Пауза: `Battle` и `HUD` — ALWAYS, `Field` и `Combat` — PAUSABLE.
+* Пауза: `Battle` и `HUD` — ALWAYS, `Field`, `Combat`, `Economy`, `Waves` — PAUSABLE.
 * **Обнаружение целей — реестры линий, а не Area2D.** Сетка PvZ гарантирует,
   что юнит взаимодействует только со своей линией: поиск — проход по ≤ 9
   защитникам или нескольким врагам одной линии, раз в 0.1 с. Это дешевле и
@@ -137,6 +159,9 @@ Enemy: есть цель у атаки → стоит (ATTACKING), иначе и
 | `FactionCatalog` | `scripts/core/faction_catalog.gd` | `resources/factions/faction_catalog.tres` |
 | `BattlefieldTheme` | `scripts/core/battlefield_theme.gd` | `resources/battlefields/*.tres` |
 | `EconomyConfig` | `scripts/economy/economy_config.gd` | `resources/factions/<faction>_economy.tres` |
+| `WaveSpawnEntry` | `scripts/core/wave_spawn_entry.gd` | группа одинаковых врагов: count, start_delay, spawn_interval, lanes |
+| `WaveData` | `scripts/core/wave_data.gd` | delay_before, is_big_wave, entries |
+| `LevelData` | `scripts/core/level_data.gd` | `resources/levels/forest_edge/forest_edge_1.tres` |
 
 `WaveData`, `LevelData`, `TerritoryData`, `UpgradeData` создаются в этапах,
 которые их используют (не заранее «пустыми»).
@@ -198,7 +223,7 @@ xvfb-run -a godot --path . --rendering-driver opengl3 --resolution 1280x720 -s r
 |---|---|
 | 2. Бой ✅ | `CombatantData`/`EnemyData`, `Combatant`, `Enemy`, `EnemyManager`, `CombatManager`, `AttackBehavior`/`RangedAttack`/`MeleeAttack`, `Projectile` + `ObjectPool`, `HealthBar` |
 | 3. Экономика ✅ | `EconomyConfig`, `ResourceManager`, `PickupManager` + `ResourcePickup` (пул), `ResourceDropSpawner`, `ResourceProducer`, `CardDeck`, `Deployment`, панель ресурса и состояния карточек |
-| 4. Волны | `WaveData`, `LevelData`, `WaveManager`, индикатор волн, победа/поражение |
-| 5. Контент | 8 эльфов, 8 орков, способности, `BossController` (Орочий вождь), `BaseManager` (последняя защита) |
+| 4. Волны ✅ | `WaveSpawnEntry`/`WaveData`/`LevelData`, `WaveManager`, `BaseManager` + `LastDefense` (последняя защита перенесена сюда: от неё зависит поражение), `WaveProgressBar`, баннеры, экран итогов |
+| 5. Контент | 8 эльфов, 8 орков, способности, эффекты состояний, `BossController` (Орочий вождь) |
 | 6. Карта | `TerritoryData`, `WorldMapManager`, `ProgressionManager`, `SaveManager` (ConfigFile, защита от повреждённых сохранений) |
 | 7. Полировка | `AudioManager`, настройки качества, анимации UI, экспорт Android |

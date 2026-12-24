@@ -17,6 +17,8 @@
 [ext_resource type="Script" path="res://scripts/economy/resource_drop_spawner.gd" id="15_drops"]
 [ext_resource type="Script" path="res://scripts/economy/pickup_manager.gd" id="16_pickups"]
 [ext_resource type="PackedScene" path="res://scenes/battle/resource_pickup.tscn" id="17_pickup"]
+[ext_resource type="Script" path="res://scripts/managers/wave_manager.gd" id="18_waves"]
+[ext_resource type="Script" path="res://scripts/managers/base_manager.gd" id="19_base"]
 
 [node name="Battle" type="Node2D"]
 process_mode = 3
@@ -48,6 +50,12 @@ combat = NodePath("../../Combat")
 [node name="Enemies" type="Node2D" parent="Field" node_paths=PackedStringArray("grid", "combat")]
 y_sort_enabled = true
 script = ExtResource("9_enemies")
+grid = NodePath("../Grid")
+combat = NodePath("../../Combat")
+
+[node name="Base" type="Node2D" parent="Field" node_paths=PackedStringArray("grid", "combat")]
+z_index = 4
+script = ExtResource("19_base")
 grid = NodePath("../Grid")
 combat = NodePath("../../Combat")
 
@@ -85,6 +93,11 @@ deck = NodePath("../Deck")
 [node name="SkyDrops" type="Node" parent="Economy" node_paths=PackedStringArray("pickups")]
 script = ExtResource("15_drops")
 pickups = NodePath("../../Field/Pickups")
+
+[node name="Waves" type="Node" parent="." node_paths=PackedStringArray("enemies")]
+process_mode = 1
+script = ExtResource("18_waves")
+enemies = NodePath("../Field/Enemies")
 
 [node name="DebugSpawner" type="Node" parent="." node_paths=PackedStringArray("enemies")]
 process_mode = 1
