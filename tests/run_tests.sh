@@ -20,4 +20,8 @@ if grep -qE "SCRIPT ERROR|Parse Error|ERROR:" tests/output/tests.log; then
 	echo "Script errors were reported during the test run"
 	exit 1
 fi
+if grep -qiE "were leaked|leaked at exit" tests/output/tests.log; then
+	echo "Objects were leaked during the test run (rerun godot with --verbose for details)"
+	exit 1
+fi
 exit "$status"

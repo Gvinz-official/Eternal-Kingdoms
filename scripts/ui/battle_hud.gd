@@ -20,6 +20,7 @@ var _message_tween: Tween
 @onready var _menu_button: Button = %MenuButton
 @onready var _resume_button: Button = %ResumeButton
 @onready var _main_menu_button: Button = %MainMenuButton
+@onready var _debug_hint: Label = %DebugHint
 
 
 func _ready() -> void:
@@ -61,6 +62,10 @@ func show_message(key: String) -> void:
 	_message_tween = create_tween()
 	_message_tween.tween_interval(MESSAGE_SECONDS)
 	_message_tween.tween_property(_message_label, "modulate:a", 0.0, 0.4)
+
+
+func set_debug_hint_visible(visible_now: bool) -> void:
+	_debug_hint.visible = visible_now
 
 
 func set_pause_menu_visible(visible_now: bool) -> void:

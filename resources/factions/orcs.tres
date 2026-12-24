@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="FactionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/faction_data.gd" id="1_faction"]
+[ext_resource type="Script" path="res://scripts/core/enemy_data.gd" id="2_enemy"]
+[ext_resource type="Resource" path="res://resources/enemies/orcs/orc_warrior.tres" id="3_warrior"]
+
+[resource]
+script = ExtResource("1_faction")
+faction_id = &"orcs"
+display_name = "FACTION_ORCS_NAME"
+description = "FACTION_ORCS_DESC"
+is_playable = false
+primary_color = Color(0.7, 0.13, 0.1, 1)
+secondary_color = Color(0.18, 0.3, 0.14, 1)
+accent_color = Color(0.08, 0.06, 0.06, 1)
+enemies = Array[ExtResource("2_enemy")]([ExtResource("3_warrior")])

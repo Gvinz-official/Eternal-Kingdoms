@@ -70,3 +70,12 @@ func assert_empty(errors: PackedStringArray, message := "") -> void:
 func wait_frames(count: int) -> void:
 	for i in count:
 		await get_tree().process_frame
+
+
+## Advances game time by [param seconds], running physics faster than real
+## time so long fights finish quickly.
+func simulate(seconds: float, time_scale := 8.0) -> void:
+	var previous := Engine.time_scale
+	Engine.time_scale = time_scale
+	await get_tree().create_timer(seconds, true, true).timeout
+	Engine.time_scale = previous

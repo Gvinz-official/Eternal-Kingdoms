@@ -21,6 +21,8 @@ enum PlacementResult {
 }
 
 @export var grid: GridManager
+## Combat coordinator injected into placed defenders (optional in tests).
+@export var combat: CombatManager
 
 
 func _ready() -> void:
@@ -53,6 +55,7 @@ func place_unit(unit_data: UnitData, cell: Vector2i) -> Defender:
 		placement_failed.emit(PlacementResult.INVALID_DATA, cell)
 		return null
 	defender.setup(unit_data, cell)
+	defender.combat = combat
 	defender.position = to_local(grid.cell_to_global(cell))
 	grid.occupy(cell, defender)
 	defender.died.connect(_on_defender_died)
@@ -92,7 +95,8 @@ func clear_units() -> void:
 		remove_unit_at(defender.cell)
 
 
-func _on_defender_died(defender: Defender) -> void:
+func _on_defender_died(combatant: Combatant) -> void:
+	var defender := combatant as Defender
 	_release(defender, defender.cell)
 
 

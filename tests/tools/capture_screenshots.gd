@@ -48,6 +48,29 @@ func _run() -> void:
 	await _save("battle_occupied_cell%s.png" % suffix)
 	battle.set_paused(true)
 	await _save("battle_paused%s.png" % suffix)
+	battle.free()
+	paused = false  # the previous capture left the tree paused
+
+	# Combat: defenders vs orcs, captured mid-fight.
+	battle = load("res://scenes/battle/battle.tscn").instantiate()
+	root.add_child(battle)
+	await process_frame
+	var sorcerer = battle.faction.get_unit(&"rune_sorcerer")
+	var orc = load("res://resources/enemies/orcs/orc_warrior.tres")
+	for cell in [Vector2i(0, 0), Vector2i(0, 1), Vector2i(1, 1), Vector2i(0, 3), Vector2i(1, 4)]:
+		battle.units.place_unit(sorcerer, cell)
+	battle.units.place_unit(novice, Vector2i(5, 2))
+	battle.units.place_unit(novice, Vector2i(6, 0))
+	for lane in [0, 1, 2, 3, 4]:
+		battle.enemies.spawn_enemy(orc, lane)
+	Engine.time_scale = 6.0
+	await create_timer(3.0).timeout  # game seconds (the timer follows time_scale)
+	Engine.time_scale = 1.0
+	await _save("battle_combat%s.png" % suffix)
+	Engine.time_scale = 6.0
+	await create_timer(12.0).timeout
+	Engine.time_scale = 1.0
+	await _save("battle_combat_late%s.png" % suffix)
 	quit()
 
 

@@ -41,8 +41,8 @@ func _draw() -> void:
 	draw_rect(rect, Color(VALID_COLOR if valid else INVALID_COLOR, 0.8), false, 2.0)
 	if valid:
 		var feet := grid.cell_to_local(cell) + Vector2(0, grid.cell_size.y * 0.3)
-		PlaceholderArt.draw_defender(self, feet, 1.0, preview_unit.placeholder_tint,
-			Color(0.95, 0.8, 0.35), GHOST_OPACITY)
+		PlaceholderArt.draw_figure(self, preview_unit.placeholder_style, feet, 1.0,
+			preview_unit.placeholder_tint, preview_unit.placeholder_accent, GHOST_OPACITY)
 
 
 func _cell_rect(cell: Vector2i) -> Rect2:

@@ -17,3 +17,11 @@ FACTION_ELVES_NAME,Эльфы — Лесное Королевство
 FACTION_ELVES_DESC,"Мастера магии природы, дальних атак и контроля поля боя."
 UNIT_FOREST_NOVICE_NAME,Лесной послушник
 UNIT_FOREST_NOVICE_DESC,"Юный послушник, собирающий энергию природы для рощи."
+UNIT_RUNE_SORCERER_NAME,Рунный чародей
+UNIT_RUNE_SORCERER_DESC,Метает рунные заряды магии через всю линию.
+FACTION_ORCS_NAME,Орки — Кровавые Племена
+FACTION_ORCS_DESC,"Свирепые воины, берсерки и боевые кличи. Уязвимы к магии."
+ENEMY_ORC_WARRIOR_NAME,Орк-воин
+ENEMY_ORC_WARRIOR_DESC,"Громила с топором, прорубающий всё на своём пути."
+ENEMY_REACHED_BASE,Враг прорвался к базе!
+DEBUG_SPAWN_HINT,Отладка: клавиши 1–5 выпускают орка на линию

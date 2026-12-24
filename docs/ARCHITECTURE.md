@@ -47,11 +47,15 @@ autoload в своих этапах. Боевые менеджеры (`GridManag
 
 ```
 Battle (Node2D, battle.gd, process: ALWAYS)      — координатор
-├── Field (Node2D, process: PAUSABLE)            — всё, что останавливает пауза
-│   ├── Background (BattlefieldBackground)      — местность из BattlefieldTheme
-│   ├── Grid (GridManager)                       — клетки, занятость, ввод
+├── Field (Node2D, PAUSABLE, y-sort)             — всё, что останавливает пауза
+│   ├── Background (BattlefieldBackground, z -10) — местность из BattlefieldTheme
+│   ├── Grid (GridManager, z -5)                 — клетки, занятость, ввод
 │   │   └── Overlay (GridOverlay)                — подсветка, предпросмотр
-│   └── Units (UnitManager, y-sort)              — защитники
+│   ├── Units (UnitManager, y-sort)              — защитники
+│   ├── Enemies (EnemyManager, y-sort)           — враги
+│   └── Projectiles (Node2D, z 5)                — пулы снарядов
+├── Combat (CombatManager, PAUSABLE)             — реестры линий, урон, снаряды
+├── DebugSpawner (только debug-сборки)           — клавиши 1–5: орк на линию
 └── HUD (BattleHud, CanvasLayer, process: ALWAYS) — карточки, сообщения, пауза
 ```
 
@@ -64,6 +68,24 @@ GridManager.cell_pressed → Battle.try_place_selected()
    → GridManager.occupy() → unit_placed / placement_failed → HUD.show_message()
 ```
 
+Поток боя:
+
+```
+Combatant._ready → CombatManager.register (реестр команды и линии)
+AttackBehavior (каждые 0.1 с) → _find_target():
+    RangedAttack → CombatManager.find_enemy_target   (ближайший враг впереди, на поле)
+    MeleeAttack  → CombatManager.find_blocking_defender (защитник вплотную)
+кулдаун готов → _perform_attack():
+    RangedAttack → CombatManager.fire_projectile → ObjectPool → Projectile
+                   → find_projectile_hit (заметающая проверка) → deal_damage
+    MeleeAttack  → CombatManager.deal_damage
+deal_damage → mitigate(броня/магзащита) + крит → HealthComponent.take_damage
+            → Combatant.notify_damaged (вспышка) → damage_dealt
+HealthComponent.died → Combatant: стоп поведений, died → снятие с реестра,
+                       освобождение клетки (UnitManager) → анимация → queue_free
+Enemy: есть цель у атаки → стоит (ATTACKING), иначе идёт; x ≤ −10 → reached_base
+```
+
 Принципы:
 
 * **Данные / логика / интерфейс разделены.** `UnitData` — только данные;
@@ -73,19 +95,36 @@ GridManager.cell_pressed → Battle.try_place_selected()
   На Этапе 3 сюда добавится проверка `ResourceManager` перед `place_unit`.
 * Занятость клеток всегда синхронна с живыми юнитами: клетка освобождается
   при смерти, при `remove_unit_at` и (страховка) при любом удалении узла.
-* Пауза: `Battle` и `HUD` — ALWAYS, `Field` — PAUSABLE.
+* Пауза: `Battle` и `HUD` — ALWAYS, `Field` и `Combat` — PAUSABLE.
+* **Обнаружение целей — реестры линий, а не Area2D.** Сетка PvZ гарантирует,
+  что юнит взаимодействует только со своей линией: поиск — проход по ≤ 9
+  защитникам или нескольким врагам одной линии, раз в 0.1 с. Это дешевле и
+  детерминированнее физики, а тесты не зависят от физического движка.
+  Area2D понадобятся для эффектов по площади, не привязанных к линии.
+* Координаты боя — x вдоль линии в локальной системе сетки (`CombatManager.lane_x`).
+* Снаряды берутся из `ObjectPool` (по пулу на сцену снаряда).
+* `AttackPayload` фиксирует параметры атаки в момент выстрела; ссылка на
+  стрелка слабая (`WeakRef`), поэтому смерть стрелка ничего не ломает.
 
 ## 5. Ресурсы данных
 
 | Тип | Файл скрипта | Экземпляры |
 |---|---|---|
-| `UnitData` | `scripts/core/unit_data.gd` | `resources/units/<faction>/*.tres` |
+| `CombatantData` (база) | `scripts/core/combatant_data.gd` | — общие боевые поля |
+| `UnitData` ← CombatantData | `scripts/core/unit_data.gd` | `resources/units/<faction>/*.tres` |
+| `EnemyData` ← CombatantData | `scripts/core/enemy_data.gd` | `resources/enemies/<faction>/*.tres` |
 | `FactionData` | `scripts/core/faction_data.gd` | `resources/factions/*.tres` |
 | `FactionCatalog` | `scripts/core/faction_catalog.gd` | `resources/factions/faction_catalog.tres` |
 | `BattlefieldTheme` | `scripts/core/battlefield_theme.gd` | `resources/battlefields/*.tres` |
 
-`EnemyData`, `WaveData`, `LevelData`, `TerritoryData`, `UpgradeData`
-создаются в этапах, которые их используют (не заранее «пустыми»).
+`WaveData`, `LevelData`, `TerritoryData`, `UpgradeData` создаются в этапах,
+которые их используют (не заранее «пустыми»).
+
+Общие боевые поля (`CombatantData`): здоровье, урон, скорость атаки, дальность
+(в клетках), тип урона (`physical`/`magic`), шанс и множитель крита, броня,
+магзащита, способность, сцена, стиль/цвета заглушки. `UnitData` добавляет
+стоимость, перезарядку, роль; `EnemyData` — скорость (клеток/с), тип атаки,
+награду. `FactionData.enemies` — армия фракции как противника.
 
 Правила:
 * Текстовые поля содержат **ключи локализации**, не текст.
@@ -113,7 +152,7 @@ Godot импортирует их в `*.translation` (генерируются, 
 ## 8. Тестирование
 
 ```bash
-tests/run_tests.sh            # импорт + все тесты, падает при любой SCRIPT ERROR
+tests/run_tests.sh            # импорт + все тесты, падает при SCRIPT ERROR и утечках объектов
 tests/run_tests.sh grid       # только тесты, содержащие "grid"
 ```
 
@@ -125,11 +164,13 @@ xvfb-run -a godot --path . --rendering-driver opengl3 --resolution 1280x720 -s r
 
 Скриншоты сохраняются в `tests/output/screenshots/` (не в git).
 
+Долгие бои в тестах ускоряются `TestCase.simulate(секунды, time_scale)`.
+
 ## 9. План развития архитектуры по этапам
 
 | Этап | Новые элементы |
 |---|---|
-| 2. Бой | `EnemyData`, сцена врага, `EnemyManager`, `CombatManager` (урон, броня, крит), компоненты поведения (`RangedAttack`, ...), пул снарядов |
+| 2. Бой ✅ | `CombatantData`/`EnemyData`, `Combatant`, `Enemy`, `EnemyManager`, `CombatManager`, `AttackBehavior`/`RangedAttack`/`MeleeAttack`, `Projectile` + `ObjectPool`, `HealthBar` |
 | 3. Экономика | `EconomyConfig` в `FactionData`, `ResourceManager` (общий интерфейс + конфигурация фракции), перезарядка карточек, сферы природы |
 | 4. Волны | `WaveData`, `LevelData`, `WaveManager`, индикатор волн, победа/поражение |
 | 5. Контент | 8 эльфов, 8 орков, способности, `BossController` (Орочий вождь), `BaseManager` (последняя защита) |

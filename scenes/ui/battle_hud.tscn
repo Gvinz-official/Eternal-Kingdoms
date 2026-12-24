@@ -2,6 +2,22 @@
 
 [ext_resource type="Script" path="res://scripts/ui/battle_hud.gd" id="1_hud"]
 
+[sub_resource type="StyleBoxFlat" id="top_bar"]
+content_margin_left = 6.0
+content_margin_top = 5.0
+content_margin_right = 6.0
+content_margin_bottom = 5.0
+bg_color = Color(0.09, 0.07, 0.12, 0.92)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.55, 0.43, 0.22, 1)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
+
 [node name="BattleHud" type="CanvasLayer"]
 process_mode = 3
 script = ExtResource("1_hud")
@@ -19,8 +35,9 @@ mouse_filter = 2
 layout_mode = 0
 offset_left = 10.0
 offset_top = 6.0
-offset_right = 130.0
-offset_bottom = 120.0
+offset_right = 116.0
+offset_bottom = 124.0
+theme_override_styles/panel = SubResource("top_bar")
 
 [node name="CardBar" type="HBoxContainer" parent="Root/TopBar"]
 unique_name_in_owner = true
@@ -55,6 +72,23 @@ theme_override_font_sizes/font_size = 24
 theme_override_constants/outline_size = 6
 horizontal_alignment = 1
 vertical_alignment = 1
+
+[node name="DebugHint" type="Label" parent="Root"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 12.0
+offset_top = -26.0
+offset_right = 520.0
+offset_bottom = -4.0
+grow_vertical = 0
+theme_override_colors/font_color = Color(0.75, 0.75, 0.7, 0.8)
+theme_override_font_sizes/font_size = 13
+theme_override_constants/outline_size = 3
+text = "DEBUG_SPAWN_HINT"
 
 [node name="PauseOverlay" type="ColorRect" parent="Root"]
 unique_name_in_owner = true

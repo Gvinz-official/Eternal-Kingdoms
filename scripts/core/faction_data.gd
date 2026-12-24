@@ -4,6 +4,8 @@ extends Resource
 ##
 ## Economy, last-defence and boss settings are added to this resource in the
 ## development stages that introduce those systems.
+## A faction can be played by the player ([member units]) and/or fielded by
+## the AI as attackers ([member enemies]).
 
 @export var faction_id: StringName
 ## Localization key of the faction name.
@@ -21,12 +23,21 @@ extends Resource
 @export_group("Army")
 ## Every defender the faction can ever field, in card order.
 @export var units: Array[UnitData] = []
+## Every enemy type the faction sends when it attacks.
+@export var enemies: Array[EnemyData] = []
 
 
 func get_unit(unit_id: StringName) -> UnitData:
 	for unit in units:
 		if unit != null and unit.unit_id == unit_id:
 			return unit
+	return null
+
+
+func get_enemy(enemy_id: StringName) -> EnemyData:
+	for enemy in enemies:
+		if enemy != null and enemy.enemy_id == enemy_id:
+			return enemy
 	return null
 
 
@@ -50,4 +61,13 @@ func validate() -> PackedStringArray:
 			errors.append("%s: duplicate unit '%s'" % [label, unit.unit_id])
 		seen[unit.unit_id] = true
 		errors.append_array(unit.validate())
+	var seen_enemies := {}
+	for enemy in enemies:
+		if enemy == null:
+			errors.append("%s: enemies contains an empty entry" % label)
+			continue
+		if seen_enemies.has(enemy.enemy_id):
+			errors.append("%s: duplicate enemy '%s'" % [label, enemy.enemy_id])
+		seen_enemies[enemy.enemy_id] = true
+		errors.append_array(enemy.validate())
 	return errors

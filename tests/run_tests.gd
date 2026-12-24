@@ -33,7 +33,7 @@ func _run() -> void:
 
 func _run_file(path: String, filter: String) -> void:
 	var script := load(path) as GDScript
-	if script == null:
+	if script == null or not script.can_instantiate():
 		print("[ERROR] cannot load %s" % path)
 		_failed += 1
 		return

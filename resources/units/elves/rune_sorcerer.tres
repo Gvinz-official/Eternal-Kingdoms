@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="UnitData" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/unit_data.gd" id="1_unit"]
+[ext_resource type="PackedScene" path="res://scenes/units/defenders/rune_sorcerer.tscn" id="2_scene"]
+
+[resource]
+script = ExtResource("1_unit")
+unit_id = &"rune_sorcerer"
+display_name = "UNIT_RUNE_SORCERER_NAME"
+description = "UNIT_RUNE_SORCERER_DESC"
+health = 200.0
+damage = 20.0
+attack_speed = 0.7
+attack_range = 9.0
+damage_type = &"magic"
+crit_chance = 0.1
+crit_multiplier = 1.5
+magic_resist = 10.0
+resource_cost = 100
+cooldown = 7.5
+unit_role = &"ranged"
+special_ability = &""
+character_scene = ExtResource("2_scene")
+placeholder_style = &"elf_rune_mage"
+placeholder_tint = Color(0.17, 0.38, 0.45, 1)
+placeholder_accent = Color(0.45, 1, 0.88, 1)

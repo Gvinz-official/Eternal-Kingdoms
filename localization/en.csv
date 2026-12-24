@@ -17,3 +17,11 @@ FACTION_ELVES_NAME,Elves — Forest Kingdom
 FACTION_ELVES_DESC,"Masters of nature magic, ranged attacks and battlefield control."
 UNIT_FOREST_NOVICE_NAME,Forest Novice
 UNIT_FOREST_NOVICE_DESC,A young acolyte who gathers nature energy for the grove.
+UNIT_RUNE_SORCERER_NAME,Rune Sorcerer
+UNIT_RUNE_SORCERER_DESC,Hurls rune bolts of magic down the whole lane.
+FACTION_ORCS_NAME,Orcs — Blood Tribes
+FACTION_ORCS_DESC,"Brutal warriors, berserkers and war chants. Weak against magic."
+ENEMY_ORC_WARRIOR_NAME,Orc Warrior
+ENEMY_ORC_WARRIOR_DESC,An axe-wielding brute who hacks through anything in his way.
+ENEMY_REACHED_BASE,An enemy broke through to the base!
+DEBUG_SPAWN_HINT,Debug: keys 1–5 spawn an orc on a lane

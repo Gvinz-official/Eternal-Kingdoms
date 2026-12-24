@@ -17,6 +17,9 @@ var selected_unit: UnitData
 @onready var grid: GridManager = $Field/Grid
 @onready var overlay: GridOverlay = $Field/Grid/Overlay
 @onready var units: UnitManager = $Field/Units
+@onready var enemies: EnemyManager = $Field/Enemies
+@onready var combat: CombatManager = $Combat
+@onready var debug_spawner: DebugSpawner = get_node_or_null("DebugSpawner")
 @onready var hud: BattleHud = $HUD
 
 
@@ -33,6 +36,8 @@ func _ready() -> void:
 	hud.main_menu_requested.connect(GameManager.goto_main_menu)
 	grid.cell_pressed.connect(_on_cell_pressed)
 	units.placement_failed.connect(_on_placement_failed)
+	enemies.enemy_reached_base.connect(_on_enemy_reached_base)
+	hud.set_debug_hint_visible(debug_spawner != null and debug_spawner.is_enabled())
 
 	get_viewport().size_changed.connect(_layout)
 	_layout()
@@ -101,6 +106,13 @@ func _on_placement_failed(result: UnitManager.PlacementResult, _cell: Vector2i) 
 			hud.show_message("PLACE_FAIL_OUT_OF_FIELD")
 		_:
 			hud.show_message("PLACE_FAIL_INVALID")
+
+
+# Stage 2 placeholder rule until the last defence (BaseManager) and the
+# defeat screen arrive: the base absorbs the enemy and the player is warned.
+func _on_enemy_reached_base(enemy: Enemy) -> void:
+	hud.show_message("ENEMY_REACHED_BASE")
+	enemies.remove_enemy(enemy)
 
 
 # Centres the field (with the base zone on the left and the enemy path on the

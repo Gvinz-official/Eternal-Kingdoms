@@ -35,6 +35,9 @@ func test_field_fits_inside_the_screen() -> void:
 	var field_rect := Rect2(battle.grid.global_position, battle.grid.get_field_size())
 	assert_true(view.encloses(field_rect), "field %s inside view %s" % [field_rect, view])
 	assert_true(field_rect.position.y >= Battle.HUD_TOP_HEIGHT, "field below the card bar")
+	var top_bar := battle.hud.get_node("Root/TopBar") as Control
+	assert_true(top_bar.get_global_rect().end.y <= field_rect.position.y,
+		"card bar (bottom %.0f) does not cover the field (top %.0f)" % [top_bar.get_global_rect().end.y, field_rect.position.y])
 	battle.free()
 
 

@@ -20,6 +20,6 @@ func _draw() -> void:
 		return
 	var figure_scale := size.y / (PlaceholderArt.FIGURE_HEIGHT + 14.0)
 	var feet := Vector2(size.x * 0.45, size.y - 6.0)
-	PlaceholderArt.draw_shadow(self, feet, 22.0 * figure_scale)
-	PlaceholderArt.draw_defender(self, feet, figure_scale, unit.placeholder_tint,
-		Color(0.95, 0.8, 0.35))
+	PlaceholderArt.draw_shadow(self, feet, PlaceholderArt.shadow_radius(unit.placeholder_style) * 0.85 * figure_scale)
+	PlaceholderArt.draw_figure(self, unit.placeholder_style, feet, figure_scale,
+		unit.placeholder_tint, unit.placeholder_accent)

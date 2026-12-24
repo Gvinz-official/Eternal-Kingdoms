@@ -1,0 +1,70 @@
+class_name CombatantData
+extends Resource
+## Stats shared by everything that fights: player defenders ([UnitData]) and
+## enemies ([EnemyData]). Text fields hold localization keys.
+
+const DAMAGE_TYPES: Array[StringName] = [&"physical", &"magic"]
+## Procedural placeholder styles known to [PlaceholderArt].
+const PLACEHOLDER_STYLES: Array[StringName] = [&"elf_caster", &"elf_rune_mage", &"orc_warrior"]
+
+## Localization key of the name.
+@export var display_name: String
+## Localization key of the description.
+@export_multiline var description: String
+
+@export_group("Combat")
+@export var health: float = 100.0
+## Damage of one attack before mitigation.
+@export var damage: float = 10.0
+## Attacks per second. 0 means the combatant does not attack.
+@export var attack_speed: float = 1.0
+## Attack range measured in grid cells.
+@export var attack_range: float = 5.0
+@export var damage_type: StringName = &"physical"
+@export_range(0.0, 1.0) var crit_chance: float = 0.0
+@export var crit_multiplier: float = 1.5
+
+@export_group("Defence")
+## Reduces physical damage by armor / (armor + 100).
+@export var armor: float = 0.0
+## Reduces magic damage by magic_resist / (magic_resist + 100).
+@export var magic_resist: float = 0.0
+
+@export_group("Abilities")
+@export var special_ability: StringName
+
+@export_group("Presentation")
+@export var icon: Texture2D
+@export var character_scene: PackedScene
+## Placeholder art used while final sprites are not available.
+@export var placeholder_style: StringName = &"elf_caster"
+@export var placeholder_tint: Color = Color(0.3, 0.65, 0.4)
+@export var placeholder_accent: Color = Color(0.95, 0.8, 0.35)
+
+
+## Checks the shared fields; subclasses add their own checks.
+func validate_common(label: String) -> PackedStringArray:
+	var errors := PackedStringArray()
+	if display_name.is_empty():
+		errors.append("%s: display_name is empty" % label)
+	if health <= 0.0:
+		errors.append("%s: health must be positive" % label)
+	if damage < 0.0:
+		errors.append("%s: damage must not be negative" % label)
+	if attack_speed < 0.0:
+		errors.append("%s: attack_speed must not be negative" % label)
+	if attack_range < 0.0:
+		errors.append("%s: attack_range must not be negative" % label)
+	if not DAMAGE_TYPES.has(damage_type):
+		errors.append("%s: unknown damage_type '%s'" % [label, damage_type])
+	if crit_chance < 0.0 or crit_chance > 1.0:
+		errors.append("%s: crit_chance must be within 0..1" % label)
+	if crit_multiplier < 1.0:
+		errors.append("%s: crit_multiplier must be at least 1" % label)
+	if armor < 0.0 or magic_resist < 0.0:
+		errors.append("%s: armor and magic_resist must not be negative" % label)
+	if not PLACEHOLDER_STYLES.has(placeholder_style):
+		errors.append("%s: unknown placeholder_style '%s'" % [label, placeholder_style])
+	if character_scene == null:
+		errors.append("%s: character_scene is not set" % label)
+	return errors

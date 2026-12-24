@@ -1,9 +1,14 @@
 @tool
 class_name PlaceholderFigure
 extends Node2D
-## Node that renders a unit with [PlaceholderArt]. The node origin is the
-## figure's feet. Replaced by AnimatedSprite2D once final art exists.
+## Node that renders a combatant with [PlaceholderArt] and plays its simple
+## animations (idle, spawn, attack, hit). The node origin is the figure's feet.
+## Replaced by AnimatedSprite2D once final art exists.
 
+@export var style: StringName = &"elf_caster":
+	set(value):
+		style = value
+		queue_redraw()
 @export var tint: Color = Color(0.3, 0.65, 0.4):
 	set(value):
 		tint = value
@@ -22,18 +27,32 @@ extends Node2D
 		opacity = value
 		queue_redraw()
 @export var idle_animation: bool = true
+## Offset of the attack lunge (enemies lunge left, casters recoil).
+@export var attack_lunge: Vector2 = Vector2(-3, 0)
 
 var _idle_tween: Tween
+var _action_tween: Tween
+var _hit_tween: Tween
+var _rest_position: Vector2
 
 
 func _ready() -> void:
+	_rest_position = position
 	if idle_animation and not Engine.is_editor_hint():
 		_start_idle()
 
 
+## Takes style and colours from the combatant's data.
+func apply_stats(stats: CombatantData) -> void:
+	style = stats.placeholder_style
+	tint = stats.placeholder_tint
+	accent = stats.placeholder_accent
+
+
 func _draw() -> void:
-	PlaceholderArt.draw_shadow(self, Vector2.ZERO, 26.0 * figure_scale, 0.35 * opacity)
-	PlaceholderArt.draw_defender(self, Vector2.ZERO, figure_scale, tint, accent, opacity)
+	PlaceholderArt.draw_shadow(self, Vector2.ZERO,
+		PlaceholderArt.shadow_radius(style) * figure_scale, 0.35 * opacity)
+	PlaceholderArt.draw_figure(self, style, Vector2.ZERO, figure_scale, tint, accent, opacity)
 
 
 ## Short "pop" played when the unit appears on the field.
@@ -44,7 +63,28 @@ func play_spawn() -> void:
 		.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
 
-# Gentle breathing animation; the tween only touches the transform, so the
+## Quick lunge and squash so attacks are clearly visible.
+func play_attack() -> void:
+	if _action_tween != null:
+		_action_tween.kill()
+	position = _rest_position
+	_action_tween = create_tween()
+	_action_tween.tween_property(self, "position", _rest_position + attack_lunge, 0.07)
+	_action_tween.parallel().tween_property(self, "scale", Vector2(1.08, 0.94), 0.07)
+	_action_tween.tween_property(self, "position", _rest_position, 0.16)
+	_action_tween.parallel().tween_property(self, "scale", Vector2.ONE, 0.16)
+
+
+## Brief bright flash when taking damage.
+func play_hit() -> void:
+	if _hit_tween != null:
+		_hit_tween.kill()
+	modulate = Color(2.2, 2.2, 2.2, modulate.a)
+	_hit_tween = create_tween()
+	_hit_tween.tween_property(self, "modulate", Color(1, 1, 1, modulate.a), 0.18)
+
+
+# Gentle swaying animation; the tween only touches the transform, so the
 # figure is not redrawn every frame.
 func _start_idle() -> void:
 	_idle_tween = create_tween().set_loops()

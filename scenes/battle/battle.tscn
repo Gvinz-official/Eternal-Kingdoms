@@ -7,6 +7,10 @@
 [ext_resource type="Script" path="res://scripts/battle/grid_overlay.gd" id="5_overlay"]
 [ext_resource type="Script" path="res://scripts/managers/unit_manager.gd" id="6_units"]
 [ext_resource type="PackedScene" path="res://scenes/ui/battle_hud.tscn" id="7_hud"]
+[ext_resource type="Script" path="res://scripts/managers/combat_manager.gd" id="8_combat"]
+[ext_resource type="Script" path="res://scripts/managers/enemy_manager.gd" id="9_enemies"]
+[ext_resource type="Script" path="res://scripts/battle/debug_spawner.gd" id="10_debug"]
+[ext_resource type="Resource" path="res://resources/enemies/orcs/orc_warrior.tres" id="11_orc"]
 
 [node name="Battle" type="Node2D"]
 process_mode = 3
@@ -14,21 +18,46 @@ script = ExtResource("1_battle")
 
 [node name="Field" type="Node2D" parent="."]
 process_mode = 1
+y_sort_enabled = true
 position = Vector2(150, 136)
 
 [node name="Background" type="Node2D" parent="Field"]
+z_index = -10
 script = ExtResource("2_background")
 battlefield_theme = ExtResource("3_theme")
 
 [node name="Grid" type="Node2D" parent="Field"]
+z_index = -5
 script = ExtResource("4_grid")
 
 [node name="Overlay" type="Node2D" parent="Field/Grid"]
 script = ExtResource("5_overlay")
 
-[node name="Units" type="Node2D" parent="Field" node_paths=PackedStringArray("grid")]
+[node name="Units" type="Node2D" parent="Field" node_paths=PackedStringArray("grid", "combat")]
 y_sort_enabled = true
 script = ExtResource("6_units")
 grid = NodePath("../Grid")
+combat = NodePath("../../Combat")
+
+[node name="Enemies" type="Node2D" parent="Field" node_paths=PackedStringArray("grid", "combat")]
+y_sort_enabled = true
+script = ExtResource("9_enemies")
+grid = NodePath("../Grid")
+combat = NodePath("../../Combat")
+
+[node name="Projectiles" type="Node2D" parent="Field"]
+z_index = 5
+
+[node name="Combat" type="Node" parent="." node_paths=PackedStringArray("grid", "projectile_layer")]
+process_mode = 1
+script = ExtResource("8_combat")
+grid = NodePath("../Field/Grid")
+projectile_layer = NodePath("../Field/Projectiles")
+
+[node name="DebugSpawner" type="Node" parent="." node_paths=PackedStringArray("enemies")]
+process_mode = 1
+script = ExtResource("10_debug")
+enemies = NodePath("../Field/Enemies")
+enemy_data = ExtResource("11_orc")
 
 [node name="HUD" parent="." instance=ExtResource("7_hud")]

@@ -87,8 +87,8 @@ func test_dead_unit_is_removed_and_frees_its_cell() -> void:
 	var defender := units.place_unit(novice, Vector2i(0, 3))
 	defender.health.take_damage(novice.health + 10.0)
 	assert_true(grid.is_free(Vector2i(0, 3)), "cell is freed immediately on death")
-	await wait_frames(1)
-	assert_false(is_instance_valid(defender), "dead defender is deleted")
+	await simulate(Combatant.DEATH_DURATION + 0.1)
+	assert_false(is_instance_valid(defender), "dead defender is deleted after its death animation")
 	assert_eq(removed.size(), 1)
 
 
