@@ -1,0 +1,176 @@
+extends Node
+## ProgressionManager (autoload): the player's permanent progress between
+## battles — chosen faction, won levels, captured territories, unlocked units,
+## gold and faction marks, and saved settings. Every change is saved at once
+## through [SaveManager]; battle resources are never kept here (they reset
+## with each battle).
+
+signal progress_changed
+signal unit_unlocked(unit: UnitData)
+signal territory_captured(territory: TerritoryData)
+
+## Share of a level's gold given again for replaying an already won level.
+const REPLAY_GOLD_SHARE := 0.2
+
+var _save: SaveManager
+var _data: Dictionary = SaveManager.default_data()
+
+
+func _ready() -> void:
+	if _save == null:  # tests configure their own file before adding the node
+		configure(SaveManager.DEFAULT_PATH)
+
+
+## Uses a save file (tests use their own) and loads it.
+func configure(save_path: String) -> void:
+	_save = SaveManager.new(save_path)
+	_data = _save.load_data()
+	progress_changed.emit()
+
+
+func get_save_path() -> String:
+	return _save.path
+
+
+## True if the last load found a damaged save (it was replaced by defaults).
+func was_save_corrupt() -> bool:
+	return _save.last_load_was_corrupt
+
+
+## Starts over: deletes the save, keeps the language setting.
+func reset_progress() -> void:
+	var locale: String = _data.locale
+	_save.delete()
+	_data = SaveManager.default_data()
+	_data.locale = locale
+	_commit()
+
+
+# --- Faction -------------------------------------------------------------------
+
+func get_faction_id() -> StringName:
+	return StringName(_data.faction)
+
+
+func has_chosen_faction() -> bool:
+	return not String(_data.faction).is_empty()
+
+
+func set_faction(faction_id: StringName) -> void:
+	_data.faction = String(faction_id)
+	_commit()
+
+
+# --- Currencies ----------------------------------------------------------------
+
+func get_gold() -> int:
+	return _data.gold
+
+
+func get_marks() -> int:
+	return _data.marks
+
+
+# --- Levels and territories ----------------------------------------------------
+
+func is_level_completed(level_id: StringName) -> bool:
+	return (_data.completed_levels as PackedStringArray).has(String(level_id))
+
+
+func get_completed_level_count() -> int:
+	return (_data.completed_levels as PackedStringArray).size()
+
+
+func is_territory_captured(territory_id: StringName) -> bool:
+	return (_data.captured_territories as PackedStringArray).has(String(territory_id))
+
+
+## Records a victory and grants its rewards: full rewards and unlocks for the
+## first victory, a share of the gold for replays, and the capture reward when
+## the last level of the territory falls.
+func complete_level(level: LevelData, campaign: CampaignData) -> RewardResult:
+	var result := RewardResult.new()
+	if level == null:
+		return result
+	var territory := campaign.find_territory_of(level) if campaign != null else null
+	result.first_victory = not is_level_completed(level.level_id)
+	if result.first_victory:
+		_append(&"completed_levels", level.level_id)
+		result.gold = level.reward_gold
+		result.marks = level.reward_marks
+		for unit in level.unlock_units:
+			if unit != null and not (_data.unlocked_units as PackedStringArray).has(String(unit.unit_id)):
+				_append(&"unlocked_units", unit.unit_id)
+				result.unlocked_units.append(unit)
+	else:
+		result.gold = int(level.reward_gold * REPLAY_GOLD_SHARE)
+	if territory != null and not is_territory_captured(territory.territory_id) and _all_won(territory):
+		_append(&"captured_territories", territory.territory_id)
+		result.captured_territory = territory
+		result.gold += territory.capture_reward_gold
+		result.marks += territory.capture_reward_marks
+		for link in territory.linked_territories:
+			var neighbour := campaign.get_territory(link)
+			if neighbour != null and not neighbour.starts_captured and not is_territory_captured(link):
+				result.opened_territories.append(neighbour)
+	_data.gold += result.gold
+	_data.marks += result.marks
+	_commit()
+	for unit in result.unlocked_units:
+		unit_unlocked.emit(unit)
+	if result.captured_territory != null:
+		territory_captured.emit(result.captured_territory)
+	return result
+
+
+# --- Units ---------------------------------------------------------------------
+
+## Units of a faction the player may take into battle, in roster order.
+func get_unlocked_units(faction: FactionData) -> Array[UnitData]:
+	var result: Array[UnitData] = []
+	if faction == null:
+		return result
+	for unit in faction.units:
+		if is_unit_unlocked(faction, unit):
+			result.append(unit)
+	return result
+
+
+func is_unit_unlocked(faction: FactionData, unit: UnitData) -> bool:
+	if unit == null:
+		return false
+	return faction.starting_units.has(unit) \
+		or (_data.unlocked_units as PackedStringArray).has(String(unit.unit_id))
+
+
+# --- Settings ------------------------------------------------------------------
+
+## Saved language ("" until the player picks one).
+func get_locale() -> String:
+	return _data.locale
+
+
+func set_locale(locale: String) -> void:
+	if _data.locale == locale:
+		return
+	_data.locale = locale
+	_commit()
+
+
+func _all_won(territory: TerritoryData) -> bool:
+	for level in territory.levels:
+		if level != null and not is_level_completed(level.level_id):
+			return false
+	return not territory.levels.is_empty()
+
+
+func _append(key: StringName, id: StringName) -> void:
+	var list: PackedStringArray = _data[key]
+	if not list.has(String(id)):
+		list.append(String(id))
+	_data[key] = list
+
+
+func _commit() -> void:
+	_save.save_data(_data)
+	progress_changed.emit()

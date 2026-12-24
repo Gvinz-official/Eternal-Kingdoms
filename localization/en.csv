@@ -7,7 +7,7 @@ MENU_QUIT,Quit
 BATTLE_MENU,Menu
 PAUSE_TITLE,Paused
 PAUSE_RESUME,Resume
-PAUSE_MAIN_MENU,Main Menu
+PAUSE_MAIN_MENU,Leave battle
 HINT_SELECT_CARD,"Choose a card, then tap a free cell"
 PLACE_FAIL_OCCUPIED,This cell is already taken
 PLACE_FAIL_BLOCKED,Nothing can be placed here
@@ -27,7 +27,7 @@ DEBUG_SPAWN_HINT,"Debug: 1–5 spawn «%s», Tab — next"
 RESOURCE_NATURE_ENERGY,Nature Energy
 NOT_ENOUGH_RESOURCE,Not enough %s
 CARD_RECHARGING,This card is still recharging
-LEVEL_FOREST_EDGE_1,Forest Edge — Battle 1
+LEVEL_FOREST_EDGE_1,First Onslaught
 WAVE_COUNTER,Wave %d/%d
 ENEMIES_LEFT,Enemies: %d
 NEXT_WAVE_IN,Next wave: %d s
@@ -40,7 +40,7 @@ VICTORY_TEXT,The orc assault has been repelled.
 DEFEAT_TITLE,Defeat
 DEFEAT_TEXT,The orcs broke into the grove.
 RESULT_RETRY,Try again
-RESULT_MAIN_MENU,Main Menu
+RESULT_MAIN_MENU,Continue
 UNIT_FROST_SEER_NAME,Frost Seer
 UNIT_FROST_SEER_DESC,Ice shards slow enemies' steps and blows.
 UNIT_SUN_PRIESTESS_NAME,Sun Priestess
@@ -78,3 +78,50 @@ LEVEL_FOREST_EDGE_2,Forest Trail
 LEVEL_FOREST_EDGE_3,Trial at the Brook
 LEVEL_FOREST_EDGE_4,Assault on the Grove
 LEVEL_FOREST_EDGE_5,The Chieftain at the Gates
+BACK,Back
+CLOSE,Close
+FACTION_SELECT_TITLE,Choose your kingdom
+FACTION_PLAYABLE,Ready for battle
+FACTION_ENEMY_ONLY,An enemy for now
+MAP_TITLE,Campaign map
+MAP_BACK,Menu
+MAP_GOLD,Gold: %d
+MAP_MARKS,Marks: %d
+TERRITORY_INFO,"Held by: %s · Terrain: %s · Difficulty: %s\nStatus: %s"
+TERRITORY_STATUS_LOCKED,Locked
+TERRITORY_STATUS_AVAILABLE,Available
+TERRITORY_STATUS_IN_PROGRESS,In progress
+TERRITORY_STATUS_CAPTURED,Captured
+TERRITORY_LEVELS,Battles
+TERRITORY_COMING_SOON,These lands open in a future content update.
+TERRITORY_SOON_SHORT,Coming soon
+TERRITORY_LOCKED_HINT,Capture a neighbouring territory to open the way here.
+TERRITORY_HOME_HINT,Your home. From here the roads lead to new lands.
+TERRITORY_CAPTURE_REWARD,"Capture reward: %d gold, %d marks"
+TERRAIN_FOREST,forest
+TERRAIN_HILLS,hills
+TERRAIN_MOUNTAINS,mountains
+TERRAIN_SWAMP,swamp
+TERRAIN_PLAINS,plains
+TERRAIN_WASTELAND,wasteland
+LEVEL_TYPE_NORMAL,Battle
+LEVEL_TYPE_CHALLENGE,Trial
+LEVEL_TYPE_ASSAULT,Assault
+LEVEL_TYPE_BOSS,Boss
+LEVEL_STATE_DONE,won
+LEVEL_STATE_LOCKED,locked
+TERRITORY_HEARTWOOD_NAME,Heartwood
+TERRITORY_HEARTWOOD_DESC,The ancient heart of the Forest Kingdom.
+TERRITORY_FOREST_EDGE_NAME,Forest Edge
+TERRITORY_FOREST_EDGE_DESC,The Blood Tribes have broken into the forest edge. Drive them out and face their Chieftain.
+TERRITORY_BLOOD_HILLS_NAME,Blood Hills
+TERRITORY_BLOOD_HILLS_DESC,The war camps of the orc tribes.
+UNIT_SELECT_TITLE,Choose your army
+UNIT_SELECT_HINT,Selected: %d of %d
+UNIT_SELECT_START,To battle!
+UNIT_LOCKED_HINT,not unlocked yet — win campaign battles to earn it.
+REWARD_GOLD,Gold: +%d
+REWARD_MARKS,Faction marks: +%d
+REWARD_UNIT,New unit: %s
+REWARD_TERRITORY_CAPTURED,Territory captured: %s!
+REWARD_TERRITORY_OPENED,The way to %s is open

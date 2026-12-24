@@ -14,6 +14,13 @@ enum Outcome { PLAYING, VICTORY, DEFEAT }
 var faction: FactionData
 ## Level played in this battle. Defaults to GameManager's current level.
 var level: LevelData
+## Cards of this battle. Defaults to the deck chosen before the battle, or the
+## whole roster when the battle is opened directly (tests, debugging).
+var deck_units: Array[UnitData] = []
+## Victories of campaign levels are recorded in the player's progress.
+var record_progress: bool = true
+## What the victory earned (null until then).
+var reward: RewardResult
 ## Tests switch this off to drive enemies by hand.
 var auto_start_waves: bool = true
 var selected_unit: UnitData
@@ -44,6 +51,10 @@ func _ready() -> void:
 	if level == null:
 		level = GameManager.get_current_level()
 	assert(level != null, "Battle: no level to play")
+	if deck_units.is_empty():
+		deck_units = GameManager.current_deck.duplicate()
+	if deck_units.is_empty():
+		deck_units = faction.units.duplicate()
 	background.cell_size = grid.cell_size
 	background.battlefield_theme = level.battlefield_theme
 
@@ -59,11 +70,11 @@ func _ready() -> void:
 	enemies.enemy_spawned.connect(_on_enemy_spawned)
 	deployment.deployment_failed.connect(_on_deployment_failed)
 
-	hud.setup(faction.units, deployment, economy)
+	hud.setup(deck_units, deployment, economy)
 	hud.card_pressed.connect(_on_card_pressed)
 	hud.pause_requested.connect(set_paused.bind(true))
 	hud.resume_requested.connect(set_paused.bind(false))
-	hud.main_menu_requested.connect(GameManager.goto_main_menu)
+	hud.main_menu_requested.connect(GameManager.leave_battle)
 	grid.cell_pressed.connect(_on_cell_pressed)
 	units.placement_failed.connect(_on_placement_failed)
 	enemies.enemy_reached_base.connect(_on_enemy_reached_base)
@@ -234,7 +245,13 @@ func _finish(result: Outcome) -> void:
 	grid.input_enabled = false
 	pickups.input_enabled = false
 	get_tree().paused = true
-	hud.show_result(result == Outcome.VICTORY)
+	if result == Outcome.VICTORY and record_progress and _is_campaign_level():
+		reward = ProgressionManager.complete_level(level, WorldMapManager.campaign)
+	hud.show_result(result == Outcome.VICTORY, reward)
+
+
+func _is_campaign_level() -> bool:
+	return WorldMapManager.campaign != null and WorldMapManager.campaign.find_level(level.level_id) == level
 
 
 # Centres the field (with the base zone on the left and the enemy path on the

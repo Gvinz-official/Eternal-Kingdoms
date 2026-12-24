@@ -21,7 +21,7 @@
 
 * `scripts/battle/` — контроллер боя и отрисовка поля;
 * `scripts/units/` — сценарии юнитов (защитник, визуал);
-* `scripts/ui/` — сценарии интерфейса;
+* `scripts/ui/` — сценарии интерфейса (меню, выбор фракции, карта, выбор армии, HUD);
 * `resources/battlefields/` — темы местности (`BattlefieldTheme`);
 * `tests/unit/` — автотесты, `tests/tools/` — утилиты (скриншоты);
 * `CLAUDE.md` — мастер-документ проекта (инструкции для разработки).
@@ -34,11 +34,15 @@
 
 | Autoload | Ответственность |
 |---|---|
-| `GameManager` | смена сцен (меню ↔ бой), язык, регистрация input-действий |
+| `ProgressionManager` | постоянный прогресс игрока: фракция, пройденные уровни, захваченные территории, открытые юниты, золото, знаки, язык; читает и пишет сохранение через `SaveManager` |
 | `FactionManager` | загрузка каталога фракций, валидация, выбранная фракция |
+| `WorldMapManager` | кампания (`campaign.tres`): статусы территорий, порядок уровней, доступность |
+| `GameManager` | поток экранов (меню → фракция → карта → армия → бой → карта), язык, input-действия |
 
-`SaveManager`, `WorldMapManager`, `ProgressionManager`, `AudioManager` станут
-autoload в своих этапах. Боевые менеджеры (`GridManager`, `UnitManager`,
+Порядок автозагрузок важен: `ProgressionManager` первым, чтобы `GameManager`
+восстановил сохранённый язык и фракцию. `WorldMapManager` правил прогресса не
+хранит — он спрашивает `ProgressionManager` (в тестах подставляется свой
+экземпляр через поле `progression`). `AudioManager` станет autoload на Этапе 7. Боевые менеджеры (`GridManager`, `UnitManager`,
 `EnemyManager`, `WaveManager`, `CombatManager`, `ResourceManager`,
 `BaseManager`) — **узлы сцены боя**, а не синглтоны: они живут ровно одно
 сражение, их легко тестировать изолированно.
@@ -195,7 +199,20 @@ StatusEffects: множители move_speed / attack_speed / damage, бонус
 | `AbilityData` и наследники | `scripts/combat/abilities/*_data.gd` | вложены в ресурсы юнитов и врагов |
 | `BossData` ← EnemyData, `BossPhaseData` | `scripts/bosses/` | `resources/enemies/orcs/bosses/orc_chieftain.tres` |
 
-`TerritoryData`, `UpgradeData` создаются на Этапе 6 (не заранее «пустыми»).
+| `TerritoryData` | `scripts/progression/territory_data.gd` | вложены в `CampaignData` |
+| `CampaignData` | `scripts/progression/campaign_data.gd` | `resources/territories/campaign.tres` |
+
+`LevelData` хранит тип уровня (`normal`/`challenge`/`assault`/`boss`), награды
+(`reward_gold`, `reward_marks`) и открываемые юниты (`unlock_units`).
+`FactionData` — стартовые юниты (`starting_units`) и размер колоды (`deck_size`).
+`TerritoryData` — владелец, местность, сложность, уровни, связи, награда за
+захват, позиция на карте, флаги `starts_captured` и `coming_soon`. Статус
+территории (`Locked`/`Available`/`InProgress`/`Captured`) не хранится, а
+вычисляется `WorldMapManager` из прогресса: доступна территория, соседняя с
+захваченной (связи двусторонние).
+
+`UpgradeData` пока не создан: тратить золото и знаки не на что, это задача
+следующего этапа (улучшения подразделений и базы).
 Призванные юниты (дух-волк) лежат в `resources/units/elves/summons/` и не входят
 в колоду фракции. Ближние орки используют общую сцену `orc_warrior.tscn`:
 отличия — только в данных и способностях.
@@ -219,6 +236,27 @@ StatusEffects: множители move_speed / attack_speed / damage, бонус
 * `UnitData.attack_range` измеряется в клетках, `attack_speed` — атак в секунду.
 * `UnitData.placeholder_tint` — цвет временной графики; не используется, когда задан `icon`/спрайты.
 * Каталог фракций — явный список (стабильный порядок, работает в экспортированных сборках).
+
+## 5a. Прогрессия и сохранения
+
+* `SaveManager` (`scripts/save/save_manager.gd`, RefCounted) — формат
+  ConfigFile (`user://save.cfg`): `[meta]` версия и время, `[progress]`
+  фракция, уровни, территории, юниты, золото, знаки, `[settings]` язык.
+* Запись атомарная: во временный файл, затем переименование, — сбой посреди
+  записи не портит прежнее сохранение.
+* Повреждённый файл не роняет игру: он переименовывается в `save.cfg.corrupt`,
+  игра начинается с чистого прогресса. Значения неверного типа, отрицательная
+  валюта, неизвестные id юнитов отбрасываются при загрузке.
+* `ProgressionManager.complete_level(level, campaign) -> RewardResult`:
+  первая победа даёт полную награду и юнитов, повтор — 20 % золота
+  (`REPLAY_GOLD_SHARE`), последняя победа на территории захватывает её,
+  выдаёт награду за захват и открывает соседей.
+* Бой записывает победу, только если уровень принадлежит кампании
+  (`campaign.find_level(level_id) == level`); тестовые и отладочные бои
+  прогресс не меняют.
+* Тесты и инструмент скриншотов работают с отдельными файлами сохранения
+  (`user://test_progress.cfg`, `user://screenshot_progress.cfg`) — сохранение
+  игрока они не трогают.
 
 ## 6. Временная графика
 
@@ -250,6 +288,7 @@ tests/run_tests.sh grid       # только тесты, содержащие "g
 ```bash
 xvfb-run -a godot --path . --rendering-driver opengl3 --resolution 1280x720 -s res://tests/tools/capture_screenshots.gd
 xvfb-run -a godot --path . --rendering-driver opengl3 --resolution 1280x720 -s res://tests/tools/capture_screenshots.gd -- --scenario=content
+xvfb-run -a godot --path . --rendering-driver opengl3 --resolution 1280x720 -s res://tests/tools/capture_screenshots.gd -- --scenario=campaign
 ```
 
 Скриншоты сохраняются в `tests/output/screenshots/` (не в git).
@@ -264,5 +303,5 @@ xvfb-run -a godot --path . --rendering-driver opengl3 --resolution 1280x720 -s r
 | 3. Экономика ✅ | `EconomyConfig`, `ResourceManager`, `PickupManager` + `ResourcePickup` (пул), `ResourceDropSpawner`, `ResourceProducer`, `CardDeck`, `Deployment`, панель ресурса и состояния карточек |
 | 4. Волны ✅ | `WaveSpawnEntry`/`WaveData`/`LevelData`, `WaveManager`, `BaseManager` + `LastDefense` (последняя защита перенесена сюда: от неё зависит поражение), `WaveProgressBar`, баннеры, экран итогов |
 | 5. Контент ✅ | 8 эльфов, 8 орков, `AbilityData` + компоненты способностей, `StatusEffects`, `AreaBlastAttack`, двусторонние снаряды, `VisualEffect` (пул), `BossController` + `BossData` (Орочий вождь), полоса босса, уровни 1–5 |
-| 6. Карта | `TerritoryData`, `WorldMapManager`, `ProgressionManager`, `SaveManager` (ConfigFile, защита от повреждённых сохранений) |
+| 6. Карта ✅ | `TerritoryData`/`CampaignData`, `WorldMapManager`, `ProgressionManager`, `SaveManager`, `RewardResult`, экраны выбора фракции, карты и армии, награды на экране победы |
 | 7. Полировка | `AudioManager`, настройки качества, анимации UI, экспорт Android |

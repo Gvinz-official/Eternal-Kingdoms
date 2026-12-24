@@ -2,7 +2,8 @@ extends SceneTree
 ## Renders key screens to PNG for visual review (needs a real renderer, e.g.
 ## xvfb-run godot --path . -s res://tests/tools/capture_screenshots.gd).
 ## Optional: -- --size=WxH to test other aspect ratios (also pass --resolution);
-## -- --scenario=content renders only the Stage 5 content screens.
+## -- --scenario=content renders only the Stage 5 content screens;
+## -- --scenario=campaign renders the Stage 6 campaign screens.
 ## Output: res://tests/output/screenshots/ (git-ignored).
 ## Autoloads are reached through the tree: their global names are not yet
 ## available when a -s script is compiled, so game classes stay untyped here.
@@ -19,7 +20,10 @@ func _run() -> void:
 	var size := Vector2i(1280, 720)
 	var suffix := ""
 	var content_only := false
+	var campaign_only := false
 	for arg in OS.get_cmdline_user_args():
+		if arg == "--scenario=campaign":
+			campaign_only = true
 		if arg == "--scenario=content":
 			content_only = true
 		if arg.begins_with("--size="):
@@ -27,6 +31,13 @@ func _run() -> void:
 			size = Vector2i(int(parts[0]), int(parts[1]))
 			suffix = "_%dx%d" % [size.x, size.y]
 	root.size = size
+	# Screens are captured against a throwaway save, never the player's own.
+	root.get_node("ProgressionManager").configure("user://screenshot_progress.cfg")
+	root.get_node("ProgressionManager").reset_progress()
+	if campaign_only:
+		await _campaign(suffix)
+		quit()
+		return
 	if content_only:
 		await _content(suffix)
 		quit()
@@ -196,6 +207,49 @@ func _content(suffix: String) -> void:
 	await create_timer(0.2).timeout
 	await _save("content_boss%s.png" % suffix)
 	battle.free()
+
+
+func _campaign(suffix: String) -> void:
+	var progression := root.get_node("ProgressionManager")
+	var game := root.get_node("GameManager")
+	var world := root.get_node("WorldMapManager")
+	game.set_locale("ru")
+	var screen: Control = load("res://scenes/menus/faction_select.tscn").instantiate()
+	root.add_child(screen)
+	await _save("campaign_factions%s.png" % suffix)
+	screen.free()
+	progression.set_faction(&"elves")
+	root.get_node("FactionManager").select_faction(&"elves")
+	var edge = world.get_territory(&"forest_edge")
+	for i in 2:
+		progression.complete_level(edge.levels[i], world.campaign)
+	screen = load("res://scenes/world_map/world_map.tscn").instantiate()
+	root.add_child(screen)
+	await _save("campaign_map_ru%s.png" % suffix)
+	game.set_locale("en")
+	await _save("campaign_map_en%s.png" % suffix)
+	game.set_locale("ru")
+	screen.free()
+	game.current_level = edge.levels[2]
+	screen = load("res://scenes/menus/unit_select.tscn").instantiate()
+	root.add_child(screen)
+	await _save("campaign_unit_select%s.png" % suffix)
+	screen.free()
+	var battle = load("res://scenes/battle/battle.tscn").instantiate()
+	battle.level = edge.levels[2]
+	battle.auto_start_waves = false
+	root.add_child(battle)
+	await process_frame
+	battle._finish(1)  # Battle.Outcome.VICTORY
+	await _save("campaign_victory_rewards%s.png" % suffix)
+	battle.free()
+	paused = false
+	for i in range(3, 5):
+		progression.complete_level(edge.levels[i], world.campaign)
+	screen = load("res://scenes/world_map/world_map.tscn").instantiate()
+	root.add_child(screen)
+	await _save("campaign_map_captured%s.png" % suffix)
+	screen.free()
 
 
 func _save(file_name: String) -> void:

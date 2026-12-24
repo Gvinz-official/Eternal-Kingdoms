@@ -16,7 +16,10 @@ args=()
 if [[ $# -gt 0 ]]; then args=(-- "--filter=$1"); fi
 "$GODOT" --headless --path . -s res://tests/run_tests.gd "${args[@]}" 2>&1 | tee tests/output/tests.log
 status=${PIPESTATUS[0]}
-if grep -qE "SCRIPT ERROR|Parse Error|ERROR:" tests/output/tests.log; then
+# The only engine error a test provokes on purpose: parsing the deliberately
+# damaged save of test_progression.gd. Any other error fails the run.
+EXPECTED_ERROR="ConfigFile parse error at user://test_progression_unit.cfg"
+if grep -E "SCRIPT ERROR|Parse Error|ERROR:" tests/output/tests.log | grep -qv "$EXPECTED_ERROR"; then
 	echo "Script errors were reported during the test run"
 	exit 1
 fi

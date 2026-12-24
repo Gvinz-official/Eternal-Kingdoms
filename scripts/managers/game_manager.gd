@@ -1,11 +1,15 @@
 extends Node
-## GameManager (autoload): global game state, scene flow and language.
+## GameManager (autoload): scene flow (menu → faction → map → army → battle),
+## the battle about to be played and the game language.
 
 signal locale_changed(locale: String)
 
 const SCENE_MAIN_MENU := "res://scenes/menus/main_menu.tscn"
+const SCENE_FACTION_SELECT := "res://scenes/menus/faction_select.tscn"
+const SCENE_WORLD_MAP := "res://scenes/world_map/world_map.tscn"
+const SCENE_UNIT_SELECT := "res://scenes/menus/unit_select.tscn"
 const SCENE_BATTLE := "res://scenes/battle/battle.tscn"
-## Level played from the main menu until the territory map exists (Stage 6).
+## Level used when a battle is opened without the map (tests, debugging).
 const DEFAULT_LEVEL_PATH := "res://resources/levels/forest_edge/forest_edge_1.tres"
 
 const SUPPORTED_LOCALES: PackedStringArray = ["ru", "en"]
@@ -13,23 +17,75 @@ const FALLBACK_LOCALE := "en"
 
 ## Level the next battle will play.
 var current_level: LevelData
+## Territory the current level belongs to (null outside the campaign).
+var current_territory: TerritoryData
+## Cards chosen for the next battle (empty: the battle uses the whole roster).
+var current_deck: Array[UnitData] = []
 
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	InputActions.register()
-	set_locale(OS.get_locale_language())
+	var saved_locale := ProgressionManager.get_locale()
+	set_locale(saved_locale if not saved_locale.is_empty() else OS.get_locale_language(), false)
+	if ProgressionManager.has_chosen_faction():
+		FactionManager.select_faction(ProgressionManager.get_faction_id())
 
 
 func goto_main_menu() -> void:
 	_change_scene(SCENE_MAIN_MENU)
 
 
+## "Play": the faction screen on the first run, the campaign map afterwards.
+func start_game() -> void:
+	var faction := FactionManager.get_faction(ProgressionManager.get_faction_id()) \
+		if ProgressionManager.has_chosen_faction() else null
+	if faction == null or not faction.is_playable:
+		goto_faction_select()
+	else:
+		goto_world_map()
+
+
+func goto_faction_select() -> void:
+	_change_scene(SCENE_FACTION_SELECT)
+
+
+## Remembers the player's faction and opens the map.
+func choose_faction(faction_id: StringName) -> bool:
+	if not FactionManager.select_faction(faction_id):
+		return false
+	ProgressionManager.set_faction(faction_id)
+	goto_world_map()
+	return true
+
+
+func goto_world_map() -> void:
+	_change_scene(SCENE_WORLD_MAP)
+
+
+## Opens army selection for a level of a territory.
+func open_level(territory: TerritoryData, level: LevelData) -> void:
+	current_territory = territory
+	current_level = level
+	_change_scene(SCENE_UNIT_SELECT)
+
+
 ## Opens the battle scene for a level (default: the current/first level).
-func start_battle(level: LevelData = null) -> void:
+## [param deck] replaces the chosen cards when given.
+func start_battle(level: LevelData = null, deck: Array[UnitData] = []) -> void:
 	if level != null:
 		current_level = level
+	if not deck.is_empty():
+		current_deck = deck
 	_change_scene(SCENE_BATTLE)
+
+
+## Leaves a battle: back to the map inside the campaign, else to the menu.
+func leave_battle() -> void:
+	if current_territory != null:
+		goto_world_map()
+	else:
+		goto_main_menu()
 
 
 ## The level to play: the chosen one, or the default level.
@@ -44,13 +100,16 @@ func quit_game() -> void:
 
 
 ## Switches the game language at runtime. Unsupported locales fall back to
-## English. Returns the locale that was applied.
-func set_locale(locale: String) -> String:
+## English. The choice is saved unless [param remember] is false.
+## Returns the locale that was applied.
+func set_locale(locale: String, remember := true) -> String:
 	var language := locale.split("_")[0].to_lower()
 	if not SUPPORTED_LOCALES.has(language):
 		language = FALLBACK_LOCALE
 	if TranslationServer.get_locale() != language:
 		TranslationServer.set_locale(language)
+	if remember:
+		ProgressionManager.set_locale(language)
 	locale_changed.emit(language)
 	return language
 

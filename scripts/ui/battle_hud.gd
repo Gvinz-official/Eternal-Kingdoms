@@ -47,6 +47,7 @@ var _banner_tween: Tween
 @onready var _result_overlay: Control = %ResultOverlay
 @onready var _result_title: Label = %ResultTitle
 @onready var _result_text: Label = %ResultText
+@onready var _rewards_label: Label = %RewardsLabel
 @onready var _retry_button: Button = %RetryButton
 @onready var _result_menu_button: Button = %ResultMenuButton
 
@@ -139,8 +140,8 @@ func get_banner_text() -> String:
 	return _banner_label.text if _banner_label.modulate.a > 0.0 else ""
 
 
-## Victory or defeat screen.
-func show_result(victory: bool) -> void:
+## Victory or defeat screen, with what the victory earned.
+func show_result(victory: bool, reward: RewardResult = null) -> void:
 	_pause_overlay.hide()
 	if _banner_tween != null:
 		_banner_tween.kill()
@@ -148,8 +149,33 @@ func show_result(victory: bool) -> void:
 	_result_title.text = "VICTORY_TITLE" if victory else "DEFEAT_TITLE"
 	_result_title.add_theme_color_override(&"font_color", VICTORY_COLOR if victory else DEFEAT_COLOR)
 	_result_text.text = "VICTORY_TEXT" if victory else "DEFEAT_TEXT"
+	_rewards_label.text = describe_reward(reward) if victory and reward != null else ""
+	_rewards_label.visible = not _rewards_label.text.is_empty()
 	_result_overlay.show()
-	_retry_button.grab_focus()
+	# After a victory the natural next step is to move on; after a defeat, to retry.
+	(_result_menu_button if victory else _retry_button).grab_focus()
+
+
+## Reward lines for the victory screen (empty when nothing was earned).
+static func describe_reward(reward: RewardResult) -> String:
+	var lines := PackedStringArray()
+	if reward.captured_territory != null:
+		lines.append(TranslationServer.translate("REWARD_TERRITORY_CAPTURED")
+			% TranslationServer.translate(reward.captured_territory.display_name))
+	if reward.gold > 0:
+		lines.append(TranslationServer.translate("REWARD_GOLD") % reward.gold)
+	if reward.marks > 0:
+		lines.append(TranslationServer.translate("REWARD_MARKS") % reward.marks)
+	for unit in reward.unlocked_units:
+		lines.append(TranslationServer.translate("REWARD_UNIT") % TranslationServer.translate(unit.display_name))
+	for territory in reward.opened_territories:
+		lines.append(TranslationServer.translate("REWARD_TERRITORY_OPENED")
+			% TranslationServer.translate(territory.display_name))
+	return "\n".join(lines)
+
+
+func get_rewards_text() -> String:
+	return _rewards_label.text
 
 
 func is_result_visible() -> bool:

@@ -7,7 +7,7 @@ MENU_QUIT,Выход
 BATTLE_MENU,Меню
 PAUSE_TITLE,Пауза
 PAUSE_RESUME,Продолжить
-PAUSE_MAIN_MENU,Главное меню
+PAUSE_MAIN_MENU,Покинуть бой
 HINT_SELECT_CARD,"Выберите карточку, затем свободную клетку"
 PLACE_FAIL_OCCUPIED,Эта клетка уже занята
 PLACE_FAIL_BLOCKED,Сюда ничего нельзя поставить
@@ -27,7 +27,7 @@ DEBUG_SPAWN_HINT,"Отладка: 1–5 — «%s», Tab — другой"
 RESOURCE_NATURE_ENERGY,Энергия природы
 NOT_ENOUGH_RESOURCE,Недостаточно ресурса: %s
 CARD_RECHARGING,Карточка ещё перезаряжается
-LEVEL_FOREST_EDGE_1,Опушка леса — бой 1
+LEVEL_FOREST_EDGE_1,Первый натиск
 WAVE_COUNTER,Волна %d/%d
 ENEMIES_LEFT,Врагов: %d
 NEXT_WAVE_IN,До волны: %d с
@@ -40,7 +40,7 @@ VICTORY_TEXT,Натиск орков отбит.
 DEFEAT_TITLE,Поражение
 DEFEAT_TEXT,Орки ворвались в рощу.
 RESULT_RETRY,Ещё раз
-RESULT_MAIN_MENU,Главное меню
+RESULT_MAIN_MENU,Продолжить
 UNIT_FROST_SEER_NAME,Ледяная провидица
 UNIT_FROST_SEER_DESC,Ледяные осколки замедляют шаг и удары врагов.
 UNIT_SUN_PRIESTESS_NAME,Жрица Солнца
@@ -78,3 +78,50 @@ LEVEL_FOREST_EDGE_2,Лесная тропа
 LEVEL_FOREST_EDGE_3,Испытание у ручья
 LEVEL_FOREST_EDGE_4,Натиск на Рощу
 LEVEL_FOREST_EDGE_5,Вождь у врат Рощи
+BACK,Назад
+CLOSE,Закрыть
+FACTION_SELECT_TITLE,Выберите королевство
+FACTION_PLAYABLE,Готово к бою
+FACTION_ENEMY_ONLY,Пока только противник
+MAP_TITLE,Карта кампании
+MAP_BACK,Меню
+MAP_GOLD,Золото: %d
+MAP_MARKS,Знаки: %d
+TERRITORY_INFO,"Владелец: %s · Местность: %s · Сложность: %s\nСтатус: %s"
+TERRITORY_STATUS_LOCKED,Закрыта
+TERRITORY_STATUS_AVAILABLE,Доступна
+TERRITORY_STATUS_IN_PROGRESS,Идёт захват
+TERRITORY_STATUS_CAPTURED,Захвачена
+TERRITORY_LEVELS,Сражения
+TERRITORY_COMING_SOON,Эти земли откроются в следующем обновлении.
+TERRITORY_SOON_SHORT,Скоро
+TERRITORY_LOCKED_HINT,"Захватите соседнюю территорию, чтобы открыть сюда путь."
+TERRITORY_HOME_HINT,Ваш дом. Отсюда дороги ведут к новым землям.
+TERRITORY_CAPTURE_REWARD,"Награда за захват: %d золота, %d знаков"
+TERRAIN_FOREST,лес
+TERRAIN_HILLS,холмы
+TERRAIN_MOUNTAINS,горы
+TERRAIN_SWAMP,болото
+TERRAIN_PLAINS,равнина
+TERRAIN_WASTELAND,пустошь
+LEVEL_TYPE_NORMAL,Обычный
+LEVEL_TYPE_CHALLENGE,Испытание
+LEVEL_TYPE_ASSAULT,Усиленное наступление
+LEVEL_TYPE_BOSS,Босс
+LEVEL_STATE_DONE,пройден
+LEVEL_STATE_LOCKED,закрыт
+TERRITORY_HEARTWOOD_NAME,Сердце Леса
+TERRITORY_HEARTWOOD_DESC,Древнее сердце Лесного Королевства.
+TERRITORY_FOREST_EDGE_NAME,Опушка леса
+TERRITORY_FOREST_EDGE_DESC,Кровавые Племена ворвались на опушку. Изгоните их и сразитесь с их вождём.
+TERRITORY_BLOOD_HILLS_NAME,Кровавые холмы
+TERRITORY_BLOOD_HILLS_DESC,Военные лагеря орочьих племён.
+UNIT_SELECT_TITLE,Выберите армию
+UNIT_SELECT_HINT,Выбрано: %d из %d
+UNIT_SELECT_START,В бой!
+UNIT_LOCKED_HINT,ещё не открыт — побеждайте в сражениях кампании.
+REWARD_GOLD,Золото: +%d
+REWARD_MARKS,Знаки фракции: +%d
+REWARD_UNIT,Новый юнит: %s
+REWARD_TERRITORY_CAPTURED,Территория захвачена: %s!
+REWARD_TERRITORY_OPENED,Открыт путь: %s

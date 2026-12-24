@@ -4,6 +4,8 @@ extends SceneTree
 ## Exit code is 0 when every test passes, 1 otherwise.
 
 const TEST_DIR := "res://tests/unit/"
+## Tests never touch the player's real save.
+const TEST_SAVE := "user://test_progress.cfg"
 
 var _passed := 0
 var _failed := 0
@@ -15,6 +17,9 @@ func _initialize() -> void:
 
 func _run() -> void:
 	await process_frame
+	var progression := root.get_node("ProgressionManager")
+	progression.configure(TEST_SAVE)
+	progression.reset_progress()
 	var filter := ""
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--filter="):

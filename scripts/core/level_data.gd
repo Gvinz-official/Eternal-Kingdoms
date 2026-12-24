@@ -9,6 +9,18 @@ extends Resource
 @export var battlefield_theme: BattlefieldTheme
 @export var waves: Array[WaveData] = []
 
+@export_group("Campaign")
+## Kind of stage within a territory (shown on the territory map).
+@export var level_type: StringName = &"normal"
+
+@export_group("Rewards")
+## Gold for the first victory (replays give a share, see ProgressionManager).
+@export var reward_gold: int = 50
+## Faction marks for the first victory.
+@export var reward_marks: int = 0
+## Units unlocked by the first victory.
+@export var unlock_units: Array[UnitData] = []
+
 
 func get_total_enemy_count() -> int:
 	var total := 0
@@ -16,6 +28,9 @@ func get_total_enemy_count() -> int:
 		if wave != null:
 			total += wave.get_enemy_count()
 	return total
+
+
+const LEVEL_TYPES: Array[StringName] = [&"normal", &"challenge", &"assault", &"boss"]
 
 
 func validate() -> PackedStringArray:
@@ -29,6 +44,13 @@ func validate() -> PackedStringArray:
 		errors.append("%s: battlefield_theme is not set" % label)
 	if waves.is_empty():
 		errors.append("%s: a level needs at least one wave" % label)
+	if not LEVEL_TYPES.has(level_type):
+		errors.append("%s: unknown level_type '%s'" % [label, level_type])
+	if reward_gold < 0 or reward_marks < 0:
+		errors.append("%s: rewards must not be negative" % label)
+	for unit in unlock_units:
+		if unit == null:
+			errors.append("%s: empty unlock slot" % label)
 	for i in waves.size():
 		if waves[i] == null:
 			errors.append("%s: wave %d is empty" % [label, i + 1])

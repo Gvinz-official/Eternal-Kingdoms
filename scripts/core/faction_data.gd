@@ -34,6 +34,10 @@ extends Resource
 @export_group("Army")
 ## Every defender the faction can ever field, in card order.
 @export var units: Array[UnitData] = []
+## Units available before any unlock (the rest are earned in the campaign).
+@export var starting_units: Array[UnitData] = []
+## How many cards the player takes into a battle.
+@export_range(1, 10) var deck_size: int = 6
 ## Every enemy type the faction sends when it attacks.
 @export var enemies: Array[EnemyData] = []
 
@@ -71,6 +75,11 @@ func validate() -> PackedStringArray:
 		errors.append("%s: a playable faction needs a last defence" % label)
 	if last_defense_speed <= 0.0:
 		errors.append("%s: last_defense_speed must be positive" % label)
+	for unit in starting_units:
+		if unit == null or not units.has(unit):
+			errors.append("%s: starting units must be part of units" % label)
+	if is_playable and starting_units.is_empty():
+		errors.append("%s: a playable faction needs starting units" % label)
 	var seen := {}
 	for unit in units:
 		if unit == null:

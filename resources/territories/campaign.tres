@@ -1,0 +1,54 @@
+[gd_resource type="Resource" script_class="CampaignData" format=3]
+
+[ext_resource type="Script" path="res://scripts/progression/campaign_data.gd" id="1_campaign"]
+[ext_resource type="Script" path="res://scripts/progression/territory_data.gd" id="2_territory"]
+[ext_resource type="Script" path="res://scripts/core/level_data.gd" id="3_level"]
+[ext_resource type="Resource" path="res://resources/levels/forest_edge/forest_edge_1.tres" id="l1"]
+[ext_resource type="Resource" path="res://resources/levels/forest_edge/forest_edge_2.tres" id="l2"]
+[ext_resource type="Resource" path="res://resources/levels/forest_edge/forest_edge_3.tres" id="l3"]
+[ext_resource type="Resource" path="res://resources/levels/forest_edge/forest_edge_4.tres" id="l4"]
+[ext_resource type="Resource" path="res://resources/levels/forest_edge/forest_edge_5.tres" id="l5"]
+
+[sub_resource type="Resource" id="heartwood"]
+script = ExtResource("2_territory")
+territory_id = &"heartwood"
+display_name = "TERRITORY_HEARTWOOD_NAME"
+description = "TERRITORY_HEARTWOOD_DESC"
+owner_faction = &"elves"
+terrain = &"forest"
+difficulty = 1
+linked_territories = Array[StringName]([&"forest_edge"])
+capture_reward_gold = 0
+capture_reward_marks = 0
+starts_captured = true
+map_position = Vector2(170, 470)
+
+[sub_resource type="Resource" id="forest_edge"]
+script = ExtResource("2_territory")
+territory_id = &"forest_edge"
+display_name = "TERRITORY_FOREST_EDGE_NAME"
+description = "TERRITORY_FOREST_EDGE_DESC"
+owner_faction = &"orcs"
+terrain = &"forest"
+difficulty = 1
+levels = Array[ExtResource("3_level")]([ExtResource("l1"), ExtResource("l2"), ExtResource("l3"), ExtResource("l4"), ExtResource("l5")])
+linked_territories = Array[StringName]([&"heartwood", &"blood_hills"])
+capture_reward_gold = 200
+capture_reward_marks = 3
+map_position = Vector2(440, 360)
+
+[sub_resource type="Resource" id="blood_hills"]
+script = ExtResource("2_territory")
+territory_id = &"blood_hills"
+display_name = "TERRITORY_BLOOD_HILLS_NAME"
+description = "TERRITORY_BLOOD_HILLS_DESC"
+owner_faction = &"orcs"
+terrain = &"hills"
+difficulty = 2
+linked_territories = Array[StringName]([&"forest_edge"])
+coming_soon = true
+map_position = Vector2(700, 250)
+
+[resource]
+script = ExtResource("1_campaign")
+territories = Array[ExtResource("2_territory")]([SubResource("heartwood"), SubResource("forest_edge"), SubResource("blood_hills")])

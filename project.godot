@@ -20,8 +20,10 @@ config/icon="res://icon.svg"
 
 [autoload]
 
-GameManager="*res://scripts/managers/game_manager.gd"
+ProgressionManager="*res://scripts/progression/progression_manager.gd"
 FactionManager="*res://scripts/managers/faction_manager.gd"
+WorldMapManager="*res://scripts/progression/world_map_manager.gd"
+GameManager="*res://scripts/managers/game_manager.gd"
 
 [display]
 
