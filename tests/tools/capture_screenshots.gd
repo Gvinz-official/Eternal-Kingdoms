@@ -16,6 +16,7 @@ func _initialize() -> void:
 
 
 func _run() -> void:
+	root.get_node("AudioManager").silent = true
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(OUT_DIR))
 	var size := Vector2i(1280, 720)
 	var suffix := ""
@@ -36,10 +37,12 @@ func _run() -> void:
 	root.get_node("ProgressionManager").reset_progress()
 	if campaign_only:
 		await _campaign(suffix)
+		await root.get_node("AudioManager").shutdown()
 		quit()
 		return
 	if content_only:
 		await _content(suffix)
+		await root.get_node("AudioManager").shutdown()
 		quit()
 		return
 
@@ -137,6 +140,7 @@ func _run() -> void:
 	battle.free()
 	paused = false
 	await _content(suffix)
+	await root.get_node("AudioManager").shutdown()
 	quit()
 
 
@@ -249,6 +253,20 @@ func _campaign(suffix: String) -> void:
 	screen = load("res://scenes/world_map/world_map.tscn").instantiate()
 	root.add_child(screen)
 	await _save("campaign_map_captured%s.png" % suffix)
+	screen.free()
+	var elves = root.get_node("FactionManager").get_faction(&"elves")
+	for upgrade in elves.upgrades:
+		if upgrade.upgrade_id in [&"sorcerer_runes", &"novice_growth", &"grove_blessing"]:
+			progression.buy_upgrade(elves, upgrade)
+	progression.buy_upgrade(elves, elves.upgrades[1])
+	screen = load("res://scenes/menus/upgrades.tscn").instantiate()
+	root.add_child(screen)
+	await _save("campaign_upgrades%s.png" % suffix)
+	screen.free()
+	screen = load("res://scenes/menus/main_menu.tscn").instantiate()
+	root.add_child(screen)
+	screen.open_settings()
+	await _save("settings_menu%s.png" % suffix)
 	screen.free()
 
 

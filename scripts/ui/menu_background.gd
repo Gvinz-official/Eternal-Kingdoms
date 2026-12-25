@@ -21,12 +21,51 @@ const FOREST_RIM := Color(0.12, 0.3, 0.26)
 const ORC_FIRE := Color(1.0, 0.42, 0.15)
 
 
+## Off for the painter that renders the cache itself.
+var cache_enabled := true
+var _cache_texture: Texture2D
+var _cache_version := 0
+var _cache_requested := false
+
+
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_RESIZED:
-		queue_redraw()
+		_invalidate_cache()
+
+
+func _invalidate_cache() -> void:
+	_cache_texture = null
+	_cache_requested = false
+	_cache_version += 1
+	queue_redraw()
+
+
+## Draws the cached picture; returns false when the art must be drawn
+## directly (no cache yet, or caching unavailable).
+func _draw_cached() -> bool:
+	if not cache_enabled or not DrawingCache.is_enabled() or size.x < 1.0 or size.y < 1.0:
+		return false
+	if _cache_texture != null:
+		draw_texture_rect(_cache_texture, Rect2(Vector2.ZERO, size), false)
+		return true
+	if not _cache_requested:
+		_cache_requested = true
+		var supersample := minf(DrawingCache.screen_scale(), DrawingCache.MAX_TEXTURE_SIDE / maxf(size.x, size.y))
+		var painter: Control = get_script().new()
+		painter.cache_enabled = false
+		painter.size = size
+		painter.scale = Vector2.ONE * supersample
+		var version := _cache_version
+		DrawingCache.render(painter, Vector2i((size * supersample).ceil()), false, func(texture: Texture2D) -> void:
+			if is_instance_valid(self) and version == _cache_version and texture != null:
+				_cache_texture = texture
+				queue_redraw())
+	return false
 
 
 func _draw() -> void:
+	if _draw_cached():
+		return
 	var w := size.x
 	var h := size.y
 	var rng := RandomNumberGenerator.new()

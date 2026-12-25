@@ -5,6 +5,7 @@
 
 # Builds and exports
 /builds/
+/build/
 /export/
 *.apk
 *.aab

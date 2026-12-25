@@ -125,3 +125,42 @@ REWARD_MARKS,Знаки фракции: +%d
 REWARD_UNIT,Новый юнит: %s
 REWARD_TERRITORY_CAPTURED,Территория захвачена: %s!
 REWARD_TERRITORY_OPENED,Открыт путь: %s
+UPGRADES_TITLE,Улучшения
+UPGRADES_HINT,Тратьте золото и знаки фракции на постоянные улучшения. Они действуют в каждом бою.
+UPGRADES_OPEN,Улучшения
+UPGRADE_BUY,Улучшить
+UPGRADE_MAXED,Максимум
+UPGRADE_LOCKED,Юнит не открыт
+UPGRADE_LEVEL,Уровень %d/%d
+UPGRADE_NEXT,Далее: %s
+UPGRADE_NONE_YET,Пока без улучшений
+UPGRADE_COST_GOLD,%d золота
+UPGRADE_COST_MARKS,знаков: %d
+UPGRADE_FACTION_WIDE,Вся фракция
+UPGRADE_BOUGHT,Улучшено: %s
+UPGRADE_EFFECT_HEALTH,Здоровье +%d%%
+UPGRADE_EFFECT_DAMAGE,Урон +%d%%
+UPGRADE_EFFECT_ATTACK_SPEED,Скорость атаки +%d%%
+UPGRADE_EFFECT_CARD_COOLDOWN,Перезарядка карточки −%d%%
+UPGRADE_EFFECT_PRODUCTION_SPEED,Скорость производства +%d%%
+UPGRADE_EFFECT_STARTING_RESOURCE,Стартовая энергия +%d
+UPGRADE_NOVICE_GROWTH,Глубокие корни
+UPGRADE_SORCERER_RUNES,Отточенные руны
+UPGRADE_FROST_FOCUS,Ледяное средоточие
+UPGRADE_SUN_RESILIENCE,Благословение рассвета
+UPGRADE_GUARDIAN_BARK,Железная кора
+UPGRADE_SUMMONER_BOND,Связь с духами
+UPGRADE_MOON_RADIANCE,Полная луна
+UPGRADE_ARCHMAGE_HASTE,Чародейская спешка
+UPGRADE_GROVE_BLESSING,Дар Рощи
+MAP_BACK_TO_MAP,К карте
+SETTINGS_TITLE,Настройки
+SETTINGS_OPEN,Настройки
+SETTINGS_DONE,Готово
+SETTINGS_LANGUAGE,Язык
+SETTINGS_MUSIC,Музыка
+SETTINGS_SFX,Звуки
+SETTINGS_QUALITY,Графика
+SETTINGS_QUALITY_HIGH,Высокое качество
+SETTINGS_QUALITY_LOW,Низкое (слабые устройства)
+SETTINGS_FULLSCREEN,Полный экран

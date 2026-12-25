@@ -19,20 +19,20 @@
 [sub_resource type="Resource" id="w1_e1"]
 script = ExtResource("3_entry")
 enemy = ExtResource("e_warrior")
-count = 4
+count = 3
 start_delay = 0.0
-spawn_interval = 5.0
+spawn_interval = 8.0
 
 [sub_resource type="Resource" id="w1_e2"]
 script = ExtResource("3_entry")
 enemy = ExtResource("e_drummer")
 count = 1
-start_delay = 6.0
+start_delay = 14.0
 spawn_interval = 1.0
 
 [sub_resource type="Resource" id="wave_1"]
 script = ExtResource("2_wave")
-delay_before = 20.0
+delay_before = 25.0
 is_big_wave = false
 entries = Array[ExtResource("3_entry")]([SubResource("w1_e1"), SubResource("w1_e2")])
 

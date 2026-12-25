@@ -26,12 +26,50 @@ const REFERENCE := Vector2(1280, 720)
 var links: Array = []:
 	set(value):
 		links = value
-		queue_redraw()
+		_invalidate_cache()
+
+
+## Off for the painter that renders the cache itself.
+var cache_enabled := true
+var _cache_texture: Texture2D
+var _cache_version := 0
+var _cache_requested := false
 
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_RESIZED:
-		queue_redraw()
+		_invalidate_cache()
+
+
+func _invalidate_cache() -> void:
+	_cache_texture = null
+	_cache_requested = false
+	_cache_version += 1
+	queue_redraw()
+
+
+## Draws the cached picture; returns false when the art must be drawn
+## directly (no cache yet, or caching unavailable).
+func _draw_cached() -> bool:
+	if not cache_enabled or not DrawingCache.is_enabled() or size.x < 1.0 or size.y < 1.0:
+		return false
+	if _cache_texture != null:
+		draw_texture_rect(_cache_texture, Rect2(Vector2.ZERO, size), false)
+		return true
+	if not _cache_requested:
+		_cache_requested = true
+		var supersample := minf(DrawingCache.screen_scale(), DrawingCache.MAX_TEXTURE_SIDE / maxf(size.x, size.y))
+		var painter: Control = get_script().new()
+		painter.cache_enabled = false
+		painter.size = size
+		painter.scale = Vector2.ONE * supersample
+		painter.links = links
+		var version := _cache_version
+		DrawingCache.render(painter, Vector2i((size * supersample).ceil()), false, func(texture: Texture2D) -> void:
+			if is_instance_valid(self) and version == _cache_version and texture != null:
+				_cache_texture = texture
+				queue_redraw())
+	return false
 
 
 ## Converts a position in the 1280×720 reference space to this control.
@@ -40,6 +78,8 @@ func to_map(reference_pos: Vector2) -> Vector2:
 
 
 func _draw() -> void:
+	if _draw_cached():
+		return
 	var k := size / REFERENCE
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 77

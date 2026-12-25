@@ -38,6 +38,8 @@ extends Resource
 @export var starting_units: Array[UnitData] = []
 ## How many cards the player takes into a battle.
 @export_range(1, 10) var deck_size: int = 6
+## Permanent upgrades bought between battles (see [UpgradeData]).
+@export var upgrades: Array[UpgradeData] = []
 ## Every enemy type the faction sends when it attacks.
 @export var enemies: Array[EnemyData] = []
 
@@ -69,6 +71,17 @@ func validate() -> PackedStringArray:
 		errors.append("%s: a playable faction needs at least one unit" % label)
 	if is_playable and economy == null:
 		errors.append("%s: a playable faction needs an economy" % label)
+	var upgrade_ids := {}
+	for upgrade in upgrades:
+		if upgrade == null:
+			errors.append("%s: empty upgrade slot" % label)
+			continue
+		if upgrade_ids.has(upgrade.upgrade_id):
+			errors.append("%s: duplicate upgrade '%s'" % [label, upgrade.upgrade_id])
+		upgrade_ids[upgrade.upgrade_id] = true
+		if upgrade.unit != null and not units.has(upgrade.unit):
+			errors.append("%s: upgrade '%s' targets a unit outside the roster" % [label, upgrade.upgrade_id])
+		errors.append_array(upgrade.validate())
 	if economy != null:
 		errors.append_array(economy.validate())
 	if is_playable and last_defense_name.is_empty():

@@ -9,6 +9,7 @@ const SCENE_FACTION_SELECT := "res://scenes/menus/faction_select.tscn"
 const SCENE_WORLD_MAP := "res://scenes/world_map/world_map.tscn"
 const SCENE_UNIT_SELECT := "res://scenes/menus/unit_select.tscn"
 const SCENE_BATTLE := "res://scenes/battle/battle.tscn"
+const SCENE_UPGRADES := "res://scenes/menus/upgrades.tscn"
 ## Level used when a battle is opened without the map (tests, debugging).
 const DEFAULT_LEVEL_PATH := "res://resources/levels/forest_edge/forest_edge_1.tres"
 
@@ -30,6 +31,9 @@ func _ready() -> void:
 	set_locale(saved_locale if not saved_locale.is_empty() else OS.get_locale_language(), false)
 	if ProgressionManager.has_chosen_faction():
 		FactionManager.select_faction(ProgressionManager.get_faction_id())
+	AudioManager.play_music(&"menu")
+	apply_display_settings()
+	ProgressionManager.settings_changed.connect(apply_display_settings)
 
 
 func goto_main_menu() -> void:
@@ -61,6 +65,10 @@ func choose_faction(faction_id: StringName) -> bool:
 
 func goto_world_map() -> void:
 	_change_scene(SCENE_WORLD_MAP)
+
+
+func goto_upgrades() -> void:
+	_change_scene(SCENE_UPGRADES)
 
 
 ## Opens army selection for a level of a territory.
@@ -95,7 +103,31 @@ func get_current_level() -> LevelData:
 	return current_level
 
 
+func _exit_tree() -> void:
+	# Cached textures live in static variables; release them before the
+	# engine checks for leaks on exit.
+	FigureCache.clear()
+	DrawingCache.release()
+
+
+## Fullscreen is a desktop option; phones are always fullscreen.
+func supports_fullscreen_toggle() -> bool:
+	return not OS.has_feature("mobile") and not OS.has_feature("web") and DisplayServer.get_name() != "headless"
+
+
+func apply_display_settings() -> void:
+	if not supports_fullscreen_toggle():
+		return
+	var wanted := DisplayServer.WINDOW_MODE_FULLSCREEN if ProgressionManager.is_fullscreen() \
+		else DisplayServer.WINDOW_MODE_WINDOWED
+	var current := DisplayServer.window_get_mode()
+	var is_full := current == DisplayServer.WINDOW_MODE_FULLSCREEN or current == DisplayServer.WINDOW_MODE_EXCLUSIVE_FULLSCREEN
+	if is_full != (wanted == DisplayServer.WINDOW_MODE_FULLSCREEN):
+		DisplayServer.window_set_mode(wanted)
+
+
 func quit_game() -> void:
+	await AudioManager.shutdown()
 	get_tree().quit()
 
 
@@ -126,6 +158,10 @@ func cycle_locale() -> String:
 
 func _change_scene(path: String) -> void:
 	get_tree().paused = false
+	if path != SCENE_BATTLE:
+		AudioManager.play_music(&"menu")  # the battle scene starts its own music
 	var error := get_tree().change_scene_to_file(path)
 	if error != OK:
 		push_error("GameManager: cannot open scene '%s' (error %d)" % [path, error])
+		return
+	UiMotion.fade_in()

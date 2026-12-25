@@ -1,0 +1,87 @@
+extends TestCase
+## Sound and music (GDD section 16, stage 7 "Звуки").
+
+
+func after_each() -> void:
+	ProgressionManager.reset_progress()
+	ProgressionManager.set_setting("sfx_volume", 0.8)
+	ProgressionManager.set_setting("music_volume", 0.6)
+
+
+func test_every_sound_renders() -> void:
+	for id in SoundLibrary.SOUNDS:
+		var stream := AudioManager.get_sound(id)
+		assert_not_null(stream, "%s renders" % id)
+		if stream == null:
+			continue
+		assert_true(stream.data.size() > 200, "%s has samples" % id)
+		assert_eq(stream.format, AudioStreamWAV.FORMAT_16_BITS)
+		assert_eq(stream.loop_mode, AudioStreamWAV.LOOP_DISABLED, "%s does not loop" % id)
+	assert_null(SoundLibrary.build_sound(&"no_such_sound"), "unknown id gives nothing")
+
+
+func test_synth_output_is_normalised() -> void:
+	var loud: Array = []
+	for i in 6:
+		loud.append(Synth.voice(Synth.Wave.SQUARE, 0.0, 0.1, 220.0 + i * 50.0, 1.0, 0.0))
+	var buffer := Synth.render(loud, 0.1)
+	var stream := Synth.to_stream(buffer)
+	var peak := 0
+	for i in range(0, stream.data.size(), 2):
+		peak = maxi(peak, absi(stream.data.decode_s16(i)))
+	assert_true(peak <= 32767 and peak > 20000, "peak normalised without clipping: %d" % peak)
+
+
+func test_music_loops_seamlessly() -> void:
+	var stream := SoundLibrary.build_music(&"battle")
+	assert_not_null(stream)
+	assert_eq(stream.loop_mode, AudioStreamWAV.LOOP_FORWARD, "music loops")
+	assert_eq(stream.loop_end, stream.data.size() / 2, "the whole buffer loops")
+	# Wrapped voices keep the end and the start close (no click at the seam).
+	var last := stream.data.decode_s16(stream.data.size() - 2)
+	var first := stream.data.decode_s16(0)
+	assert_true(absi(last - first) < 6000, "seam jump %d" % absi(last - first))
+
+
+func test_buses_follow_the_volume_settings() -> void:
+	var sfx := AudioServer.get_bus_index(AudioManager.BUS_SFX)
+	var music := AudioServer.get_bus_index(AudioManager.BUS_MUSIC)
+	assert_true(sfx != -1 and music != -1, "buses exist")
+	ProgressionManager.set_setting("sfx_volume", 0.5)
+	assert_almost_eq(AudioServer.get_bus_volume_db(sfx), linear_to_db(0.5), 0.01)
+	assert_false(AudioServer.is_bus_mute(sfx))
+	ProgressionManager.set_setting("sfx_volume", 0.0)
+	assert_true(AudioServer.is_bus_mute(sfx), "zero volume mutes")
+	assert_false(AudioManager.play_sfx(&"click"), "muted sounds are skipped")
+	ProgressionManager.set_setting("music_volume", 0.0)
+	assert_true(AudioServer.is_bus_mute(music))
+
+
+func test_repeated_sound_is_throttled() -> void:
+	ProgressionManager.set_setting("sfx_volume", 0.8)
+	await wait_frames(int(AudioManager.REPEAT_GUARD * 60.0) + 4)
+	assert_true(AudioManager.play_sfx(&"hit_magic"), "first play")
+	assert_false(AudioManager.play_sfx(&"hit_magic"), "same sound right after is skipped")
+	assert_true(AudioManager.play_sfx(&"pickup"), "another sound still plays")
+	assert_false(AudioManager.play_sfx(&"no_such_sound"), "unknown id")
+
+
+func test_buttons_click_without_extra_code() -> void:
+	var button := Button.new()
+	add_child(button)
+	var clicks := button.pressed.get_connections().filter(func(c: Dictionary) -> bool:
+		return c.callable.get_object() == AudioManager)
+	assert_eq(clicks.size(), 1, "button hooked to the click sound once")
+	button.free()
+
+
+func test_battle_starts_battle_music_and_menus_menu_music() -> void:
+	var battle: Battle = load("res://scenes/battle/battle.tscn").instantiate()
+	battle.auto_start_waves = false
+	add_child(battle)
+	await wait_frames(1)
+	assert_eq(AudioManager.get_current_music(), &"battle")
+	battle._finish(Battle.Outcome.DEFEAT)
+	assert_eq(AudioManager.get_current_music(), &"", "music stops for the result jingle")
+	get_tree().paused = false
+	battle.free()

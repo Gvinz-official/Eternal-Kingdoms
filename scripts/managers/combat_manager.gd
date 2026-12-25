@@ -12,6 +12,8 @@ extends Node
 signal damage_dealt(target: Combatant, info: DamageInfo)
 signal healed(target: Combatant, amount: float)
 signal combatant_died(combatant: Combatant)
+## A visual effect started (sound and other feedback listen to this).
+signal effect_spawned(kind: VisualEffect.Kind, global_pos: Vector2)
 
 ## Enemies become targetable this far past the right edge of the field.
 const VISIBLE_MARGIN := 24.0
@@ -21,6 +23,8 @@ const BODY_RADIUS := 26.0
 const PROJECTILE_MARGIN := 120.0
 ## Cap on simultaneous visual effects (keeps weak devices smooth).
 const MAX_ACTIVE_EFFECTS := 48
+## Effect limit with the "low" graphics quality (weak devices).
+const MAX_ACTIVE_EFFECTS_LOW := 14
 const EFFECT_SCENE := preload("res://scenes/effects/visual_effect.tscn")
 
 @export var grid: GridManager
@@ -271,16 +275,21 @@ func summon_enemy(data: EnemyData, lane: int, x: float) -> Enemy:
 
 # --- Visual effects ----------------------------------------------------------
 
+func get_effect_limit() -> int:
+	return MAX_ACTIVE_EFFECTS_LOW if ProgressionManager.is_low_quality() else MAX_ACTIVE_EFFECTS
+
+
 ## Plays a pooled visual effect. Skipped when too many are already playing.
 func spawn_effect(kind: VisualEffect.Kind, global_pos: Vector2, color: Color,
 		size: float = 40.0) -> VisualEffect:
 	if effect_layer == null:
 		return null
 	var pool := _get_pool(EFFECT_SCENE, effect_layer)
-	if pool.get_active_count() >= MAX_ACTIVE_EFFECTS:
+	if pool.get_active_count() >= get_effect_limit():
 		return null
 	var effect := pool.acquire() as VisualEffect
 	effect.play(kind, global_pos, color, size)
+	effect_spawned.emit(kind, global_pos)
 	return effect
 
 

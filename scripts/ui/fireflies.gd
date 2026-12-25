@@ -2,7 +2,7 @@ class_name Fireflies
 extends Control
 ## Drifting, pulsing fireflies for menu backgrounds. Positions are computed
 ## from time (no per-particle state to update), so it is cheap and needs no
-## physics. Ignores the mouse.
+## physics. Ignores the mouse. Hidden with the "low" graphics quality.
 
 @export var count: int = 36
 @export var color: Color = Color(0.7, 1.0, 0.75)
@@ -17,6 +17,14 @@ func _ready() -> void:
 	rng.seed = 99
 	for i in count * 4:
 		_seeds.append(rng.randf())
+	if not Engine.is_editor_hint():
+		ProgressionManager.settings_changed.connect(_apply_quality)
+		_apply_quality()
+
+
+func _apply_quality() -> void:
+	visible = not ProgressionManager.is_low_quality()
+	set_process(visible)
 
 
 func _process(delta: float) -> void:

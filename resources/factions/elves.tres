@@ -13,6 +13,17 @@
 [ext_resource type="Resource" path="res://resources/units/elves/moon_seer.tres" id="u6"]
 [ext_resource type="Resource" path="res://resources/units/elves/high_archmage.tres" id="u7"]
 
+[ext_resource type="Script" path="res://scripts/progression/upgrade_data.gd" id="3_upgrade"]
+[ext_resource type="Resource" path="res://resources/upgrades/elves/novice_growth.tres" id="g0"]
+[ext_resource type="Resource" path="res://resources/upgrades/elves/sorcerer_runes.tres" id="g1"]
+[ext_resource type="Resource" path="res://resources/upgrades/elves/frost_focus.tres" id="g2"]
+[ext_resource type="Resource" path="res://resources/upgrades/elves/sun_resilience.tres" id="g3"]
+[ext_resource type="Resource" path="res://resources/upgrades/elves/guardian_bark.tres" id="g4"]
+[ext_resource type="Resource" path="res://resources/upgrades/elves/summoner_bond.tres" id="g5"]
+[ext_resource type="Resource" path="res://resources/upgrades/elves/moon_radiance.tres" id="g6"]
+[ext_resource type="Resource" path="res://resources/upgrades/elves/archmage_haste.tres" id="g7"]
+[ext_resource type="Resource" path="res://resources/upgrades/elves/grove_blessing.tres" id="g8"]
+
 [resource]
 script = ExtResource("1_faction")
 faction_id = &"elves"
@@ -29,3 +40,4 @@ last_defense_color = Color(0.45, 1, 0.88, 1)
 units = Array[ExtResource("2_unit")]([ExtResource("u0"), ExtResource("u1"), ExtResource("u2"), ExtResource("u3"), ExtResource("u4"), ExtResource("u5"), ExtResource("u6"), ExtResource("u7")])
 starting_units = Array[ExtResource("2_unit")]([ExtResource("u0"), ExtResource("u1")])
 deck_size = 6
+upgrades = Array[ExtResource("3_upgrade")]([ExtResource("g0"), ExtResource("g1"), ExtResource("g2"), ExtResource("g3"), ExtResource("g4"), ExtResource("g5"), ExtResource("g6"), ExtResource("g7"), ExtResource("g8")])

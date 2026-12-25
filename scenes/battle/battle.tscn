@@ -19,6 +19,7 @@
 [ext_resource type="PackedScene" path="res://scenes/battle/resource_pickup.tscn" id="17_pickup"]
 [ext_resource type="Script" path="res://scripts/managers/wave_manager.gd" id="18_waves"]
 [ext_resource type="Script" path="res://scripts/managers/base_manager.gd" id="19_base"]
+[ext_resource type="Script" path="res://scripts/battle/battle_audio.gd" id="20_audio"]
 
 [node name="Battle" type="Node2D"]
 process_mode = 3
@@ -110,5 +111,8 @@ process_mode = 1
 script = ExtResource("10_debug")
 enemies = NodePath("../Field/Enemies")
 enemy_faction = ExtResource("11_orc")
+
+[node name="Audio" type="Node" parent="."]
+script = ExtResource("20_audio")
 
 [node name="HUD" parent="." instance=ExtResource("7_hud")]

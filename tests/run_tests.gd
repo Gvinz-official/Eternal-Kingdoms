@@ -33,6 +33,7 @@ func _run() -> void:
 
 	print("")
 	print("==== %d passed, %d failed ====" % [_passed, _failed])
+	await root.get_node("AudioManager").shutdown()
 	quit(0 if _failed == 0 and _passed > 0 else 1)
 
 

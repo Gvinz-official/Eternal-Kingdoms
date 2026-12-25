@@ -29,6 +29,7 @@ func _initialize() -> void:
 
 
 func _run() -> void:
+	root.get_node("AudioManager").silent = true
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(OUT))
 	root.size = Vector2i(1280, 720)
 	var elves := []
@@ -50,4 +51,5 @@ func _run() -> void:
 		root.get_texture().get_image().save_png(ProjectSettings.globalize_path(OUT + "art_sheet_%s.png" % pair[0]))
 		print("saved art_sheet_", pair[0])
 		sheet.free()
+	await root.get_node("AudioManager").shutdown()
 	quit()

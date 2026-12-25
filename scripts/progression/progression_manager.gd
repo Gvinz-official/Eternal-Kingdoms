@@ -8,6 +8,11 @@ extends Node
 signal progress_changed
 signal unit_unlocked(unit: UnitData)
 signal territory_captured(territory: TerritoryData)
+signal upgrade_bought(upgrade: UpgradeData, level: int)
+signal settings_changed
+
+## Why an upgrade can or cannot be bought now.
+enum UpgradeState { OK, MAXED, UNIT_LOCKED, NOT_ENOUGH_GOLD, NOT_ENOUGH_MARKS }
 
 ## Share of a level's gold given again for replaying an already won level.
 const REPLAY_GOLD_SHARE := 0.2
@@ -37,12 +42,14 @@ func was_save_corrupt() -> bool:
 	return _save.last_load_was_corrupt
 
 
-## Starts over: deletes the save, keeps the language setting.
+## Starts over: deletes the save, keeps the settings.
 func reset_progress() -> void:
-	var locale: String = _data.locale
+	var kept := {}
+	for key in ["locale", "music_volume", "sfx_volume", "quality", "fullscreen"]:
+		kept[key] = _data[key]
 	_save.delete()
 	_data = SaveManager.default_data()
-	_data.locale = locale
+	_data.merge(kept, true)
 	_commit()
 
 
@@ -143,6 +150,56 @@ func is_unit_unlocked(faction: FactionData, unit: UnitData) -> bool:
 		or (_data.unlocked_units as PackedStringArray).has(String(unit.unit_id))
 
 
+# --- Upgrades ------------------------------------------------------------------
+
+func get_upgrade_level(upgrade: UpgradeData) -> int:
+	if upgrade == null:
+		return 0
+	return mini(int((_data.upgrades as Dictionary).get(String(upgrade.upgrade_id), 0)), upgrade.get_max_level())
+
+
+func get_upgrade_state(faction: FactionData, upgrade: UpgradeData) -> UpgradeState:
+	var level := get_upgrade_level(upgrade)
+	if level >= upgrade.get_max_level():
+		return UpgradeState.MAXED
+	if upgrade.unit != null and not is_unit_unlocked(faction, upgrade.unit):
+		return UpgradeState.UNIT_LOCKED
+	if get_gold() < upgrade.get_gold_cost(level):
+		return UpgradeState.NOT_ENOUGH_GOLD
+	if get_marks() < upgrade.get_mark_cost(level):
+		return UpgradeState.NOT_ENOUGH_MARKS
+	return UpgradeState.OK
+
+
+## Buys the next level of an upgrade. Pays only when the purchase succeeds.
+func buy_upgrade(faction: FactionData, upgrade: UpgradeData) -> bool:
+	if upgrade == null or not faction.upgrades.has(upgrade):
+		return false
+	if get_upgrade_state(faction, upgrade) != UpgradeState.OK:
+		return false
+	var level := get_upgrade_level(upgrade)
+	_data.gold -= upgrade.get_gold_cost(level)
+	_data.marks -= upgrade.get_mark_cost(level)
+	var levels: Dictionary = _data.upgrades
+	levels[String(upgrade.upgrade_id)] = level + 1
+	_commit()
+	upgrade_bought.emit(upgrade, level + 1)
+	return true
+
+
+## Battle copies of units with the bought upgrades applied.
+func get_upgraded_units(faction: FactionData, units: Array[UnitData]) -> Array[UnitData]:
+	var result: Array[UnitData] = []
+	for unit in units:
+		result.append(UpgradeData.upgraded_unit(unit, faction.upgrades, _data.upgrades))
+	return result
+
+
+## The faction's battle economy with the bought upgrades applied.
+func get_upgraded_economy(faction: FactionData) -> EconomyConfig:
+	return UpgradeData.upgraded_economy(faction.economy, faction.upgrades, _data.upgrades)
+
+
 # --- Settings ------------------------------------------------------------------
 
 ## Saved language ("" until the player picks one).
@@ -155,6 +212,48 @@ func set_locale(locale: String) -> void:
 		return
 	_data.locale = locale
 	_commit()
+
+
+func get_music_volume() -> float:
+	return _data.music_volume
+
+
+func get_sfx_volume() -> float:
+	return _data.sfx_volume
+
+
+func get_quality() -> String:
+	return _data.quality
+
+
+func is_low_quality() -> bool:
+	return _data.quality == "low"
+
+
+func is_fullscreen() -> bool:
+	return _data.fullscreen
+
+
+## Changes a setting ("music_volume", "sfx_volume", "quality", "fullscreen")
+## and saves it.
+func set_setting(key: String, value: Variant) -> void:
+	match key:
+		"music_volume", "sfx_volume":
+			value = clampf(float(value), 0.0, 1.0)
+		"quality":
+			if not SaveManager.QUALITY_LEVELS.has(String(value)):
+				return
+			value = String(value)
+		"fullscreen":
+			value = bool(value)
+		_:
+			push_warning("ProgressionManager: unknown setting '%s'" % key)
+			return
+	if _data[key] == value:
+		return
+	_data[key] = value
+	_commit()
+	settings_changed.emit()
 
 
 func _all_won(territory: TerritoryData) -> bool:

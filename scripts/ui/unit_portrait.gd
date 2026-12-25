@@ -14,6 +14,13 @@ var unit: UnitData:
 		queue_redraw()
 
 
+func _ready() -> void:
+	if DrawingCache.is_enabled():
+		# Untextured backdrop polygons pass through the shader unchanged.
+		material = DrawingCache.material()
+		FigureCache.notifier.ready.connect(func(_key: String) -> void: queue_redraw())
+
+
 func _draw() -> void:
 	var rect := Rect2(Vector2.ZERO, size)
 	if unit == null:
@@ -28,10 +35,15 @@ func _draw() -> void:
 	if unit.icon != null:
 		draw_texture_rect(unit.icon, rect, false)
 		return
-	var figure_scale := size.y * ZOOM / (PlaceholderArt.FIGURE_HEIGHT + 10.0)
+	var figure_scale := snappedf(size.y * ZOOM / (PlaceholderArt.FIGURE_HEIGHT + 10.0), FigureCache.SCALE_STEP)
 	var feet := Vector2(size.x * 0.44, size.y + PlaceholderArt.FIGURE_HEIGHT * figure_scale * 0.3)
-	PlaceholderArt.draw_figure(self, unit.placeholder_style, feet, figure_scale,
-		unit.placeholder_tint, unit.placeholder_accent)
+	var cached := FigureCache.fetch(unit.placeholder_style, unit.placeholder_tint, unit.placeholder_accent,
+		figure_scale)
+	if cached != null:
+		draw_texture_rect(cached.texture, Rect2(feet + cached.rect.position, cached.rect.size), false)
+	else:
+		PlaceholderArt.draw_figure(self, unit.placeholder_style, feet, figure_scale,
+			unit.placeholder_tint, unit.placeholder_accent)
 	# Inner vignette at the bottom so the name below reads cleanly.
 	draw_polygon(PackedVector2Array([Vector2(0, size.y * 0.7), Vector2(size.x, size.y * 0.7), rect.end,
 		Vector2(0, size.y)]), PackedColorArray([Color(0, 0, 0, 0), Color(0, 0, 0, 0), Color(0, 0, 0, 0.45),

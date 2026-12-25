@@ -290,6 +290,11 @@ unique_name_in_owner = true
 layout_mode = 2
 text = "PAUSE_RESUME"
 
+[node name="PauseSettingsButton" type="Button" parent="Root/PauseOverlay/Center/Panel/Items"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "SETTINGS_OPEN"
+
 [node name="MainMenuButton" type="Button" parent="Root/PauseOverlay/Center/Panel/Items"]
 unique_name_in_owner = true
 layout_mode = 2

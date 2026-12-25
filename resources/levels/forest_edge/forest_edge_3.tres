@@ -30,7 +30,7 @@ spawn_interval = 1.0
 
 [sub_resource type="Resource" id="wave_1"]
 script = ExtResource("2_wave")
-delay_before = 20.0
+delay_before = 25.0
 is_big_wave = false
 entries = Array[ExtResource("3_entry")]([SubResource("w1_e1"), SubResource("w1_e2")])
 

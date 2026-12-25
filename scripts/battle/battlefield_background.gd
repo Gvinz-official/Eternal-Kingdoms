@@ -5,7 +5,8 @@ extends Node2D
 ## [BattlefieldTheme]: a layered forest behind the field, textured grass
 ## lanes, the elven grove (ancient tree, rune lanterns, living palisade) on
 ## the left and the orc warpath (dirt road, banners, torches, bones) on the
-## right. Everything is deterministic and drawn once, not every frame.
+## right. Everything is deterministic. In the running game the picture is
+## rendered once into a texture ([DrawingCache]) and shown as one sprite.
 ## Shares its origin with the GridManager (top-left of cell (0, 0)).
 
 const K := preload("res://scripts/utilities/art/art_kit.gd")
@@ -14,17 +15,32 @@ const BASE_WIDTH := 150.0
 const PATH_WIDTH := 190.0
 const BACKDROP_EXTENT := 3000.0
 const SIDE_EXTENT := 600.0
+## Area kept in the cached texture, around the field (wider than any phone).
+const CACHE_SIDE := 430.0
+const CACHE_TOP := 300.0
+const CACHE_BOTTOM := 90.0
 
 @export var battlefield_theme: BattlefieldTheme:
 	set(value):
 		battlefield_theme = value
-		queue_redraw()
+		_invalidate_cache()
 @export var columns: int = GridManager.COLUMNS
 @export var rows: int = GridManager.ROWS
 @export var cell_size: Vector2 = Vector2(104, 112):
 	set(value):
 		cell_size = value
-		queue_redraw()
+		_invalidate_cache()
+
+## Off for the painter that renders the cache itself.
+var cache_enabled := true
+var _cache_texture: Texture2D
+var _cache_rect: Rect2
+var _cache_scale := 0.0
+var _cache_version := 0
+
+
+func get_cache_texture() -> Texture2D:
+	return _cache_texture
 
 
 func _draw() -> void:
@@ -32,6 +48,13 @@ func _draw() -> void:
 		return
 	var t := battlefield_theme
 	var field := Vector2(columns * cell_size.x, rows * cell_size.y)
+	if cache_enabled and DrawingCache.is_enabled():
+		if _cache_texture == null or DrawingCache.screen_scale() > _cache_scale + 0.2:
+			_request_cache(field)
+		if _cache_texture != null:
+			draw_rect(Rect2(Vector2.ONE * -BACKDROP_EXTENT, Vector2.ONE * BACKDROP_EXTENT * 2.0), t.backdrop)
+			draw_texture_rect(_cache_texture, _cache_rect, false)
+			return
 
 	# Backdrop covering any screen aspect ratio.
 	draw_rect(Rect2(Vector2.ONE * -BACKDROP_EXTENT, Vector2.ONE * BACKDROP_EXTENT * 2.0), t.backdrop)
@@ -41,6 +64,38 @@ func _draw() -> void:
 	_draw_decorations(field, t)
 	_draw_base(field, t)
 	_draw_bottom_edge(field, t)
+
+
+func _invalidate_cache() -> void:
+	_cache_texture = null
+	_cache_scale = 0.0
+	_cache_version += 1
+	queue_redraw()
+
+
+func _request_cache(field: Vector2) -> void:
+	var supersample := DrawingCache.screen_scale()
+	if _cache_scale >= supersample:
+		return  # already rendering at this sharpness
+	_cache_scale = supersample
+	var rect := Rect2(Vector2(-BASE_WIDTH - CACHE_SIDE, -CACHE_TOP),
+		Vector2(field.x + BASE_WIDTH + PATH_WIDTH + CACHE_SIDE * 2.0, field.y + CACHE_TOP + CACHE_BOTTOM))
+	supersample = minf(supersample, DrawingCache.MAX_TEXTURE_SIDE / rect.size.x)
+	var painter := BattlefieldBackground.new()
+	painter.cache_enabled = false
+	painter.columns = columns
+	painter.rows = rows
+	painter.cell_size = cell_size
+	painter.battlefield_theme = battlefield_theme
+	painter.scale = Vector2.ONE * supersample
+	painter.position = -rect.position * supersample
+	var version := _cache_version
+	DrawingCache.render(painter, Vector2i((rect.size * supersample).ceil()), false, func(texture: Texture2D) -> void:
+		if not is_instance_valid(self) or version != _cache_version or texture == null:
+			return
+		_cache_texture = texture
+		_cache_rect = rect
+		queue_redraw())
 
 
 # --- Forest behind the field --------------------------------------------------

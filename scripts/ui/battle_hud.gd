@@ -32,6 +32,7 @@ var _banner_tween: Tween
 @onready var _menu_button: Button = %MenuButton
 @onready var _resume_button: Button = %ResumeButton
 @onready var _main_menu_button: Button = %MainMenuButton
+@onready var _pause_settings_button: Button = %PauseSettingsButton
 @onready var _debug_hint: Label = %DebugHint
 @onready var _resource_panel: Control = %ResourcePanel
 @onready var _resource_icon: ResourceIcon = %ResourceIcon
@@ -56,6 +57,7 @@ func _ready() -> void:
 	_menu_button.pressed.connect(pause_requested.emit)
 	_resume_button.pressed.connect(resume_requested.emit)
 	_main_menu_button.pressed.connect(main_menu_requested.emit)
+	_pause_settings_button.pressed.connect(open_settings)
 	_retry_button.pressed.connect(retry_requested.emit)
 	_result_menu_button.pressed.connect(main_menu_requested.emit)
 	_pause_overlay.hide()
@@ -153,6 +155,7 @@ func show_result(victory: bool, reward: RewardResult = null) -> void:
 	_rewards_label.text = describe_reward(reward) if victory and reward != null else ""
 	_rewards_label.visible = not _rewards_label.text.is_empty()
 	_result_overlay.show()
+	UiMotion.pop_in(_result_overlay.get_node("Center/Panel"), 0.8)
 	# After a victory the natural next step is to move on; after a defeat, to retry.
 	(_result_menu_button if victory else _retry_button).grab_focus()
 
@@ -260,7 +263,15 @@ func _update_boss() -> void:
 	_boss_bar.value = _boss.health.get_ratio()
 
 
+## Settings over the pause menu (the battle stays paused underneath).
+func open_settings() -> SettingsPanel:
+	var panel := SettingsPanel.open_over(self)
+	panel.closed.connect(_pause_settings_button.grab_focus)
+	return panel
+
+
 func set_pause_menu_visible(visible_now: bool) -> void:
 	_pause_overlay.visible = visible_now
 	if visible_now:
+		UiMotion.pop_in(_pause_overlay.get_node("Center/Panel"))
 		_resume_button.grab_focus()

@@ -22,6 +22,7 @@ var selected: TerritoryData
 @onready var _gold_label: Label = %GoldLabel
 @onready var _marks_label: Label = %MarksLabel
 @onready var _back_button: Button = %BackButton
+@onready var _upgrades_button: Button = %UpgradesButton
 @onready var _panel: Control = %TerritoryPanel
 @onready var _panel_name: Label = %PanelName
 @onready var _panel_info: Label = %PanelInfo
@@ -33,6 +34,7 @@ var selected: TerritoryData
 
 func _ready() -> void:
 	_back_button.pressed.connect(GameManager.goto_main_menu)
+	_upgrades_button.pressed.connect(GameManager.goto_upgrades)
 	_close_button.pressed.connect(close_panel)
 	resized.connect(_layout_nodes)
 	ProgressionManager.progress_changed.connect(refresh)
@@ -103,7 +105,8 @@ func select_territory(territory: TerritoryData) -> void:
 		_panel_rewards.text = ""
 	else:
 		_panel_rewards.text = tr("TERRITORY_CAPTURE_REWARD") % [territory.capture_reward_gold, territory.capture_reward_marks]
-	_panel.show()
+	if not _panel.visible:
+		UiMotion.pop_in(_panel, 0.94)
 	var next := _levels.get_children().filter(func(c: Node) -> bool: return c is Button and not c.disabled)
 	if not next.is_empty():
 		(next[next.size() - 1] as Button).grab_focus.call_deferred()

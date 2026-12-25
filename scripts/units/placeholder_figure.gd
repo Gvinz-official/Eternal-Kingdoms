@@ -41,10 +41,15 @@ var _hit_tween: Tween
 var _rest_position: Vector2
 
 
+var _cache_key := ""
+
+
 func _ready() -> void:
 	_rest_position = position
 	if idle_animation and not Engine.is_editor_hint():
 		_start_idle()
+	if DrawingCache.is_enabled():
+		FigureCache.notifier.ready.connect(_on_cache_ready)
 
 
 ## Takes style and colours from the combatant's data.
@@ -56,10 +61,23 @@ func apply_stats(stats: CombatantData) -> void:
 
 
 func _draw() -> void:
+	# Cached picture: one draw call instead of hundreds of polygons.
+	var cached := FigureCache.fetch(style, tint, accent, figure_scale, gear_broken)
+	_cache_key = FigureCache.key_of(style, tint, accent, figure_scale, gear_broken)
+	if cached != null:
+		material = DrawingCache.material()
+		draw_texture_rect(cached.texture, cached.rect, false, Color(1, 1, 1, opacity))
+		return
+	material = null
 	PlaceholderArt.draw_shadow(self, Vector2.ZERO,
 		PlaceholderArt.shadow_radius(style) * figure_scale, 0.35 * opacity)
 	PlaceholderArt.draw_figure(self, style, Vector2.ZERO, figure_scale, tint, accent, opacity,
 		gear_broken)
+
+
+func _on_cache_ready(key: String) -> void:
+	if key == _cache_key:
+		queue_redraw()
 
 
 ## Short "pop" played when the unit appears on the field.

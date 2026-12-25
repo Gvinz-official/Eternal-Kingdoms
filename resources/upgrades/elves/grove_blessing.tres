@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="UpgradeData" format=3]
+
+[ext_resource type="Script" path="res://scripts/progression/upgrade_data.gd" id="1_upgrade"]
+
+[resource]
+script = ExtResource("1_upgrade")
+upgrade_id = &"grove_blessing"
+display_name = "UPGRADE_GROVE_BLESSING"
+stat = 5
+bonus_per_level = 25.0
+gold_costs = PackedInt32Array(80, 160)
+mark_costs = PackedInt32Array(1, 2)

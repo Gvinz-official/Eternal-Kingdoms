@@ -10,6 +10,9 @@ const BOTTOM_MARGIN := 16.0
 
 enum Outcome { PLAYING, VICTORY, DEFEAT }
 
+## The battle ended (emitted once, before the result screen shows).
+signal finished(result: Outcome)
+
 ## Faction played in this battle. Defaults to the one chosen in FactionManager.
 var faction: FactionData
 ## Level played in this battle. Defaults to GameManager's current level.
@@ -23,6 +26,8 @@ var record_progress: bool = true
 var reward: RewardResult
 ## Tests switch this off to drive enemies by hand.
 var auto_start_waves: bool = true
+## Use the player's bought upgrades (unit copies and economy).
+var apply_upgrades: bool = true
 var selected_unit: UnitData
 var outcome: Outcome = Outcome.PLAYING
 
@@ -55,10 +60,13 @@ func _ready() -> void:
 		deck_units = GameManager.current_deck.duplicate()
 	if deck_units.is_empty():
 		deck_units = faction.units.duplicate()
+	var economy := faction.economy
+	if apply_upgrades:
+		deck_units = ProgressionManager.get_upgraded_units(faction, deck_units)
+		economy = ProgressionManager.get_upgraded_economy(faction)
 	background.cell_size = grid.cell_size
 	background.battlefield_theme = level.battlefield_theme
 
-	var economy := faction.economy
 	resources.amount_changed.connect(hud.set_resource_amount)
 	resources.setup(economy)
 	hud.set_resource_amount(resources.get_amount())
@@ -247,6 +255,7 @@ func _finish(result: Outcome) -> void:
 	get_tree().paused = true
 	if result == Outcome.VICTORY and record_progress and _is_campaign_level():
 		reward = ProgressionManager.complete_level(level, WorldMapManager.campaign)
+	finished.emit(result)
 	hud.show_result(result == Outcome.VICTORY, reward)
 
 
