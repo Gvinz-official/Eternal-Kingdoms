@@ -34,6 +34,7 @@ func _connect() -> void:
 	battle.enemies.enemy_spawned.connect(func(enemy: Enemy) -> void:
 		if enemy is BossController:
 			AudioManager.play_sfx(&"boss"))
+	battle.fissures.warned.connect(func(_cell: Vector2i) -> void: AudioManager.play_sfx(&"rumble", 0.1))
 	battle.finished.connect(_on_finished)
 
 
@@ -55,6 +56,14 @@ func _on_effect(kind: VisualEffect.Kind, _pos: Vector2) -> void:
 			AudioManager.play_sfx(&"boss")
 		VisualEffect.Kind.SLAM:
 			AudioManager.play_sfx(&"hit_physical")
+		VisualEffect.Kind.BLOOD_MARK:
+			AudioManager.play_sfx(&"blood_rune")
+		VisualEffect.Kind.BLOOD_RAIN:
+			AudioManager.play_sfx(&"blood_rain")
+		VisualEffect.Kind.ERUPTION:
+			AudioManager.play_sfx(&"eruption", 0.08)
+		VisualEffect.Kind.FLAME:
+			AudioManager.play_sfx(&"flame", 0.05)
 
 
 func _on_finished(result: Battle.Outcome) -> void:

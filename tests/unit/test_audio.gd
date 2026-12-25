@@ -85,3 +85,27 @@ func test_battle_starts_battle_music_and_menus_menu_music() -> void:
 	assert_eq(AudioManager.get_current_music(), &"", "music stops for the result jingle")
 	get_tree().paused = false
 	battle.free()
+
+
+func test_hazards_and_boss_attacks_have_sounds() -> void:
+	ProgressionManager.set_setting("sfx_volume", 0.8)
+	var battle: Battle = load("res://scenes/battle/battle.tscn").instantiate()
+	battle.level = load("res://resources/levels/ashen_wastes/ashen_wastes_2.tres")
+	battle.auto_start_waves = false
+	add_child(battle)
+	await wait_frames(int(AudioManager.REPEAT_GUARD * 60.0) + 4)
+	var sounds := {
+		VisualEffect.Kind.BLOOD_MARK: &"blood_rune",
+		VisualEffect.Kind.BLOOD_RAIN: &"blood_rain",
+		VisualEffect.Kind.ERUPTION: &"eruption",
+		VisualEffect.Kind.FLAME: &"flame",
+	}
+	for kind: VisualEffect.Kind in sounds:
+		var before := int(AudioManager._last_played.get(sounds[kind], -1))
+		battle.combat.spawn_effect(kind, Vector2(400, 300), Color.RED)
+		assert_true(int(AudioManager._last_played.get(sounds[kind], -1)) > before,
+			"%s plays its sound" % sounds[kind])
+	var rumble_before := int(AudioManager._last_played.get(&"rumble", -1))
+	battle.fissures.warned.emit(Vector2i(2, 0))
+	assert_true(int(AudioManager._last_played.get(&"rumble", -1)) > rumble_before, "fissure warning rumbles")
+	battle.free()

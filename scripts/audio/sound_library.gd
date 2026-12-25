@@ -9,7 +9,8 @@ const W := Synth.Wave
 ## Sound ids the game plays.
 const SOUNDS: Array[StringName] = [&"click", &"place", &"pickup", &"hit_magic", &"hit_physical",
 	&"enemy_death", &"defender_death", &"last_defense", &"horn", &"victory", &"defeat", &"boss",
-	&"upgrade", &"error", &"heal", &"summon"]
+	&"upgrade", &"error", &"heal", &"summon", &"blood_rune", &"blood_rain", &"rumble", &"eruption",
+	&"flame"]
 
 const MUSIC: Array[StringName] = [&"menu", &"battle"]
 
@@ -136,6 +137,56 @@ static func build_sound(id: StringName) -> AudioStreamWAV:
 			var air := Synth.voice(W.NOISE, 0.0, 0.5, 1.0, 0.15, 4.0)
 			air.lowpass = 0.06
 			voices.append(air)
+		&"blood_rune":  # the warlock marks a column: an ominous low chime
+			length = 0.9
+			for f in [Synth.note(-14), Synth.note(-13)]:
+				var chime := Synth.voice(W.SINE, 0.0, 0.85, f, 0.35, 3.0)
+				chime.vibrato_rate = 6.0
+				chime.vibrato_depth = 0.02
+				voices.append(chime)
+			var hiss := Synth.voice(W.NOISE, 0.0, 0.6, 1.0, 0.12, 4.0)
+			hiss.lowpass = 0.04
+			hiss.attack = 0.2
+			voices.append(hiss)
+		&"blood_rain":  # heavy drops over a low drone
+			length = 0.9
+			var drone := Synth.voice(W.SAW, 0.0, 0.85, Synth.note(-29), 0.3, 3.0, Synth.note(-31))
+			drone.lowpass = 0.05
+			voices.append(drone)
+			for i in 9:
+				var drop := Synth.voice(W.NOISE, i * 0.08 + randf() * 0.03, 0.06, 1.0, 0.3, 45.0)
+				drop.lowpass = 0.2 + 0.05 * (i % 3)
+				voices.append(drop)
+		&"rumble":  # a fissure starts to glow
+			length = 0.8
+			var quake := Synth.voice(W.NOISE, 0.0, 0.75, 1.0, 0.45, 2.5)
+			quake.lowpass = 0.02
+			quake.attack = 0.25
+			voices.append(quake)
+			voices.append(Synth.voice(W.SINE, 0.0, 0.7, 48.0, 0.35, 3.0, 40.0))
+		&"eruption":  # boom, then hissing lava
+			length = 0.9
+			voices.append(Synth.voice(W.SINE, 0.0, 0.4, 95.0, 0.8, 8.0, 38.0))
+			var blast := Synth.voice(W.NOISE, 0.0, 0.3, 1.0, 0.5, 9.0)
+			blast.lowpass = 0.15
+			voices.append(blast)
+			var sizzle := Synth.voice(W.NOISE, 0.12, 0.7, 1.0, 0.2, 4.0)
+			sizzle.lowpass = 0.6
+			voices.append(sizzle)
+		&"flame":  # a roaring jet of fire
+			length = 0.8
+			var roar := Synth.voice(W.NOISE, 0.0, 0.75, 1.0, 0.55, 2.5)
+			roar.lowpass = 0.09
+			roar.attack = 0.06
+			voices.append(roar)
+			var crackle := Synth.voice(W.NOISE, 0.05, 0.6, 1.0, 0.18, 5.0)
+			crackle.lowpass = 0.5
+			voices.append(crackle)
+			var body := Synth.voice(W.SAW, 0.0, 0.7, 110.0, 0.2, 3.0, 70.0)
+			body.lowpass = 0.06
+			body.vibrato_rate = 14.0
+			body.vibrato_depth = 0.05
+			voices.append(body)
 		_:
 			push_warning("SoundLibrary: unknown sound '%s'" % id)
 			return null
