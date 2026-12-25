@@ -29,6 +29,10 @@ const ROLES: Array[StringName] = [
 @export var production_interval: float = 0.0
 ## Seconds before the first production after placement.
 @export var first_production_delay: float = 0.0
+## Each production gives this much more than the last (0: always the same).
+@export var production_growth: int = 0
+## Ceiling of a growing production (used when production_growth > 0).
+@export var production_max: int = 0
 
 
 ## Returns a list of human-readable problems; an empty list means valid.
@@ -47,6 +51,10 @@ func validate() -> PackedStringArray:
 		errors.append("%s: production values must not be negative" % label)
 	if production_amount > 0 and production_interval <= 0.0:
 		errors.append("%s: production_interval must be positive when producing" % label)
+	if production_growth < 0:
+		errors.append("%s: production_growth must not be negative" % label)
+	if production_growth > 0 and production_max < production_amount:
+		errors.append("%s: production_max must be at least production_amount when growing" % label)
 	if unit_role == &"economy" and production_amount <= 0:
 		errors.append("%s: an economy unit must produce resource" % label)
 	return errors

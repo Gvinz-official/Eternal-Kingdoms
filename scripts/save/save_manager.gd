@@ -8,10 +8,17 @@ extends RefCounted
 ## then replaces the old one, so an interrupted save cannot destroy progress.
 ##
 ## Versions: 1 — progress and language; 2 — upgrades, volumes, graphics
-## quality and fullscreen. Older saves are upgraded on load (missing values get defaults);
+## quality and fullscreen; 3 — every playable faction keeps its own campaign
+## progress ("progress" holds the active faction, "progress_<id>" the others).
+## Older saves are upgraded on load (missing values get defaults);
 ## a save from a newer game version is read as far as it is understood.
 
-const VERSION := 2
+const VERSION := 3
+## Keys of one faction's campaign progress.
+const PROGRESS_KEYS: PackedStringArray = ["completed_levels", "captured_territories", "unlocked_units",
+	"gold", "marks", "upgrades"]
+## Section prefix of the factions that are not being played.
+const OTHER_PROGRESS_PREFIX := "progress_"
 const QUALITY_LEVELS: PackedStringArray = ["high", "low"]
 ## Highest level a stored upgrade may have (guards against edited saves).
 const MAX_UPGRADE_LEVEL := 10
@@ -38,6 +45,7 @@ static func default_data() -> Dictionary:
 		"gold": 0,
 		"marks": 0,
 		"upgrades": {},
+		"faction_progress": {},  # faction id -> progress (PROGRESS_KEYS) of the factions not played now
 		"locale": "",
 		"music_volume": 0.6,
 		"sfx_volume": 0.8,
@@ -48,6 +56,15 @@ static func default_data() -> Dictionary:
 
 func exists() -> bool:
 	return FileAccess.file_exists(path)
+
+
+## Campaign progress of a faction that has not played yet.
+static func default_progress() -> Dictionary:
+	var data := default_data()
+	var progress := {}
+	for key in PROGRESS_KEYS:
+		progress[key] = data[key]
+	return progress
 
 
 ## Loads, validates and sanitizes the save. Always returns a usable dictionary.
@@ -67,12 +84,12 @@ func load_data() -> Dictionary:
 		push_warning("SaveManager: save '%s' comes from a newer version (%d); reading what is known" % [path,
 			last_loaded_version])
 	data.faction = _read_string(file, "progress", "faction")
-	data.completed_levels = _read_ids(file, "progress", "completed_levels")
-	data.captured_territories = _read_ids(file, "progress", "captured_territories")
-	data.unlocked_units = _read_ids(file, "progress", "unlocked_units")
-	data.gold = maxi(_read_int(file, "progress", "gold"), 0)
-	data.marks = maxi(_read_int(file, "progress", "marks"), 0)
-	data.upgrades = _read_levels(file, "progress", "upgrades")
+	data.merge(_read_progress(file, "progress"), true)
+	for section in file.get_sections():
+		var faction_id := section.trim_prefix(OTHER_PROGRESS_PREFIX)
+		if section.begins_with(OTHER_PROGRESS_PREFIX) and not faction_id.is_empty() \
+				and faction_id != data.faction:
+			data.faction_progress[faction_id] = _read_progress(file, section)
 	data.locale = _read_string(file, "settings", "locale")
 	data.music_volume = _read_volume(file, "music_volume", data.music_volume)
 	data.sfx_volume = _read_volume(file, "sfx_volume", data.sfx_volume)
@@ -90,11 +107,11 @@ func save_data(data: Dictionary) -> bool:
 	file.set_value("meta", "version", VERSION)
 	file.set_value("meta", "saved_at", Time.get_datetime_string_from_system())
 	file.set_value("progress", "faction", String(data.get("faction", "")))
-	for key in ["completed_levels", "captured_territories", "unlocked_units"]:
-		file.set_value("progress", key, PackedStringArray(data.get(key, PackedStringArray())))
-	file.set_value("progress", "gold", int(data.get("gold", 0)))
-	file.set_value("progress", "marks", int(data.get("marks", 0)))
-	file.set_value("progress", "upgrades", Dictionary(data.get("upgrades", {})))
+	_write_progress(file, "progress", data)
+	var others: Dictionary = data.get("faction_progress", {})
+	for faction_id: Variant in others:
+		if typeof(others[faction_id]) == TYPE_DICTIONARY and String(faction_id) != String(data.get("faction", "")):
+			_write_progress(file, OTHER_PROGRESS_PREFIX + String(faction_id), others[faction_id])
 	file.set_value("settings", "locale", String(data.get("locale", "")))
 	file.set_value("settings", "music_volume", float(data.get("music_volume", 0.6)))
 	file.set_value("settings", "sfx_volume", float(data.get("sfx_volume", 0.8)))
@@ -123,6 +140,25 @@ func _set_aside(reason: String) -> void:
 	last_load_was_corrupt = true
 	push_warning("SaveManager: save '%s' is damaged (%s); starting with a fresh one" % [path, reason])
 	DirAccess.rename_absolute(path, path + ".corrupt")
+
+
+static func _read_progress(file: ConfigFile, section: String) -> Dictionary:
+	return {
+		"completed_levels": _read_ids(file, section, "completed_levels"),
+		"captured_territories": _read_ids(file, section, "captured_territories"),
+		"unlocked_units": _read_ids(file, section, "unlocked_units"),
+		"gold": maxi(_read_int(file, section, "gold"), 0),
+		"marks": maxi(_read_int(file, section, "marks"), 0),
+		"upgrades": _read_levels(file, section, "upgrades"),
+	}
+
+
+static func _write_progress(file: ConfigFile, section: String, progress: Dictionary) -> void:
+	for key in ["completed_levels", "captured_territories", "unlocked_units"]:
+		file.set_value(section, key, PackedStringArray(progress.get(key, PackedStringArray())))
+	file.set_value(section, "gold", int(progress.get("gold", 0)))
+	file.set_value(section, "marks", int(progress.get("marks", 0)))
+	file.set_value(section, "upgrades", Dictionary(progress.get("upgrades", {})))
 
 
 static func _read_string(file: ConfigFile, section: String, key: String) -> String:

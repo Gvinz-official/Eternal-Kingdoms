@@ -24,6 +24,8 @@ extends Resource
 ## Seconds a landed pickup waits to be collected before it fades away.
 @export var pickup_lifetime: float = 9.0
 @export var pickup_color: Color = Color(0.45, 0.95, 0.6)
+## How the resource looks: "gem" (nature energy) or "coin" (gold).
+@export var pickup_style: StringName = &"gem"
 
 @export_group("Kill rewards")
 ## Share of EnemyData.reward granted as battle resource per kill
@@ -49,6 +51,8 @@ func validate() -> PackedStringArray:
 			errors.append("%s: sky_drop_fall_speed must be positive" % label)
 	if pickup_lifetime <= 0.0:
 		errors.append("%s: pickup_lifetime must be positive" % label)
+	if not ResourceArt.STYLES.has(pickup_style):
+		errors.append("%s: unknown pickup_style '%s'" % [label, pickup_style])
 	if kill_reward_multiplier < 0.0:
 		errors.append("%s: kill_reward_multiplier must not be negative" % label)
 	return errors

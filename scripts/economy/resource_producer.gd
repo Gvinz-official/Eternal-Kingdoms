@@ -1,7 +1,8 @@
 class_name ResourceProducer
 extends CombatantComponent
 ## Makes its unit produce collectible resource on a timer (economy units such
-## as the Forest Novice). Amount and timing come from the unit's [UnitData].
+## as the Forest Novice). Amount and timing come from the unit's [UnitData];
+## a growing producer (the Tax Collector) gives more each time, up to a cap.
 ## It only announces production; UnitManager forwards it to the pickups.
 
 signal resource_produced(amount: int, origin: Vector2)
@@ -11,6 +12,9 @@ signal resource_produced(amount: int, origin: Vector2)
 
 var amount: int = 0
 var interval: float = 0.0
+## Added to the amount after each production, up to [member max_amount].
+var growth: int = 0
+var max_amount: int = 0
 
 var _timer: float = 0.0
 var _active := true
@@ -22,6 +26,8 @@ func configure(stats: CombatantData) -> void:  # override
 		return
 	amount = unit_data.production_amount
 	interval = unit_data.production_interval
+	growth = unit_data.production_growth
+	max_amount = unit_data.production_max
 	_timer = unit_data.first_production_delay
 
 
@@ -45,3 +51,5 @@ func _physics_process(delta: float) -> void:
 	_timer += interval
 	unit.visual.play_attack()
 	resource_produced.emit(amount, unit.global_position + spawn_offset)
+	if growth > 0:
+		amount = mini(amount + growth, max_amount)

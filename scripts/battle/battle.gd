@@ -70,6 +70,7 @@ func _ready() -> void:
 	background.cell_size = grid.cell_size
 	background.battlefield_theme = level.battlefield_theme
 	background.blocked_cells = level.blocked_cells
+	background.base_style = faction.base_style
 	for cell in level.blocked_cells:
 		grid.set_blocked(cell, true)
 	fissures.setup(level)

@@ -19,6 +19,8 @@ const SIDE_EXTENT := 600.0
 const CACHE_SIDE := 430.0
 const CACHE_TOP := 300.0
 const CACHE_BOTTOM := 90.0
+## Bases the player's faction can have on the left of the field.
+const BASE_STYLES: Array[StringName] = [&"grove", &"castle"]
 
 @export var battlefield_theme: BattlefieldTheme:
 	set(value):
@@ -35,6 +37,12 @@ const CACHE_BOTTOM := 90.0
 var blocked_cells: Array[Vector2i] = []:
 	set(value):
 		blocked_cells = value
+		_invalidate_cache()
+
+## The player's base: the elves' grove or the humans' castle wall.
+var base_style: StringName = &"grove":
+	set(value):
+		base_style = value
 		_invalidate_cache()
 
 ## Off for the painter that renders the cache itself.
@@ -96,6 +104,7 @@ func _request_cache(field: Vector2) -> void:
 	painter.cell_size = cell_size
 	painter.battlefield_theme = battlefield_theme
 	painter.blocked_cells = blocked_cells
+	painter.base_style = base_style
 	painter.scale = Vector2.ONE * supersample
 	painter.position = -rect.position * supersample
 	var version := _cache_version
@@ -529,8 +538,93 @@ func _draw_base(field: Vector2, t: BattlefieldTheme) -> void:
 	for row in rows:
 		var y := (row + 0.5) * cell_size.y + 22.0
 		draw_line(Vector2(-BASE_WIDTH + 70, y), Vector2(-8, y), t.base_ground.lightened(0.1), 10.0, true)
-	_draw_ancient_tree(field, t)
-	_draw_palisade(field, t)
+	if base_style == &"castle":
+		_draw_keep(field, t)
+		_draw_castle_wall(field, t)
+	else:
+		_draw_ancient_tree(field, t)
+		_draw_palisade(field, t)
+
+
+# --- Human castle (left) ------------------------------------------------------------
+
+const STONE := Color(0.6, 0.6, 0.62)
+const KINGDOM_BLUE := Color(0.2, 0.36, 0.72)
+const KINGDOM_GOLD := Color(0.95, 0.78, 0.3)
+
+
+func _draw_keep(field: Vector2, _t: BattlefieldTheme) -> void:
+	# A round keep tower filling the far left, with arrow slits and a banner.
+	var x0 := -BASE_WIDTH - 20.0
+	var tower := PackedVector2Array([Vector2(x0 - 40, -70), Vector2(x0 + 92, -70), Vector2(x0 + 92, field.y + 4),
+		Vector2(x0 - 40, field.y + 4)])
+	K.body(self, tower, STONE.darkened(0.1), 1.0, 1.0, x0 + 60.0, 0.1, 0.25)
+	# Stone courses.
+	var mortar := STONE.darkened(0.45)
+	var y := -60.0
+	var row := 0
+	while y < field.y:
+		draw_line(Vector2(x0 - 40, y), Vector2(x0 + 92, y), mortar, 1.5)
+		var offset := 22.0 if row % 2 == 0 else 0.0
+		var bx := x0 - 40.0 + offset
+		while bx < x0 + 92.0:
+			draw_line(Vector2(bx, y), Vector2(bx, y + 24.0), mortar, 1.2)
+			bx += 44.0
+		y += 24.0
+		row += 1
+	# Crenellations at the top.
+	for i in 5:
+		var merlon := Rect2(Vector2(x0 - 40 + i * 30.0, -92), Vector2(20, 24))
+		draw_rect(merlon, STONE.darkened(0.05))
+		draw_rect(merlon, K.INK, false, 1.5)
+	# A lit arrow slit per lane.
+	for lane in rows:
+		var ly := (lane + 0.5) * cell_size.y
+		var slit := Rect2(Vector2(x0 + 30, ly - 6), Vector2(8, 26))
+		K.glow(self, slit.get_center(), 14.0, KINGDOM_GOLD, 0.7)
+		draw_rect(slit, Color(0.12, 0.08, 0.05))
+		draw_rect(Rect2(slit.position + Vector2(2, 4), Vector2(4, 18)), KINGDOM_GOLD.darkened(0.1))
+	# Royal banner hanging from the top.
+	var banner := PackedVector2Array([Vector2(x0 + 4, -60), Vector2(x0 + 52, -60), Vector2(x0 + 52, 60),
+		Vector2(x0 + 28, 44), Vector2(x0 + 4, 60)])
+	K.body(self, banner, KINGDOM_BLUE, 1.0, 1.0)
+	draw_polyline(PackedVector2Array([Vector2(x0 + 4, 60), Vector2(x0 + 28, 44), Vector2(x0 + 52, 60)]),
+		KINGDOM_GOLD, 3.0, true)
+	_draw_crown(Vector2(x0 + 28, 0), 13.0)
+
+
+func _draw_crown(center: Vector2, s: float) -> void:
+	var crown := PackedVector2Array([center + Vector2(-s, s * 0.6), center + Vector2(-s, -s * 0.3),
+		center + Vector2(-s * 0.5, s * 0.1), center + Vector2(0, -s * 0.8), center + Vector2(s * 0.5, s * 0.1),
+		center + Vector2(s, -s * 0.3), center + Vector2(s, s * 0.6)])
+	K.body(self, crown, KINGDOM_GOLD, 1.0, 0.8)
+	for p in [center + Vector2(-s, -s * 0.3), center + Vector2(0, -s * 0.8), center + Vector2(s, -s * 0.3)]:
+		draw_circle(p, s * 0.16, Color(0.95, 0.3, 0.3))
+
+
+func _draw_castle_wall(field: Vector2, _t: BattlefieldTheme) -> void:
+	# A low stone wall with merlons along the edge of the field, a gold-
+	# trimmed blue pennant above each lane.
+	var x := -30.0
+	var wall := PackedVector2Array([Vector2(x - 12, -6), Vector2(x + 14, -6), Vector2(x + 14, field.y + 4),
+		Vector2(x - 12, field.y + 4)])
+	K.body(self, wall, STONE, 1.0, 1.0, x + 6.0, 0.12, 0.2)
+	var y := 0.0
+	while y < field.y:
+		draw_line(Vector2(x - 12, y), Vector2(x + 14, y), STONE.darkened(0.4), 1.2)
+		y += 18.0
+	y = -14.0
+	while y < field.y - 8.0:
+		var merlon := Rect2(Vector2(x - 14, y), Vector2(30, 12))
+		draw_rect(merlon, STONE.lightened(0.08))
+		draw_rect(merlon, K.INK, false, 1.4)
+		y += 36.0
+	for lane in rows:
+		var foot := Vector2(x - 44.0, (lane + 0.5) * cell_size.y + 30.0)
+		K.stroke(self, foot, foot + Vector2(0, -58), 2.5, Color(0.5, 0.38, 0.25), 1.0, 0.8)
+		var flag := PackedVector2Array([foot + Vector2(1, -58), foot + Vector2(26, -52), foot + Vector2(1, -44)])
+		K.body(self, flag, KINGDOM_BLUE, 1.0, 0.7)
+		draw_line(foot + Vector2(1, -51), foot + Vector2(20, -51), KINGDOM_GOLD, 1.6)
 
 
 func _draw_ancient_tree(field: Vector2, t: BattlefieldTheme) -> void:

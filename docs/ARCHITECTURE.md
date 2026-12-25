@@ -275,9 +275,13 @@ StatusEffects: множители move_speed / attack_speed / damage, бонус
   ConfigFile (`user://save.cfg`): `[meta]` версия и время, `[progress]`
   фракция, уровни, территории, юниты, золото, знаки, уровни улучшений,
   `[settings]` язык, громкость музыки и звуков, качество графики, полный экран.
-* Версии: 1 — прогресс и язык; 2 (текущая) — улучшения и настройки. Старое
-  сохранение читается, недостающее получает значения по умолчанию, при
-  следующей записи файл становится версии 2. Сохранение из более новой версии
+* Версии: 1 — прогресс и язык; 2 — улучшения и настройки; 3 (текущая) —
+  прогресс каждой фракции отдельно: `[progress]` — фракция, которой играют,
+  `[progress_<id>]` — отложенные остальные (`SaveManager.PROGRESS_KEYS`).
+  `ProgressionManager.set_faction()` откладывает прогресс текущей фракции и
+  возвращает прогресс выбранной (новая начинает с нуля). Старое сохранение
+  читается, недостающее получает значения по умолчанию, при следующей записи
+  файл становится версии 3. Сохранение из более новой версии
   игры читается, насколько понятно (с предупреждением).
 * Запись атомарная: во временный файл, затем переименование, — сбой посреди
   записи не портит прежнее сохранение.
@@ -287,7 +291,9 @@ StatusEffects: множители move_speed / attack_speed / damage, бонус
   ограничиваются максимумом, громкость — диапазоном 0–1, неизвестное качество
   графики заменяется на «высокое».
 * Сброс прогресса (`reset_progress`) сохраняет настройки.
-* `ProgressionManager.complete_level(level, campaign) -> RewardResult`:
+* `ProgressionManager.complete_level(level, campaign, faction) -> RewardResult`
+  (без фракции — выбранная): уровень перечисляет юнитов для всех фракций,
+  открываются только юниты играющей.
   первая победа даёт полную награду и юнитов, повтор — 20 % золота
   (`REPLAY_GOLD_SHARE`), последняя победа на территории захватывает её,
   выдаёт награду за захват и открывает соседей.
@@ -382,6 +388,34 @@ Cartoon Dark Fantasy: чиби-пропорции, крупные выразит
 
 Проверка графики: `tests/tools/art_sheet.gd` рисует всех персонажей крупно
 на двух листах (`art_sheet_elves.png`, `art_sheet_orcs.png`).
+
+## 6c. Вторая фракция — Люди
+
+Новая фракция — это только данные и рисунки; боевой код общий.
+* `resources/factions/humans.tres`, `humans_economy.tres` (золото,
+  `pickup_style = coin`, `kill_reward_multiplier = 0.2`), юниты
+  `resources/units/humans/`, улучшения `resources/upgrades/humans/`.
+* `FactionData.last_defense_style` (`spirit` / `royal_guard`) — рисунок
+  `LastDefense`; `FactionData.base_style` (`grove` / `castle`) — база в
+  `BattlefieldBackground` (входит в ключ кэша фона).
+* `ResourceArt` (`scripts/utilities/art/resource_art.gd`) рисует ресурс
+  одинаково везде: кристалл эльфов или монету людей (подбор, панель,
+  карточки, значки улучшений базы).
+* `HumanArt` (`scripts/utilities/art/human_art.gd`) — восемь воинов
+  (стили `human_*`).
+* Новые общие механики, доступные любой фракции:
+  * растущее производство: `UnitData.production_growth` / `production_max`,
+    `ResourceProducer` прибавляет после каждого сбора;
+  * пробивание: `Projectile.pierce` и `pierce_damage_ratio`,
+    `CombatManager.find_projectile_hit(..., exclude)`,
+    `AttackPayload.make_pierce_copy()`; новые виды снарядов `ARROW`, `BOLT`;
+  * шипы: `ThornsData` / `Thorns` — по сигналу `Combatant.damaged` возвращает
+    долю урона атакующему вплотную (`DamageInfo.source` — автор удара);
+  * таранный удар: `LaneStrikeData` / `LaneStrike` (на базе `PulseComponent`),
+    ждёт врага в пределах досягаемости, бьёт всех, оглушает и отбрасывает
+    (`Enemy.knock_back`, боссов — на четверть), эффект `CHARGE`.
+* Бот баланса (`AutoPlayer`) ставит бойцов ближнего боя на передовую вместе
+  с танками (`FRONT`); `balance_report.gd -- --faction=humans`.
 
 ## 6a. Звук, настройки, анимации интерфейса
 

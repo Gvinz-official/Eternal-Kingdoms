@@ -22,6 +22,7 @@ func _run() -> void:
 	var only_territory := ""
 	var runs := 1
 	var reaction := 1.2
+	var faction_id := &"elves"
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--territory="):
 			only_territory = arg.trim_prefix("--territory=")
@@ -31,10 +32,12 @@ func _run() -> void:
 			runs = int(arg.trim_prefix("--runs="))
 		if arg == "--verbose":
 			VERBOSE = true
+		if arg.begins_with("--faction="):
+			faction_id = StringName(arg.trim_prefix("--faction="))
 		if arg.begins_with("--reaction="):
 			reaction = float(arg.trim_prefix("--reaction="))
-	var faction = root.get_node("FactionManager").get_faction(&"elves")
-	root.get_node("FactionManager").select_faction(&"elves")
+	var faction = root.get_node("FactionManager").get_faction(faction_id)
+	root.get_node("FactionManager").select_faction(faction_id)
 	var unlocked: Array = faction.starting_units.duplicate()
 	# Territories in campaign order; the deck grows with the units unlocked.
 	for territory in root.get_node("WorldMapManager").campaign.territories:
@@ -48,7 +51,7 @@ func _run() -> void:
 					var result := await _play(level, deck, reaction, run)
 					print("%s %d run%d: %s" % [territory.territory_id, index + 1, run + 1, result])
 			for unit in level.unlock_units:
-				if not unlocked.has(unit):
+				if faction.units.has(unit) and not unlocked.has(unit):
 					unlocked.append(unit)
 	await root.get_node("AudioManager").shutdown()
 	quit()
@@ -57,11 +60,13 @@ func _run() -> void:
 ## The bot's deck: economy, then attackers and specialists, up to 6 cards.
 func _deck(faction, unlocked: Array) -> Array[UnitData]:
 	var priority := [&"forest_novice", &"rune_sorcerer", &"frost_seer", &"grove_guardian", &"moon_seer",
-		&"high_archmage", &"sun_priestess", &"spirit_summoner"]
+		&"high_archmage", &"sun_priestess", &"spirit_summoner",
+		&"tax_collector", &"archer", &"crossbowman", &"shieldbearer", &"royal_knight", &"standard_bearer",
+		&"paladin", &"swordsman"]
 	var deck: Array[UnitData] = []
 	for id in priority:
 		var unit = faction.get_unit(id)
-		if unlocked.has(unit) and deck.size() < faction.deck_size:
+		if unit != null and unlocked.has(unit) and deck.size() < faction.deck_size:
 			deck.append(unit)
 	return deck
 

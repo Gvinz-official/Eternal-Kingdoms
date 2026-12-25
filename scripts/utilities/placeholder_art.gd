@@ -23,6 +23,11 @@ const ELF_VARIANTS := {
 	&"elf_sun_priestess": &"sun", &"elf_summoner": &"summoner", &"elf_moon_seer": &"moon",
 	&"elf_archmage": &"archmage",
 }
+const HUMAN_VARIANTS := {
+	&"human_collector": &"collector", &"human_archer": &"archer", &"human_crossbowman": &"crossbowman",
+	&"human_shieldbearer": &"shieldbearer", &"human_swordsman": &"swordsman",
+	&"human_standard_bearer": &"standard_bearer", &"human_paladin": &"paladin", &"human_knight": &"knight",
+}
 const ORC_VARIANTS := {
 	&"orc_warrior": &"warrior", &"orc_shieldbearer": &"shieldbearer", &"orc_berserker": &"berserker",
 	&"orc_shaman": &"shaman", &"orc_axe_thrower": &"axe_thrower", &"orc_drummer": &"drummer",
@@ -37,6 +42,8 @@ static func draw_figure(ci: CanvasItem, style: StringName, feet: Vector2, s: flo
 		tint: Color, accent: Color, alpha := 1.0, broken := false) -> void:
 	if ELF_VARIANTS.has(style):
 		ElfArt.draw(ci, feet, s, tint, accent, alpha, ELF_VARIANTS[style])
+	elif HUMAN_VARIANTS.has(style):
+		HumanArt.draw(ci, feet, s, tint, accent, alpha, HUMAN_VARIANTS[style])
 	elif ORC_VARIANTS.has(style):
 		OrcArt.draw(ci, feet, s, tint, accent, alpha, ORC_VARIANTS[style], broken)
 	else:
@@ -60,6 +67,8 @@ static func shadow_radius(style: StringName) -> float:
 			return 38.0
 		&"spirit_wolf":
 			return 32.0
+		&"human_knight", &"human_shieldbearer":
+			return 30.0
 	return 34.0 if ORC_VARIANTS.has(style) else 27.0
 
 

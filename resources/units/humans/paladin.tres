@@ -1,0 +1,42 @@
+[gd_resource type="Resource" script_class="UnitData" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/unit_data.gd" id="1_unit"]
+[ext_resource type="PackedScene" path="res://scenes/units/defenders/paladin.tscn" id="2_scene"]
+[ext_resource type="Script" path="res://scripts/combat/abilities/heal_aura_data.gd" id="3_heal"]
+[ext_resource type="Script" path="res://scripts/combat/abilities/shield_data.gd" id="4_shield"]
+[ext_resource type="Script" path="res://scripts/combat/abilities/ability_data.gd" id="9_ability"]
+
+[sub_resource type="Resource" id="sub_1"]
+script = ExtResource("3_heal")
+interval = 4.0
+first_delay = 2.0
+lane_radius = 1
+cell_radius = 1.2
+heal_amount = 35.0
+max_targets = 2
+
+[sub_resource type="Resource" id="sub_2"]
+script = ExtResource("4_shield")
+shield_health = 300.0
+
+[resource]
+script = ExtResource("1_unit")
+unit_id = &"paladin"
+display_name = "UNIT_PALADIN_NAME"
+description = "UNIT_PALADIN_DESC"
+character_scene = ExtResource("2_scene")
+health = 850.0
+damage = 32.0
+attack_speed = 0.8
+attack_range = 0.9
+damage_type = &"magic"
+armor = 35.0
+magic_resist = 30.0
+placeholder_style = &"human_paladin"
+placeholder_tint = Color(0.95, 0.94, 0.9, 1.0)
+placeholder_accent = Color(1.0, 0.86, 0.4, 1.0)
+resource_cost = 175
+cooldown = 20.0
+unit_role = &"melee"
+special_ability = &"holy_light"
+abilities = Array[ExtResource("9_ability")]([SubResource("sub_1"), SubResource("sub_2")])

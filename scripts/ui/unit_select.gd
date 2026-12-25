@@ -35,6 +35,7 @@ func _ready() -> void:
 		card.custom_minimum_size = CARD_SIZE
 		card.setup(unit)
 		_cards.add_child(card)
+		card.set_resource_color(faction.economy.pickup_color, faction.economy.pickup_style)
 		var is_unlocked := unlocked.has(unit)
 		card.disabled = not is_unlocked
 		if not is_unlocked:

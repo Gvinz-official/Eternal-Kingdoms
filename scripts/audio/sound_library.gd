@@ -10,7 +10,7 @@ const W := Synth.Wave
 const SOUNDS: Array[StringName] = [&"click", &"place", &"pickup", &"hit_magic", &"hit_physical",
 	&"enemy_death", &"defender_death", &"last_defense", &"horn", &"victory", &"defeat", &"boss",
 	&"upgrade", &"error", &"heal", &"summon", &"blood_rune", &"blood_rain", &"rumble", &"eruption",
-	&"flame"]
+	&"flame", &"charge"]
 
 const MUSIC: Array[StringName] = [&"menu", &"battle"]
 
@@ -187,6 +187,14 @@ static func build_sound(id: StringName) -> AudioStreamWAV:
 			body.vibrato_rate = 14.0
 			body.vibrato_depth = 0.05
 			voices.append(body)
+		&"charge":  # galloping hooves, then the lance's crash
+			length = 0.7
+			for i in 4:
+				voices.append(Synth.voice(W.SINE, i * 0.07, 0.08, 140.0 - i * 10.0, 0.5, 30.0, 70.0))
+			var crash := Synth.voice(W.NOISE, 0.3, 0.3, 1.0, 0.5, 12.0)
+			crash.lowpass = 0.3
+			voices.append(crash)
+			voices.append(Synth.voice(W.TRIANGLE, 0.3, 0.35, Synth.note(-2), 0.3, 8.0, Synth.note(-14)))
 		_:
 			push_warning("SoundLibrary: unknown sound '%s'" % id)
 			return null

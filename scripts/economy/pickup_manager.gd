@@ -102,4 +102,5 @@ func _acquire() -> ResourcePickup:
 	var pickup := _pool.acquire() as ResourcePickup
 	pickup.lifetime = config.pickup_lifetime
 	pickup.color = config.pickup_color
+	pickup.style = config.pickup_style
 	return pickup

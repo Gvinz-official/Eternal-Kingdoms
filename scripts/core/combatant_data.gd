@@ -8,6 +8,8 @@ const DAMAGE_TYPES: Array[StringName] = [&"physical", &"magic"]
 const PLACEHOLDER_STYLES: Array[StringName] = [
 	&"elf_caster", &"elf_rune_mage", &"elf_frost_seer", &"elf_sun_priestess",
 	&"elf_grove_guardian", &"elf_summoner", &"elf_moon_seer", &"elf_archmage", &"spirit_wolf",
+	&"human_collector", &"human_archer", &"human_crossbowman", &"human_shieldbearer", &"human_swordsman",
+	&"human_standard_bearer", &"human_paladin", &"human_knight",
 	&"orc_warrior", &"orc_shieldbearer", &"orc_wolf_rider", &"orc_berserker",
 	&"orc_shaman", &"orc_axe_thrower", &"orc_drummer", &"orc_brute", &"orc_chieftain", &"orc_blood_warlock", &"orc_forge_lord",
 ]

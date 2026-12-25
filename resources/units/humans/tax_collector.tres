@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="UnitData" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/unit_data.gd" id="1_unit"]
+[ext_resource type="PackedScene" path="res://scenes/units/defenders/tax_collector.tscn" id="2_scene"]
+
+
+[resource]
+script = ExtResource("1_unit")
+unit_id = &"tax_collector"
+display_name = "UNIT_TAX_COLLECTOR_NAME"
+description = "UNIT_TAX_COLLECTOR_DESC"
+character_scene = ExtResource("2_scene")
+health = 300.0
+damage = 0.0
+attack_speed = 0.0
+attack_range = 0.0
+placeholder_style = &"human_collector"
+placeholder_tint = Color(0.35, 0.5, 0.3, 1.0)
+placeholder_accent = Color(0.98, 0.8, 0.32, 1.0)
+resource_cost = 50
+cooldown = 7.5
+unit_role = &"economy"
+special_ability = &"growing_taxes"
+production_amount = 20
+production_interval = 24.0
+first_production_delay = 7.0
+production_growth = 5
+production_max = 35

@@ -4,7 +4,8 @@
 [ext_resource type="Script" path="res://scripts/core/faction_data.gd" id="2_faction"]
 [ext_resource type="Resource" path="res://resources/factions/elves.tres" id="3_elves"]
 [ext_resource type="Resource" path="res://resources/factions/orcs.tres" id="4_orcs"]
+[ext_resource type="Resource" path="res://resources/factions/humans.tres" id="5_humans"]
 
 [resource]
 script = ExtResource("1_catalog")
-factions = Array[ExtResource("2_faction")]([ExtResource("3_elves"), ExtResource("4_orcs")])
+factions = Array[ExtResource("2_faction")]([ExtResource("3_elves"), ExtResource("5_humans"), ExtResource("4_orcs")])

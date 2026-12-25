@@ -10,6 +10,8 @@ signal finished(lane: int)
 
 enum State { READY, ACTIVE, USED }
 
+const STYLES: Array[StringName] = [&"spirit", &"royal_guard"]
+
 var lane: int = 0
 var speed: float = 480.0
 var color: Color = Color(0.45, 1.0, 0.88):
@@ -18,6 +20,10 @@ var color: Color = Color(0.45, 1.0, 0.88):
 		queue_redraw()
 var combat: CombatManager
 var state: State = State.READY
+var style: StringName = &"spirit":
+	set(value):
+		style = value
+		queue_redraw()
 ## Extra fraction of a boss's max health this defence takes (base upgrade).
 var boss_damage_bonus: float = 0.0
 
@@ -79,6 +85,64 @@ func _physics_process(delta: float) -> void:
 
 
 func _draw() -> void:
+	if style == &"royal_guard":
+		_draw_royal_guard()
+	else:
+		_draw_spirit()
+
+
+## The humans' Royal Guard: an armoured rider on a white charger, lance
+## lowered, shield in the kingdom's blue and gold.
+func _draw_royal_guard() -> void:
+	ArtKit.glow(self, Vector2(0, -10), 34.0, color, 0.6)
+	var horse := Color(0.92, 0.9, 0.86)
+	var steel := Color(0.72, 0.76, 0.82)
+	var blue := Color(0.2, 0.36, 0.72)
+	var gold := Color(0.95, 0.78, 0.3)
+	draw_set_transform(Vector2(0, 14), 0.0, Vector2(1.0, 0.3))
+	draw_circle(Vector2.ZERO, 26.0, Color(0, 0, 0, 0.25))
+	draw_set_transform(Vector2.ZERO)
+	# Legs (galloping).
+	for leg in [[Vector2(-14, 2), Vector2(-22, 14)], [Vector2(-8, 2), Vector2(-4, 15)],
+			[Vector2(10, 2), Vector2(18, 13)], [Vector2(15, 0), Vector2(25, 8)]]:
+		ArtKit.stroke(self, leg[0], leg[1], 4.0, horse.darkened(0.1), 1.0, 0.8)
+	# Barding: blue cloth with a gold hem over the horse.
+	var barrel := ArtKit.ellipse(Vector2(0, -4), Vector2(22, 10))
+	ArtKit.body(self, barrel, horse, 1.0, 0.8, 8.0)
+	var cloth := ArtKit.pts(Vector2.ZERO, 1.0, [Vector2(-20, -10), Vector2(16, -10), Vector2(18, 2), Vector2(8, 6),
+		Vector2(-2, 2), Vector2(-12, 6), Vector2(-22, 2)])
+	ArtKit.body(self, cloth, blue, 1.0, 0.8)
+	draw_polyline(PackedVector2Array([Vector2(18, 2), Vector2(8, 6), Vector2(-2, 2), Vector2(-12, 6), Vector2(-22, 2)]),
+		gold, 2.0, true)
+	# Neck and head with a steel chanfron.
+	var neck := ArtKit.pts(Vector2.ZERO, 1.0, [Vector2(14, -8), Vector2(22, -26), Vector2(30, -24), Vector2(24, -4)])
+	ArtKit.body(self, neck, horse, 1.0, 0.8)
+	var head := ArtKit.pts(Vector2.ZERO, 1.0, [Vector2(22, -28), Vector2(36, -22), Vector2(37, -16), Vector2(26, -18)])
+	ArtKit.body(self, head, steel, 1.0, 0.8)
+	draw_line(Vector2(20, -28), Vector2(14, -18), Color(0.85, 0.85, 0.8), 3.0, true)
+	draw_circle(Vector2(29, -22), 1.4, Color(0.1, 0.1, 0.12))
+	# Rider: helm with a plume, blue tabard, kite shield.
+	var torso := ArtKit.pts(Vector2.ZERO, 1.0, [Vector2(-8, -12), Vector2(4, -12), Vector2(5, -30), Vector2(-7, -30)])
+	ArtKit.body(self, torso, blue, 1.0, 0.8)
+	draw_line(Vector2(-1, -28), Vector2(-1, -14), gold, 2.0)
+	var helm := ArtKit.ellipse(Vector2(-1, -37), Vector2(7, 8))
+	ArtKit.body(self, helm, steel, 1.0, 0.8, 1.0)
+	draw_line(Vector2(-4, -37), Vector2(5, -37), Color(0.08, 0.08, 0.1), 2.0)
+	var plume := ArtKit.pts(Vector2.ZERO, 1.0, [Vector2(-2, -44), Vector2(-14, -50), Vector2(-18, -42), Vector2(-6, -42)])
+	ArtKit.body(self, plume, Color(0.9, 0.2, 0.2), 1.0, 0.7)
+	var shield := ArtKit.pts(Vector2.ZERO, 1.0, [Vector2(-16, -30), Vector2(-4, -30), Vector2(-4, -20), Vector2(-10, -12),
+		Vector2(-16, -20)])
+	ArtKit.body(self, shield, blue.lightened(0.1), 1.0, 0.8)
+	draw_line(Vector2(-10, -28), Vector2(-10, -15), gold, 2.0)
+	draw_line(Vector2(-14, -24), Vector2(-6, -24), gold, 2.0)
+	# Lance lowered at the enemy, with a pennant.
+	ArtKit.stroke(self, Vector2(-2, -22), Vector2(46, -30), 3.0, Color(0.6, 0.42, 0.25), 1.0, 0.8)
+	draw_colored_polygon(PackedVector2Array([Vector2(46, -33), Vector2(56, -30), Vector2(46, -27)]), steel)
+	draw_colored_polygon(PackedVector2Array([Vector2(36, -30), Vector2(30, -38), Vector2(26, -29)]), gold)
+	ArtKit.sparkle(self, Vector2(52, -36), 3.5, Color(1, 1, 1, 0.9), 1.0)
+
+
+func _draw_spirit() -> void:
 	# A guardian spirit of the grove: a glowing wisp with leaf ears, big
 	# friendly eyes and a flame tail.
 	ArtKit.glow(self, Vector2(0, -6), 34.0, color, 1.0)

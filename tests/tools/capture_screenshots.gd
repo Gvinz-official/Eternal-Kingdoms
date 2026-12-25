@@ -5,7 +5,8 @@ extends SceneTree
 ## -- --scenario=content renders only the Stage 5 content screens;
 ## -- --scenario=campaign renders the Stage 6 campaign screens;
 ## -- --scenario=hills renders the Blood Hills territory (field, boss, map);
-## -- --scenario=wastes renders the Ashen Wastes territory.
+## -- --scenario=wastes renders the Ashen Wastes territory;
+## -- --scenario=humans renders the Humans faction (battle, cards, upgrades).
 ## Output: res://tests/output/screenshots/ (git-ignored).
 ## Autoloads are reached through the tree: their global names are not yet
 ## available when a -s script is compiled, so game classes stay untyped here.
@@ -26,6 +27,7 @@ func _run() -> void:
 	var campaign_only := false
 	var hills_only := false
 	var wastes_only := false
+	var humans_only := false
 	for arg in OS.get_cmdline_user_args():
 		if arg == "--scenario=campaign":
 			campaign_only = true
@@ -35,6 +37,8 @@ func _run() -> void:
 			hills_only = true
 		if arg == "--scenario=wastes":
 			wastes_only = true
+		if arg == "--scenario=humans":
+			humans_only = true
 		if arg.begins_with("--size="):
 			var parts := arg.trim_prefix("--size=").split("x")
 			size = Vector2i(int(parts[0]), int(parts[1]))
@@ -43,6 +47,11 @@ func _run() -> void:
 	# Screens are captured against a throwaway save, never the player's own.
 	root.get_node("ProgressionManager").configure("user://screenshot_progress.cfg")
 	root.get_node("ProgressionManager").reset_progress()
+	if humans_only:
+		await _humans(suffix)
+		await root.get_node("AudioManager").shutdown()
+		quit()
+		return
 	if wastes_only:
 		await _wastes(suffix)
 		await root.get_node("AudioManager").shutdown()
@@ -438,6 +447,65 @@ func _wastes(suffix: String) -> void:
 	await _save("wastes_map%s.png" % suffix)
 	screen.close_panel()
 	await _save("wastes_map_overview%s.png" % suffix)
+	screen.free()
+
+
+func _humans(suffix: String) -> void:
+	var progression := root.get_node("ProgressionManager")
+	var world := root.get_node("WorldMapManager")
+	var game := root.get_node("GameManager")
+	game.set_locale("ru")
+	progression.set_faction(&"humans")
+	root.get_node("FactionManager").select_faction(&"humans")
+	var o = load("res://resources/factions/orcs.tres")
+	var edge = world.get_territory(&"forest_edge")
+
+	# A full human line: every unit on the field against a mixed warband.
+	var battle = load("res://scenes/battle/battle.tscn").instantiate()
+	battle.level = edge.levels[3]
+	battle.auto_start_waves = false
+	root.add_child(battle)
+	await process_frame
+	var f = battle.faction
+	var layout := {
+		Vector2i(0, 0): &"tax_collector", Vector2i(1, 0): &"archer", Vector2i(2, 0): &"archer",
+		Vector2i(0, 1): &"tax_collector", Vector2i(1, 1): &"crossbowman", Vector2i(3, 1): &"shieldbearer",
+		Vector2i(0, 2): &"standard_bearer", Vector2i(1, 2): &"crossbowman", Vector2i(2, 2): &"archer",
+		Vector2i(4, 2): &"royal_knight",
+		Vector2i(0, 3): &"tax_collector", Vector2i(1, 3): &"archer", Vector2i(4, 3): &"paladin",
+		Vector2i(1, 4): &"archer", Vector2i(4, 4): &"swordsman",
+	}
+	for cell in layout:
+		battle.units.place_unit(f.get_unit(layout[cell]), cell)
+	for pair in [[&"orc_warrior", 0, 6.4], [&"orc_shieldbearer", 1, 4.1], [&"orc_brute", 2, 5.3],
+			[&"orc_berserker", 3, 5.1], [&"orc_warrior", 4, 5.1], [&"orc_wolf_rider", 1, 7.4]]:
+		var e = battle.enemies.spawn_enemy(o.get_enemy(pair[0]), pair[1])
+		e.global_position.x = battle.grid.to_global(Vector2((pair[2] + 0.5) * battle.grid.cell_size.x, 0)).x
+	battle.pickups.spawn_sky_drop(25, 6)
+	battle.pickups.spawn_produced(20, battle.grid.to_global(Vector2(52, 100)))
+	await create_timer(1.6).timeout
+	await _save("humans_battle%s.png" % suffix, 2)
+	battle.free()
+
+	# Faction screen with both playable factions, then cards and upgrades.
+	var screen: Control = load("res://scenes/menus/faction_select.tscn").instantiate()
+	root.add_child(screen)
+	await _save("humans_factions%s.png" % suffix)
+	screen.free()
+	for i in 4:
+		progression.complete_level(edge.levels[i], world.campaign)
+	game.current_level = edge.levels[4]
+	screen = load("res://scenes/menus/unit_select.tscn").instantiate()
+	root.add_child(screen)
+	await _save("humans_unit_select%s.png" % suffix)
+	screen.free()
+	screen = load("res://scenes/menus/upgrades.tscn").instantiate()
+	root.add_child(screen)
+	await _save("humans_upgrades%s.png" % suffix)
+	screen.free()
+	screen = load("res://scenes/menus/main_menu.tscn").instantiate()
+	root.add_child(screen)
+	await _save("humans_main_menu%s.png" % suffix)
 	screen.free()
 
 

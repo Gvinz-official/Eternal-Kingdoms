@@ -17,6 +17,8 @@ extends Node
 @export var economy_target: int = 7
 
 const ATTACK := ["ranged", "control", "area_damage"]
+## Units that hold the front: walls and the fighters who meet orcs blade to blade.
+const FRONT := ["tank", "melee"]
 
 var battle: Battle
 ## Statistics for the report.
@@ -80,10 +82,10 @@ func _decide() -> void:
 				return
 	# 2. A wall in front of a lane that is about to be overrun.
 	for lane in _lanes_by_threat(threats):
-		if threats[lane] >= 450.0 and _count_role(lane, ["tank"]) == 0 and _enemy_close(lane, 4.5):
-			if _place_best(_by_role(["tank"]), lane, [5, 4, 6, 3]):
+		if threats[lane] >= 450.0 and _count_role(lane, FRONT) == 0 and _enemy_close(lane, 4.5):
+			if _place_best(_by_role(FRONT), lane, [5, 4, 6, 3]):
 				return
-			if _has_ready(_by_role(["tank"])):
+			if _has_ready(_by_role(FRONT)):
 				return  # wall card is ready: save up for it
 	# 3. Economy.
 	if _count_role(-1, ["economy"]) < economy_target:
@@ -108,7 +110,7 @@ func _decide() -> void:
 	# 7. Don't sit on energy: walls everywhere, then a third shooter per lane.
 	if energy >= 250:
 		for lane in [2, 1, 3, 0, 4]:
-			if _count_role(lane, ["tank"]) == 0 and _place_best(_by_role(["tank"]), lane, [6, 5]):
+			if _count_role(lane, FRONT) == 0 and _place_best(_by_role(FRONT), lane, [6, 5]):
 				return
 		for lane in [2, 1, 3, 0, 4]:
 			if _count_role(lane, ATTACK) < 3 and _place_best(_attackers(), lane, [2, 3, 4, 1]):

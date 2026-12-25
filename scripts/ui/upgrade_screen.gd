@@ -72,6 +72,7 @@ func _add_row(upgrade: UpgradeData, list: GridContainer) -> void:
 		var base_icon := BaseUpgradeIcon.new()
 		base_icon.stat = upgrade.stat
 		base_icon.color = faction.economy.pickup_color
+		base_icon.resource_style = faction.economy.pickup_style
 		icon = base_icon
 	icon.custom_minimum_size = PORTRAIT_SIZE
 	icon.size_flags_vertical = Control.SIZE_SHRINK_CENTER

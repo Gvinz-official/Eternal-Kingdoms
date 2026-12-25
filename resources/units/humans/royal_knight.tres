@@ -1,0 +1,41 @@
+[gd_resource type="Resource" script_class="UnitData" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/unit_data.gd" id="1_unit"]
+[ext_resource type="PackedScene" path="res://scenes/units/defenders/royal_knight.tscn" id="2_scene"]
+[ext_resource type="Script" path="res://scripts/combat/abilities/lane_strike_data.gd" id="3_strike"]
+[ext_resource type="Resource" path="res://resources/effects/lance_stun.tres" id="4_stun"]
+[ext_resource type="Script" path="res://scripts/combat/abilities/ability_data.gd" id="9_ability"]
+
+[sub_resource type="Resource" id="sub_1"]
+script = ExtResource("3_strike")
+interval = 8.0
+first_delay = 1.5
+reach_cells = 2.5
+damage = 140.0
+damage_type = &"physical"
+knockback_cells = 0.6
+effect = ExtResource("4_stun")
+
+[resource]
+script = ExtResource("1_unit")
+unit_id = &"royal_knight"
+display_name = "UNIT_ROYAL_KNIGHT_NAME"
+description = "UNIT_ROYAL_KNIGHT_DESC"
+character_scene = ExtResource("2_scene")
+health = 1400.0
+damage = 45.0
+attack_speed = 0.7
+attack_range = 0.9
+damage_type = &"physical"
+crit_chance = 0.2
+armor = 50.0
+magic_resist = 15.0
+placeholder_style = &"human_knight"
+placeholder_tint = Color(0.2, 0.36, 0.72, 1.0)
+placeholder_accent = Color(0.98, 0.8, 0.32, 1.0)
+placeholder_scale = 1.08
+resource_cost = 275
+cooldown = 35.0
+unit_role = &"melee"
+special_ability = &"lance_charge"
+abilities = Array[ExtResource("9_ability")]([SubResource("sub_1")])

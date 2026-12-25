@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="UnitData" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/unit_data.gd" id="1_unit"]
+[ext_resource type="PackedScene" path="res://scenes/units/defenders/defender_base.tscn" id="2_scene"]
+[ext_resource type="Script" path="res://scripts/combat/abilities/thorns_data.gd" id="3_thorns"]
+[ext_resource type="Script" path="res://scripts/combat/abilities/ability_data.gd" id="9_ability"]
+
+[sub_resource type="Resource" id="sub_1"]
+script = ExtResource("3_thorns")
+reflect_ratio = 0.35
+reach_cells = 1.5
+
+[resource]
+script = ExtResource("1_unit")
+unit_id = &"shieldbearer"
+display_name = "UNIT_SHIELDBEARER_NAME"
+description = "UNIT_SHIELDBEARER_DESC"
+character_scene = ExtResource("2_scene")
+health = 1100.0
+damage = 0.0
+attack_speed = 0.0
+attack_range = 0.0
+armor = 55.0
+placeholder_style = &"human_shieldbearer"
+placeholder_tint = Color(0.2, 0.36, 0.72, 1.0)
+placeholder_accent = Color(0.98, 0.8, 0.32, 1.0)
+resource_cost = 50
+cooldown = 25.0
+unit_role = &"tank"
+special_ability = &"spiked_shield"
+abilities = Array[ExtResource("9_ability")]([SubResource("sub_1")])

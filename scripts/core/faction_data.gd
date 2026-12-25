@@ -30,6 +30,10 @@ extends Resource
 ## Sweep speed of the last defence along its lane, pixels per second.
 @export var last_defense_speed: float = 480.0
 @export var last_defense_color: Color = Color(0.45, 1.0, 0.88)
+## Look of the last defence: "spirit" (guardian wisp) or "royal_guard" (charging rider).
+@export var last_defense_style: StringName = &"spirit"
+## Look of the base on the left of the field: "grove" or "castle".
+@export var base_style: StringName = &"grove"
 
 @export_group("Army")
 ## Every defender the faction can ever field, in card order.
@@ -88,6 +92,10 @@ func validate() -> PackedStringArray:
 		errors.append("%s: a playable faction needs a last defence" % label)
 	if last_defense_speed <= 0.0:
 		errors.append("%s: last_defense_speed must be positive" % label)
+	if not LastDefense.STYLES.has(last_defense_style):
+		errors.append("%s: unknown last_defense_style '%s'" % [label, last_defense_style])
+	if not BattlefieldBackground.BASE_STYLES.has(base_style):
+		errors.append("%s: unknown base_style '%s'" % [label, base_style])
 	for unit in starting_units:
 		if unit == null or not units.has(unit):
 			errors.append("%s: starting units must be part of units" % label)

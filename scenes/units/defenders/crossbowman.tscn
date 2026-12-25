@@ -1,0 +1,13 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/units/defenders/defender_base.tscn" id="1_base"]
+[ext_resource type="Script" path="res://scripts/combat/behaviors/ranged_attack.gd" id="2_ranged"]
+[ext_resource type="PackedScene" path="res://scenes/projectiles/crossbow_bolt.tscn" id="3_projectile"]
+
+[node name="Crossbowman" instance=ExtResource("1_base")]
+
+[node name="RangedAttack" type="Node" parent="."]
+script = ExtResource("2_ranged")
+projectile_scene = ExtResource("3_projectile")
+projectile_speed = 700.0
+muzzle_offset = Vector2(34, -36)

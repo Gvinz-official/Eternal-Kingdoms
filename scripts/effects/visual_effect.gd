@@ -6,11 +6,11 @@ extends Node2D
 
 signal finished(effect: VisualEffect)
 
-enum Kind { BURST, HEAL, SPLASH, PILLAR, SUMMON, SLAM, ROAR, BLOOD_MARK, BLOOD_RAIN, ERUPTION, FLAME }
+enum Kind { BURST, HEAL, SPLASH, PILLAR, SUMMON, SLAM, ROAR, BLOOD_MARK, BLOOD_RAIN, ERUPTION, FLAME, CHARGE }
 
 const DURATIONS := {
 	Kind.BURST: 0.35, Kind.HEAL: 0.7, Kind.SPLASH: 0.35, Kind.PILLAR: 0.45,
-	Kind.SUMMON: 0.55, Kind.SLAM: 0.5, Kind.ROAR: 0.8, Kind.BLOOD_MARK: 1.0, Kind.BLOOD_RAIN: 0.5, Kind.ERUPTION: 0.6, Kind.FLAME: 0.55,
+	Kind.SUMMON: 0.55, Kind.SLAM: 0.5, Kind.ROAR: 0.8, Kind.BLOOD_MARK: 1.0, Kind.BLOOD_RAIN: 0.5, Kind.ERUPTION: 0.6, Kind.FLAME: 0.55, Kind.CHARGE: 0.45,
 }
 
 var kind: Kind = Kind.BURST
@@ -133,6 +133,15 @@ func _draw() -> void:
 			draw_set_transform(Vector2.ZERO, 0.0, Vector2(1.0, 0.35))
 			draw_circle(Vector2.ZERO, size * (0.6 + t * 0.5), Color(color, 0.3 * fade))
 			draw_set_transform(Vector2.ZERO)
+		Kind.CHARGE:
+			# Lance charge streaking right along the lane: size = reach.
+			var front := size * minf(t * 3.0, 1.0)
+			for i in 4:
+				var y := (i - 1.5) * 9.0
+				draw_line(Vector2(front * 0.15, y), Vector2(front, y * 0.4), Color(color, 0.5 * fade), 5.0 - i * 0.6, true)
+			draw_colored_polygon(PackedVector2Array([Vector2(front - 26.0, -12.0), Vector2(front + 14.0, 0),
+				Vector2(front - 26.0, 12.0)]), Color(1.0, 0.95, 0.75, 0.85 * fade))
+			draw_circle(Vector2(front, 0), 16.0 * fade + 4.0, Color(color, 0.35 * fade))
 		Kind.FLAME:
 			# Flame breath rolling left from the origin along the lane: size = reach.
 			var reach := size * minf(t * 2.5, 1.0)

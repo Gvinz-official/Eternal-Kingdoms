@@ -74,6 +74,7 @@ func setup(units: Array[UnitData], deployment: Deployment = null,
 	_deployment = deployment
 	if economy != null:
 		_resource_icon.color = economy.pickup_color
+		_resource_icon.style = economy.pickup_style
 		_resource_panel.tooltip_text = economy.display_name
 	for card in _cards:
 		card.queue_free()
@@ -83,7 +84,7 @@ func setup(units: Array[UnitData], deployment: Deployment = null,
 		card.setup(unit)
 		card.card_pressed.connect(card_pressed.emit)
 		_card_bar.add_child(card)
-		card.set_resource_color(_resource_icon.color)
+		card.set_resource_color(_resource_icon.color, _resource_icon.style)
 		_cards.append(card)
 
 

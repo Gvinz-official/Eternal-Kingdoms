@@ -29,7 +29,13 @@ func _refresh() -> void:
 	_name_label.text = faction.display_name
 	_desc_label.text = faction.description
 	disabled = not faction.is_playable
-	_status_label.text = "FACTION_PLAYABLE" if faction.is_playable else "FACTION_ENEMY_ONLY"
+	var won := ProgressionManager.get_faction_completed_count(faction.faction_id)
+	if not faction.is_playable:
+		_status_label.text = "FACTION_ENEMY_ONLY"
+	elif won > 0:
+		_status_label.text = tr("FACTION_PROGRESS") % won
+	else:
+		_status_label.text = "FACTION_PLAYABLE"
 	_status_label.add_theme_color_override(&"font_color",
 		faction.accent_color if faction.is_playable else Color(0.7, 0.6, 0.6))
 	modulate = Color.WHITE if faction.is_playable else Color(0.7, 0.7, 0.75)

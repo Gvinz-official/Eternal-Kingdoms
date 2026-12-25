@@ -64,6 +64,8 @@ func _on_effect(kind: VisualEffect.Kind, _pos: Vector2) -> void:
 			AudioManager.play_sfx(&"eruption", 0.08)
 		VisualEffect.Kind.FLAME:
 			AudioManager.play_sfx(&"flame", 0.05)
+		VisualEffect.Kind.CHARGE:
+			AudioManager.play_sfx(&"charge", 0.06)
 
 
 func _on_finished(result: Battle.Outcome) -> void:

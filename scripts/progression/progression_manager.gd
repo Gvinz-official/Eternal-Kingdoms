@@ -63,9 +63,38 @@ func has_chosen_faction() -> bool:
 	return not String(_data.faction).is_empty()
 
 
+## Makes a faction the played one. Each faction has its own campaign
+## progress: the current one is put aside and the chosen one's is restored
+## (a new faction starts fresh). Settings are shared.
 func set_faction(faction_id: StringName) -> void:
-	_data.faction = String(faction_id)
+	var current := String(_data.faction)
+	var chosen := String(faction_id)
+	if current == chosen:
+		_commit()
+		return
+	var others: Dictionary = _data.faction_progress
+	if not current.is_empty():
+		var kept := {}
+		for key in SaveManager.PROGRESS_KEYS:
+			kept[key] = _data[key]
+		others[current] = kept
+	# A first choice keeps whatever progress exists (an old save without a
+	# faction); switching to a faction restores its own or starts fresh.
+	if not current.is_empty() or others.has(chosen):
+		var restored: Dictionary = others.get(chosen, SaveManager.default_progress())
+		for key in SaveManager.PROGRESS_KEYS:
+			_data[key] = restored[key]
+	others.erase(chosen)
+	_data.faction = chosen
 	_commit()
+
+
+## Won levels of a faction's campaign (the played one or one put aside).
+func get_faction_completed_count(faction_id: StringName) -> int:
+	if String(faction_id) == String(_data.faction):
+		return get_completed_level_count()
+	var progress: Dictionary = (_data.faction_progress as Dictionary).get(String(faction_id), {})
+	return (progress.get("completed_levels", PackedStringArray()) as PackedStringArray).size()
 
 
 # --- Currencies ----------------------------------------------------------------
@@ -95,10 +124,16 @@ func is_territory_captured(territory_id: StringName) -> bool:
 ## Records a victory and grants its rewards: full rewards and unlocks for the
 ## first victory, a share of the gold for replays, and the capture reward when
 ## the last level of the territory falls.
-func complete_level(level: LevelData, campaign: CampaignData) -> RewardResult:
+##
+## A level lists unlocks for every faction; only units of [param faction] (the
+## selected faction when null) are unlocked.
+func complete_level(level: LevelData, campaign: CampaignData, faction: FactionData = null) -> RewardResult:
 	var result := RewardResult.new()
 	if level == null:
 		return result
+	if faction == null:
+		var factions := get_node_or_null(^"/root/FactionManager")
+		faction = factions.get_selected_faction() if factions != null else null
 	var territory := campaign.find_territory_of(level) if campaign != null else null
 	result.first_victory = not is_level_completed(level.level_id)
 	if result.first_victory:
@@ -106,7 +141,8 @@ func complete_level(level: LevelData, campaign: CampaignData) -> RewardResult:
 		result.gold = level.reward_gold
 		result.marks = level.reward_marks
 		for unit in level.unlock_units:
-			if unit != null and not (_data.unlocked_units as PackedStringArray).has(String(unit.unit_id)):
+			if unit != null and (faction == null or faction.units.has(unit)) \
+					and not (_data.unlocked_units as PackedStringArray).has(String(unit.unit_id)):
 				_append(&"unlocked_units", unit.unit_id)
 				result.unlocked_units.append(unit)
 	else:

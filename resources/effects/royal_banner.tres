@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="StatusEffectData" format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/effects/status_effect_data.gd" id="1_effect"]
+
+[resource]
+script = ExtResource("1_effect")
+effect_id = &"royal_banner"
+duration = 1.0
+attack_speed_mult = 1.15
+damage_mult = 1.25
+ends_with_source = true
+tint = Color(1.0, 0.92, 0.7, 1.0)
+tint_priority = 1

@@ -1,0 +1,47 @@
+[gd_resource type="Resource" script_class="FactionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/faction_data.gd" id="1_faction"]
+[ext_resource type="Script" path="res://scripts/core/unit_data.gd" id="2_unit"]
+[ext_resource type="Script" path="res://scripts/progression/upgrade_data.gd" id="3_upgrade"]
+[ext_resource type="Resource" path="res://resources/factions/humans_economy.tres" id="5_economy"]
+[ext_resource type="Resource" path="res://resources/units/humans/tax_collector.tres" id="u0"]
+[ext_resource type="Resource" path="res://resources/units/humans/archer.tres" id="u1"]
+[ext_resource type="Resource" path="res://resources/units/humans/crossbowman.tres" id="u2"]
+[ext_resource type="Resource" path="res://resources/units/humans/shieldbearer.tres" id="u3"]
+[ext_resource type="Resource" path="res://resources/units/humans/swordsman.tres" id="u4"]
+[ext_resource type="Resource" path="res://resources/units/humans/standard_bearer.tres" id="u5"]
+[ext_resource type="Resource" path="res://resources/units/humans/paladin.tres" id="u6"]
+[ext_resource type="Resource" path="res://resources/units/humans/royal_knight.tres" id="u7"]
+[ext_resource type="Resource" path="res://resources/upgrades/humans/tax_ledgers.tres" id="g0"]
+[ext_resource type="Resource" path="res://resources/upgrades/humans/archer_fletching.tres" id="g1"]
+[ext_resource type="Resource" path="res://resources/upgrades/humans/crossbow_windlass.tres" id="g2"]
+[ext_resource type="Resource" path="res://resources/upgrades/humans/oaken_shield.tres" id="g3"]
+[ext_resource type="Resource" path="res://resources/upgrades/humans/sword_drill.tres" id="g4"]
+[ext_resource type="Resource" path="res://resources/upgrades/humans/silk_banner.tres" id="g5"]
+[ext_resource type="Resource" path="res://resources/upgrades/humans/vow_of_light.tres" id="g6"]
+[ext_resource type="Resource" path="res://resources/upgrades/humans/warhorse.tres" id="g7"]
+[ext_resource type="Resource" path="res://resources/upgrades/humans/royal_treasury.tres" id="g8"]
+[ext_resource type="Resource" path="res://resources/upgrades/humans/royal_mint.tres" id="g9"]
+[ext_resource type="Resource" path="res://resources/upgrades/humans/royal_couriers.tres" id="g10"]
+[ext_resource type="Resource" path="res://resources/upgrades/humans/royal_council.tres" id="g11"]
+[ext_resource type="Resource" path="res://resources/upgrades/humans/guard_valor.tres" id="g12"]
+
+[resource]
+script = ExtResource("1_faction")
+faction_id = &"humans"
+display_name = "FACTION_HUMANS_NAME"
+description = "FACTION_HUMANS_DESC"
+is_playable = true
+primary_color = Color(0.2, 0.36, 0.72, 1)
+secondary_color = Color(0.95, 0.94, 0.9, 1)
+accent_color = Color(0.98, 0.8, 0.32, 1)
+economy = ExtResource("5_economy")
+last_defense_name = "LAST_DEFENSE_HUMANS"
+last_defense_speed = 520.0
+last_defense_color = Color(0.98, 0.85, 0.45, 1)
+last_defense_style = &"royal_guard"
+base_style = &"castle"
+units = Array[ExtResource("2_unit")]([ExtResource("u0"), ExtResource("u1"), ExtResource("u2"), ExtResource("u3"), ExtResource("u4"), ExtResource("u5"), ExtResource("u6"), ExtResource("u7")])
+starting_units = Array[ExtResource("2_unit")]([ExtResource("u0"), ExtResource("u1")])
+deck_size = 6
+upgrades = Array[ExtResource("3_upgrade")]([ExtResource("g0"), ExtResource("g1"), ExtResource("g2"), ExtResource("g3"), ExtResource("g4"), ExtResource("g5"), ExtResource("g6"), ExtResource("g7"), ExtResource("g8"), ExtResource("g9"), ExtResource("g10"), ExtResource("g11"), ExtResource("g12")])

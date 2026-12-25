@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="UnitData" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/unit_data.gd" id="1_unit"]
+[ext_resource type="PackedScene" path="res://scenes/units/defenders/crossbowman.tscn" id="2_scene"]
+
+
+[resource]
+script = ExtResource("1_unit")
+unit_id = &"crossbowman"
+display_name = "UNIT_CROSSBOWMAN_NAME"
+description = "UNIT_CROSSBOWMAN_DESC"
+character_scene = ExtResource("2_scene")
+health = 220.0
+damage = 48.0
+attack_speed = 0.4
+attack_range = 9.0
+damage_type = &"physical"
+crit_chance = 0.1
+armor = 10.0
+placeholder_style = &"human_crossbowman"
+placeholder_tint = Color(0.62, 0.22, 0.2, 1.0)
+placeholder_accent = Color(0.98, 0.8, 0.32, 1.0)
+resource_cost = 125
+cooldown = 10.0
+unit_role = &"ranged"
+special_ability = &"piercing_bolts"

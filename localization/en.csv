@@ -142,7 +142,7 @@ UPGRADE_EFFECT_DAMAGE,Damage +%d%%
 UPGRADE_EFFECT_ATTACK_SPEED,Attack speed +%d%%
 UPGRADE_EFFECT_CARD_COOLDOWN,Card recharge −%d%%
 UPGRADE_EFFECT_PRODUCTION_SPEED,Production speed +%d%%
-UPGRADE_EFFECT_STARTING_RESOURCE,Starting energy +%d
+UPGRADE_EFFECT_STARTING_RESOURCE,Battle starts with +%d
 UPGRADE_NOVICE_GROWTH,Deep Roots
 UPGRADE_SORCERER_RUNES,Sharpened Runes
 UPGRADE_FROST_FOCUS,Frost Focus
@@ -186,11 +186,46 @@ LEVEL_ASHEN_WASTES_5,The Ash Forge
 UPGRADES_SECTION_BASE,Base
 UPGRADES_SECTION_UNITS,Units
 UPGRADE_BASE,Base upgrade
-UPGRADE_EFFECT_SKY_DROP_AMOUNT,Sky energy +%d per drop
-UPGRADE_EFFECT_SKY_DROP_RATE,Sky drops +%d%% more often
+UPGRADE_EFFECT_SKY_DROP_AMOUNT,Gifts from the sky +%d each
+UPGRADE_EFFECT_SKY_DROP_RATE,Gifts from the sky %d%% more often
 UPGRADE_EFFECT_DECK_SLOTS,Deck slots +%d
 UPGRADE_EFFECT_LAST_DEFENSE_POWER,Last defence +%d%% damage to bosses
 UPGRADE_SKY_BOUNTY,Generous Sky
 UPGRADE_FALLING_STARS,Starfall
 UPGRADE_WAR_COUNCIL,War Council
 UPGRADE_GUARDIAN_WRATH,Wrath of the Guardians
+MENU_CHANGE_FACTION,Change faction
+FACTION_PROGRESS,"Campaign: %d battles won"
+FACTION_HUMANS_NAME,Humans — Kingdom of Light
+FACTION_HUMANS_DESC,"A versatile army of archers, swordsmen and knights. Earns gold from fallen foes."
+RESOURCE_GOLD,Gold
+LAST_DEFENSE_HUMANS,Royal Guard
+UNIT_TAX_COLLECTOR_NAME,Tax Collector
+UNIT_TAX_COLLECTOR_DESC,"Collects gold, a little more each time: 20, then 25 — up to 35 coins."
+UNIT_ARCHER_NAME,Archer
+UNIT_ARCHER_DESC,Cheap and steady: arrows of plain steel that armour blunts.
+UNIT_CROSSBOWMAN_NAME,Crossbowman
+UNIT_CROSSBOWMAN_DESC,Slow heavy bolts that pierce up to three orcs in a row.
+UNIT_SHIELDBEARER_NAME,Shieldbearer
+UNIT_SHIELDBEARER_DESC,A spiked tower shield: holds the line and hurts every orc that strikes it.
+UNIT_SWORDSMAN_NAME,Swordsman
+UNIT_SWORDSMAN_DESC,Fights orcs face to face with quick sword blows.
+UNIT_STANDARD_BEARER_NAME,Standard Bearer
+UNIT_STANDARD_BEARER_DESC,The royal banner makes nearby allies strike harder and faster.
+UNIT_PALADIN_NAME,Paladin
+UNIT_PALADIN_DESC,"A holy warrior: a shining hammer, a shield of light and healing for allies."
+UNIT_ROYAL_KNIGHT_NAME,Royal Knight
+UNIT_ROYAL_KNIGHT_DESC,"Elite rider: charges down the lane, stunning and throwing back every orc ahead."
+UPGRADE_TAX_LEDGERS,Tax Ledgers
+UPGRADE_ARCHER_FLETCHING,Goose Fletching
+UPGRADE_CROSSBOW_WINDLASS,Windlass
+UPGRADE_OAKEN_SHIELD,Oaken Shield
+UPGRADE_SWORD_DRILL,Sword Drill
+UPGRADE_SILK_BANNER,Silk Banner
+UPGRADE_VOW_OF_LIGHT,Vow of Light
+UPGRADE_WARHORSE,Warhorse
+UPGRADE_ROYAL_TREASURY,Royal Treasury
+UPGRADE_ROYAL_MINT,Royal Mint
+UPGRADE_ROYAL_COURIERS,Royal Couriers
+UPGRADE_ROYAL_COUNCIL,Royal Council
+UPGRADE_GUARD_VALOR,Valour of the Guard

@@ -163,13 +163,15 @@ func find_blocking_defender(enemy: Combatant, reach_cells: float) -> Combatant:
 ## First combatant of [param team] a projectile touches while moving from
 ## from_x to to_x (either direction).
 func find_projectile_hit(lane: int, from_x: float, to_x: float,
-		team: Combatant.Team = Combatant.Team.ENEMIES) -> Combatant:
+		team: Combatant.Team = Combatant.Team.ENEMIES, exclude: Array[Combatant] = []) -> Combatant:
 	var low := minf(from_x, to_x)
 	var high := maxf(from_x, to_x)
 	var direction := signf(to_x - from_x) if to_x != from_x else 1.0
 	var best: Combatant = null
 	var best_key := INF
 	for target in get_combatants(team, lane):
+		if exclude.has(target):
+			continue
 		var target_x := lane_x(target)
 		if target_x - BODY_RADIUS <= high and target_x + BODY_RADIUS >= low:
 			var key := target_x * direction  # first along the flight direction
@@ -197,6 +199,7 @@ func deal_damage(target: Combatant, payload: AttackPayload) -> DamageInfo:
 		return null
 	var info := DamageInfo.new()
 	info.damage_type = payload.damage_type
+	info.source = payload.get_source()
 	info.is_critical = payload.crit_chance > 0.0 and rng.randf() < payload.crit_chance
 	info.raw_amount = payload.damage * (payload.crit_multiplier if info.is_critical else 1.0)
 	info.amount = mitigate(info.raw_amount, payload.damage_type,

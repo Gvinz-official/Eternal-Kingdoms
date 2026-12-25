@@ -13,6 +13,11 @@ var color: Color = Color(0.45, 0.95, 0.6):
 	set(value):
 		color = value
 		queue_redraw()
+## Resource look of the faction (see [ResourceArt]).
+var resource_style: StringName = &"gem":
+	set(value):
+		resource_style = value
+		queue_redraw()
 
 
 func _draw() -> void:
@@ -57,13 +62,7 @@ func _draw() -> void:
 
 
 func _gem(at: Vector2, s: float) -> void:
-	var points := PackedVector2Array([at + Vector2(0, -s), at + Vector2(s * 0.8, -s * 0.2),
-		at + Vector2(0, s), at + Vector2(-s * 0.8, -s * 0.2)])
-	draw_colored_polygon(points, color)
-	draw_colored_polygon(PackedVector2Array([at + Vector2(0, -s), at + Vector2(s * 0.8, -s * 0.2),
-		at + Vector2(0, -s * 0.1)]), color.lightened(0.35))
-	points.append(points[0])
-	draw_polyline(points, color.darkened(0.55), 1.5, true)
+	ResourceArt.draw(self, at, s * 0.85, color, resource_style, false)
 
 
 func _plus(at: Vector2, s: float) -> void:

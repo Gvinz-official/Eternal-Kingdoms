@@ -58,8 +58,9 @@ func set_selected(selected: bool) -> void:
 
 
 ## Colour of the faction's battle resource, shown next to the cost.
-func set_resource_color(color: Color) -> void:
+func set_resource_color(color: Color, style: StringName = &"gem") -> void:
 	_cost_icon.color = color
+	_cost_icon.style = style
 
 
 func is_selected() -> bool:

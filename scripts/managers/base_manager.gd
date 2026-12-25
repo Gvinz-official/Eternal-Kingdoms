@@ -27,6 +27,7 @@ func setup(faction: FactionData, bonuses: BaseBonuses = null) -> void:
 		defense.lane = lane
 		defense.speed = faction.last_defense_speed
 		defense.color = faction.last_defense_color
+		defense.style = faction.last_defense_style
 		if bonuses != null:
 			defense.boss_damage_bonus = bonuses.last_defense_boss_damage
 		defense.combat = combat

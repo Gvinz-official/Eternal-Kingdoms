@@ -142,7 +142,7 @@ UPGRADE_EFFECT_DAMAGE,Урон +%d%%
 UPGRADE_EFFECT_ATTACK_SPEED,Скорость атаки +%d%%
 UPGRADE_EFFECT_CARD_COOLDOWN,Перезарядка карточки −%d%%
 UPGRADE_EFFECT_PRODUCTION_SPEED,Скорость производства +%d%%
-UPGRADE_EFFECT_STARTING_RESOURCE,Стартовая энергия +%d
+UPGRADE_EFFECT_STARTING_RESOURCE,В начале боя +%d
 UPGRADE_NOVICE_GROWTH,Глубокие корни
 UPGRADE_SORCERER_RUNES,Отточенные руны
 UPGRADE_FROST_FOCUS,Ледяное средоточие
@@ -186,11 +186,46 @@ LEVEL_ASHEN_WASTES_5,Пепельная кузня
 UPGRADES_SECTION_BASE,База
 UPGRADES_SECTION_UNITS,Подразделения
 UPGRADE_BASE,Улучшение базы
-UPGRADE_EFFECT_SKY_DROP_AMOUNT,Энергия с неба +%d за сферу
-UPGRADE_EFFECT_SKY_DROP_RATE,Сферы падают на %d%% чаще
+UPGRADE_EFFECT_SKY_DROP_AMOUNT,Дары с неба: +%d за каждый
+UPGRADE_EFFECT_SKY_DROP_RATE,Дары с неба на %d%% чаще
 UPGRADE_EFFECT_DECK_SLOTS,Слотов в колоде: +%d
 UPGRADE_EFFECT_LAST_DEFENSE_POWER,Последняя защита: +%d%% урона боссам
 UPGRADE_SKY_BOUNTY,Щедрое небо
 UPGRADE_FALLING_STARS,Звездопад
 UPGRADE_WAR_COUNCIL,Военный совет
 UPGRADE_GUARDIAN_WRATH,Гнев хранителей
+MENU_CHANGE_FACTION,Сменить фракцию
+FACTION_PROGRESS,"Кампания: побед — %d"
+FACTION_HUMANS_NAME,Люди — Королевство Света
+FACTION_HUMANS_DESC,"Универсальная армия лучников, мечников и рыцарей. Получает золото за павших врагов."
+RESOURCE_GOLD,Золото
+LAST_DEFENSE_HUMANS,Королевская стража
+UNIT_TAX_COLLECTOR_NAME,Сборщик податей
+UNIT_TAX_COLLECTOR_DESC,"Собирает золото, с каждым разом больше: 20, потом 25 — до 35 монет."
+UNIT_ARCHER_NAME,Лучник
+UNIT_ARCHER_DESC,Дёшево и надёжно: стальные стрелы. Броня гасит их урон.
+UNIT_CROSSBOWMAN_NAME,Арбалетчик
+UNIT_CROSSBOWMAN_DESC,Медленные тяжёлые болты пробивают до трёх орков подряд.
+UNIT_SHIELDBEARER_NAME,Щитоносец
+UNIT_SHIELDBEARER_DESC,"Шипастый ростовой щит: держит линию и ранит каждого орка, который по нему бьёт."
+UNIT_SWORDSMAN_NAME,Мечник
+UNIT_SWORDSMAN_DESC,Сражается с орками лицом к лицу быстрыми ударами меча.
+UNIT_STANDARD_BEARER_NAME,Знаменосец
+UNIT_STANDARD_BEARER_DESC,Королевское знамя: союзники рядом бьют сильнее и чаще.
+UNIT_PALADIN_NAME,Паладин
+UNIT_PALADIN_DESC,"Святой воин: сияющий молот, щит света и исцеление союзников."
+UNIT_ROYAL_KNIGHT_NAME,Королевский рыцарь
+UNIT_ROYAL_KNIGHT_DESC,"Элитный всадник: таранит линию, оглушает и отбрасывает всех орков впереди."
+UPGRADE_TAX_LEDGERS,Податные книги
+UPGRADE_ARCHER_FLETCHING,Гусиное оперение
+UPGRADE_CROSSBOW_WINDLASS,Ворот арбалета
+UPGRADE_OAKEN_SHIELD,Дубовый щит
+UPGRADE_SWORD_DRILL,Строевая выучка
+UPGRADE_SILK_BANNER,Шёлковое знамя
+UPGRADE_VOW_OF_LIGHT,Обет света
+UPGRADE_WARHORSE,Боевой конь
+UPGRADE_ROYAL_TREASURY,Королевская казна
+UPGRADE_ROYAL_MINT,Монетный двор
+UPGRADE_ROYAL_COURIERS,Королевские гонцы
+UPGRADE_ROYAL_COUNCIL,Королевский совет
+UPGRADE_GUARD_VALOR,Доблесть стражи

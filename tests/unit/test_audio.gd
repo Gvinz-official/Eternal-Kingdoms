@@ -99,6 +99,7 @@ func test_hazards_and_boss_attacks_have_sounds() -> void:
 		VisualEffect.Kind.BLOOD_RAIN: &"blood_rain",
 		VisualEffect.Kind.ERUPTION: &"eruption",
 		VisualEffect.Kind.FLAME: &"flame",
+		VisualEffect.Kind.CHARGE: &"charge",
 	}
 	for kind: VisualEffect.Kind in sounds:
 		var before := int(AudioManager._last_played.get(sounds[kind], -1))

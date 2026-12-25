@@ -13,3 +13,5 @@ var applied: float = 0.0
 var damage_type: StringName = &"physical"
 var is_critical: bool = false
 var killed: bool = false
+## Who dealt the hit (null for the last defence and effects without a source).
+var source: Node

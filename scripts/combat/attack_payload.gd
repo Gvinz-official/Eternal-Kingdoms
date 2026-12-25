@@ -39,6 +39,19 @@ func make_splash_copy() -> AttackPayload:
 	return copy
 
 
+## Copy for the next target of a piercing projectile: weaker, same effects,
+## no splash.
+func make_pierce_copy(ratio: float) -> AttackPayload:
+	var copy := AttackPayload.new()
+	copy.damage = damage * ratio
+	copy.damage_type = damage_type
+	copy.crit_chance = crit_chance
+	copy.crit_multiplier = crit_multiplier
+	copy.on_hit_effects = on_hit_effects
+	copy._source = _source
+	return copy
+
+
 ## The attacker, or null if it no longer exists.
 func get_source() -> Node:
 	return _source.get_ref() as Node if _source != null else null
