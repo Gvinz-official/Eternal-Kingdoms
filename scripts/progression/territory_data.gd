@@ -5,7 +5,7 @@ extends Resource
 
 enum Status { LOCKED, AVAILABLE, IN_PROGRESS, CAPTURED }
 
-const TERRAINS: Array[StringName] = [&"forest", &"hills", &"mountains", &"swamp", &"plains", &"wasteland", &"kingdom"]
+const TERRAINS: Array[StringName] = [&"forest", &"hills", &"mountains", &"swamp", &"plains", &"wasteland", &"kingdom", &"caves"]
 
 @export var territory_id: StringName
 ## Localization keys.

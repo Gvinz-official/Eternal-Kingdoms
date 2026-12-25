@@ -20,7 +20,7 @@ const CACHE_SIDE := 430.0
 const CACHE_TOP := 300.0
 const CACHE_BOTTOM := 90.0
 ## Bases the player's faction can have on the left of the field.
-const BASE_STYLES: Array[StringName] = [&"grove", &"castle", &"fortress"]
+const BASE_STYLES: Array[StringName] = [&"grove", &"castle", &"fortress", &"warren", &"crypt"]
 
 @export var battlefield_theme: BattlefieldTheme:
 	set(value):
@@ -697,6 +697,10 @@ func _draw_base(field: Vector2, t: BattlefieldTheme) -> void:
 	elif base_style == &"fortress":
 		_draw_mountain_gate(field, t)
 		_draw_iron_rampart(field, t)
+	elif base_style == &"warren":
+		_draw_warren(field, t)
+	elif base_style == &"crypt":
+		_draw_crypt(field, t)
 	else:
 		_draw_ancient_tree(field, t)
 		_draw_palisade(field, t)
@@ -851,6 +855,70 @@ func _draw_iron_rampart(field: Vector2, _t: BattlefieldTheme) -> void:
 		K.body(self, shield, DWARF_BRONZE, 1.0, 0.8, c.x + 6.0)
 		draw_line(c + Vector2(0, -9), c + Vector2(0, 7), DWARF_RUNE, 2.0)
 		draw_line(c + Vector2(-5, -4), c + Vector2(5, 2), DWARF_RUNE, 2.0)
+
+
+# --- Goblin warren (left) ---------------------------------------------------------
+
+func _draw_warren(field: Vector2, _t: BattlefieldTheme) -> void:
+	# A hillside burrow: a round tunnel mouth propped up with planks, junk
+	# heaps, a crooked chimney, and a fence of scrap along the field edge.
+	var x0 := -BASE_WIDTH - 30.0
+	var hill := PackedVector2Array([Vector2(x0 - 60, -40), Vector2(x0 + 40, -90), Vector2(x0 + 110, -30),
+		Vector2(x0 + 120, field.y + 4), Vector2(x0 - 60, field.y + 4)])
+	K.body(self, hill, Color(0.42, 0.4, 0.22), 1.0, 1.0, x0 + 80.0, 0.1, 0.25)
+	var mid := field.y * 0.5
+	draw_circle(Vector2(x0 + 40, mid), 62.0, Color(0.3, 0.22, 0.12))
+	draw_circle(Vector2(x0 + 40, mid), 52.0, Color(0.06, 0.04, 0.03))
+	for i in 5:
+		var a := PI * (0.9 + i * 0.3)
+		var p := Vector2(x0 + 40, mid) + Vector2.from_angle(a) * 57.0
+		draw_line(p - Vector2.from_angle(a + PI * 0.5) * 14.0, p + Vector2.from_angle(a + PI * 0.5) * 14.0,
+			Color(0.55, 0.38, 0.2), 7.0)
+	for eye in [Vector2(-12, -8), Vector2(10, 14), Vector2(-4, 30)]:
+		var c := Vector2(x0 + 40, mid) + (eye as Vector2)
+		draw_circle(c, 2.4, Color(1.0, 0.85, 0.2))
+		draw_circle(c + Vector2(7, 0), 2.4, Color(1.0, 0.85, 0.2))
+	draw_rect(Rect2(Vector2(x0 + 70, -70), Vector2(10, 40)), Color(0.4, 0.3, 0.25))
+	for i in 3:
+		draw_circle(Vector2(x0 + 76 + i * 6, -78 - i * 12), 6.0 + i * 3.0, Color(0.55, 0.55, 0.4, 0.45 - i * 0.1))
+	var x := -30.0
+	var y := -6.0
+	var k := 0
+	while y < field.y:
+		var plank := Rect2(Vector2(x - 10 + (k % 2) * 4, y), Vector2(20, 26))
+		draw_rect(plank, Color(0.5, 0.35, 0.2).darkened(0.08 * (k % 3)))
+		draw_rect(plank, K.INK, false, 1.2)
+		if k % 3 == 1:
+			draw_circle(plank.get_center(), 3.0, Color(0.6, 0.38, 0.22))
+		y += 24.0
+		k += 1
+
+
+# --- Undead crypt (left) ----------------------------------------------------------
+
+func _draw_crypt(field: Vector2, _t: BattlefieldTheme) -> void:
+	# A crumbling mausoleum with violet witch-light, and a row of leaning
+	# gravestones along the field edge.
+	var x0 := -BASE_WIDTH - 40.0
+	var tomb := PackedVector2Array([Vector2(x0 - 50, -40), Vector2(x0 + 30, -110), Vector2(x0 + 110, -40),
+		Vector2(x0 + 100, field.y + 4), Vector2(x0 - 50, field.y + 4)])
+	K.body(self, tomb, Color(0.36, 0.34, 0.42), 1.0, 1.0, x0 + 70.0, 0.08, 0.3)
+	var mid := field.y * 0.5
+	var door := Rect2(Vector2(x0 + 4, mid - 80), Vector2(64, 160))
+	draw_rect(door, Color(0.05, 0.03, 0.08))
+	K.glow(self, door.get_center(), 60.0, Color(0.6, 0.3, 1.0), 0.8)
+	for px in [door.position.x - 12, door.end.x]:
+		draw_rect(Rect2(Vector2(px, door.position.y - 8), Vector2(12, door.size.y + 8)), Color(0.5, 0.48, 0.56))
+	K.ball(self, Vector2(door.get_center().x, door.position.y - 24), 12.0, Color(0.88, 0.86, 0.8), 1.0, 1.0, true)
+	for ex in [-4.5, 4.5]:
+		draw_circle(Vector2(door.get_center().x + ex, door.position.y - 25), 3.0, Color(0.55, 1.0, 0.7))
+	for lane in rows:
+		var foot := Vector2(-34.0, (lane + 0.5) * cell_size.y + 30.0)
+		var stone := PackedVector2Array([foot + Vector2(-10, 0), foot + Vector2(10, 0), foot + Vector2(10, -26),
+			foot + Vector2(0, -34), foot + Vector2(-10, -26)])
+		K.body(self, stone, Color(0.5, 0.5, 0.56), 1.0, 0.8, foot.x + 4.0)
+		draw_line(foot + Vector2(0, -26), foot + Vector2(0, -12), Color(0.3, 0.3, 0.36), 2.0)
+		draw_line(foot + Vector2(-5, -21), foot + Vector2(5, -21), Color(0.3, 0.3, 0.36), 2.0)
 
 
 func _draw_ancient_tree(field: Vector2, t: BattlefieldTheme) -> void:

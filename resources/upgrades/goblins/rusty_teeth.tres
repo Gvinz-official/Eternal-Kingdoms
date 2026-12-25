@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="UpgradeData" format=3]
+
+[ext_resource type="Script" path="res://scripts/progression/upgrade_data.gd" id="1_upgrade"]
+[ext_resource type="Resource" path="res://resources/units/goblins/snap_trap.tres" id="2_unit"]
+
+[resource]
+script = ExtResource("1_upgrade")
+upgrade_id = &"rusty_teeth"
+display_name = "UPGRADE_RUSTY_TEETH"
+unit = ExtResource("2_unit")
+stat = 1
+bonus_per_level = 0.2
+gold_costs = PackedInt32Array(50, 100, 170)
+mark_costs = PackedInt32Array(0, 1, 1)

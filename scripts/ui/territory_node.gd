@@ -134,6 +134,26 @@ func _draw_terrain_icon(center: Vector2) -> void:
 					foot + Vector2(w * 0.35, -h * 0.65)]), Color(0.92, 0.93, 0.96))
 			draw_rect(Rect2(center + Vector2(-5, 4), Vector2(10, 10)), Color(0.1, 0.07, 0.05))
 			draw_rect(Rect2(center + Vector2(-7, 1), Vector2(14, 3)), Color(0.8, 0.52, 0.24))
+		&"caves":
+			# A burrow mouth in a mound, propped with planks, two yellow eyes.
+			var mound := ArtKit.pts(center, 1.0, [Vector2(-20, 16), Vector2(-14, -4), Vector2(0, -12),
+				Vector2(14, -4), Vector2(20, 16)])
+			ArtKit.body(self, mound, Color(0.5, 0.48, 0.26), 1.0, 0.8, center.x + 5)
+			draw_circle(center + Vector2(0, 8), 9.0, Color(0.08, 0.05, 0.03))
+			draw_line(center + Vector2(-10, 0), center + Vector2(10, 0), Color(0.6, 0.42, 0.22), 3.0)
+			draw_circle(center + Vector2(-3, 8), 1.6, Color(1, 0.85, 0.2))
+			draw_circle(center + Vector2(3, 8), 1.6, Color(1, 0.85, 0.2))
+		&"swamp":
+			# Dark water, a gravestone and a ghost-light.
+			draw_set_transform(center + Vector2(0, 10), 0.0, Vector2(1.0, 0.4))
+			draw_circle(Vector2.ZERO, 20.0, Color(0.22, 0.26, 0.24))
+			draw_set_transform(Vector2.ZERO)
+			var stone := ArtKit.pts(center, 1.0, [Vector2(-7, 10), Vector2(7, 10), Vector2(7, -6), Vector2(0, -12),
+				Vector2(-7, -6)])
+			ArtKit.body(self, stone, Color(0.62, 0.6, 0.68), 1.0, 0.8, center.x + 2)
+			draw_line(center + Vector2(0, -6), center + Vector2(0, 4), Color(0.3, 0.3, 0.36), 2.0)
+			draw_line(center + Vector2(-4, -2), center + Vector2(4, -2), Color(0.3, 0.3, 0.36), 2.0)
+			ArtKit.glow(self, center + Vector2(13, -10), 9.0, Color(0.6, 0.4, 1.0), 1.0)
 		&"kingdom":
 			# Castle keep with two towers and a crown banner.
 			var stone := Color(0.82, 0.8, 0.74)

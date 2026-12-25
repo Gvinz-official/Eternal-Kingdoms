@@ -282,3 +282,39 @@ UPGRADE_MINT_OF_THE_DEEP,Mint of the Deep
 UPGRADE_TUNNEL_COURIERS,Tunnel Couriers
 UPGRADE_CLAN_COUNCIL,Clan Council
 UPGRADE_GATE_RUNES,Gate Runes
+FACTION_GOBLINS_NAME,Goblins — Underground Clans
+FACTION_GOBLINS_DESC,"Traps, alchemy and sneaky machines. Flimsy but devious: the orcs walk right into snares and pits. Every fallen enemy brings loot."
+RESOURCE_LOOT,Loot
+LAST_DEFENSE_GOBLINS,Blast Trap
+TERRITORY_RUST_WARRENS_NAME,Rust Warrens
+TERRITORY_RUST_WARRENS_DESC,"Hills riddled with tunnels, heaps of junk and the smoking chimneys of underground workshops. The goblin clans crawl out from here to loot the forest edge."
+UNIT_SCAVENGER_NAME,Scavenger
+UNIT_SCAVENGER_DESC,Digs through junk and brings back loot.
+UNIT_SLINGER_NAME,Slinger
+UNIT_SLINGER_DESC,"Cheap and flimsy, but slings stones very fast."
+UNIT_SNAP_TRAP_NAME,Snap Trap
+UNIT_SNAP_TRAP_DESC,"A trap: enemies do not see it and step on it. Arms in 6 seconds, then bites once for 450 and stuns."
+UNIT_SPIKE_PIT_NAME,Spike Pit
+UNIT_SPIKE_PIT_DESC,"A trap: enemies walk across it, take damage and slow down. Works until it is smashed."
+UNIT_JUNK_WALL_NAME,Junk Wall
+UNIT_JUNK_WALL_DESC,"A cheap wall with rusty spikes: reflects part of the damage back at whoever hacks at it."
+UNIT_ALCHEMIST_NAME,Alchemist
+UNIT_ALCHEMIST_DESC,"Throws acid flasks: the splash hits neighbours, the acid burns and eats armour (−20)."
+UNIT_TINKER_NAME,Tinker
+UNIT_TINKER_DESC,"Sets snap traps on free cells ahead by himself (up to two at a time)."
+UNIT_POWDER_KEG_NAME,Powder Keg
+UNIT_POWDER_KEG_DESC,"Goes off after a second: 650 damage to every enemy around, across three lanes."
+UPGRADE_FAT_SACKS,Fat Sacks
+UPGRADE_SHARP_PEBBLES,Sharp Pebbles
+UPGRADE_RUSTY_TEETH,Rusty Teeth
+UPGRADE_DEEPER_PITS,Deeper Pits
+UPGRADE_MORE_JUNK,More Junk
+UPGRADE_STRONGER_BREW,Stronger Brew
+UPGRADE_QUICK_SPRINGS,Quick Springs
+UPGRADE_EXTRA_POWDER,Extra Powder
+UPGRADE_LOOT_HOARD,Loot Hoard
+UPGRADE_PICKPOCKETS,Pickpockets
+UPGRADE_TUNNEL_RUNNERS,Tunnel Runners
+UPGRADE_BOSS_GOBLIN,Boss Goblin
+UPGRADE_BIGGER_BANG,Bigger Bang
+TERRAIN_CAVES,caves

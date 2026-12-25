@@ -75,6 +75,10 @@ func _decide() -> void:
 			if not _place_best(_attackers(), lane, [1, 2, 3, 0]):
 				_emergency_block(lane)
 			return
+	# 1a. Traps (goblins): a keg under a crowd or a boss, a snare in the path
+	#     of an approaching enemy, far enough ahead for it to arm.
+	if _place_traps(threats):
+		return
 	# 1b. A leaping enemy is coming: give it a cheap decoy to jump over.
 	for lane in GridManager.ROWS:
 		if _leaper_far(lane) and not _has_unit_at_or_beyond(lane, 4):
@@ -109,6 +113,9 @@ func _decide() -> void:
 				return
 	# 7. Don't sit on energy: walls everywhere, then a third shooter per lane.
 	if energy >= 250:
+		for lane in [2, 1, 3, 0, 4]:
+			if _count_role(lane, ["trap"]) == 0 and _place_best(_by_unit_ids([&"spike_pit"]), lane, [5, 4]):
+				return
 		for lane in [2, 1, 3, 0, 4]:
 			if _count_role(lane, FRONT) == 0 and _place_best(_by_role(FRONT), lane, [6, 5]):
 				return
@@ -193,6 +200,41 @@ func _ahead_of_enemy(lane: int, columns: Array) -> Array:
 	var result := columns.filter(func(c: int) -> bool: return c < limit)
 	if result.is_empty() and limit > 1:
 		result = [limit - 1]
+	return result
+
+
+func _place_traps(threats: Array[float]) -> bool:
+	for lane in _lanes_by_threat(threats):
+		var front := INF
+		var boss := false
+		for enemy in battle.combat.get_combatants(Combatant.Team.ENEMIES, lane):
+			front = minf(front, battle.combat.lane_x(enemy))
+			boss = boss or enemy is BossController
+		if front == INF or front > battle.grid.get_field_size().x:
+			continue
+		var column := int(front / battle.grid.cell_size.x)
+		if (threats[lane] >= 600.0 or boss) and column <= 5:
+			if _place_best(_by_unit_ids([&"powder_keg"]), lane, [column, column - 1], false):
+				return true
+		if column >= 3 and not _has_trap_between(lane, 1, column):
+			if _place_best(_by_unit_ids([&"snap_trap"]), lane, [column - 2, column - 3], false):
+				return true
+	return false
+
+
+func _has_trap_between(lane: int, from_column: int, to_column: int) -> bool:
+	for defender in battle.units.get_units():
+		if defender.cell.y == lane and defender.data.unit_role == &"trap" \
+				and defender.cell.x >= from_column and defender.cell.x < to_column:
+			return true
+	return false
+
+
+func _by_unit_ids(ids: Array) -> Array[UnitData]:
+	var result: Array[UnitData] = []
+	for unit in battle.deck_units:
+		if ids.has(unit.unit_id):
+			result.append(unit)
 	return result
 
 

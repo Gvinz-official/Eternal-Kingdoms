@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="UnitData" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/unit_data.gd" id="1_unit"]
+[ext_resource type="PackedScene" path="res://scenes/units/defenders/slinger.tscn" id="2_scene"]
+
+[resource]
+script = ExtResource("1_unit")
+unit_id = &"slinger"
+display_name = "UNIT_SLINGER_NAME"
+description = "UNIT_SLINGER_DESC"
+character_scene = ExtResource("2_scene")
+health = 150.0
+damage = 11.0
+attack_speed = 1.6
+attack_range = 7.0
+placeholder_style = &"goblin_slinger"
+placeholder_tint = Color(0.6, 0.55, 0.22, 1.0)
+placeholder_accent = Color(0.85, 0.3, 0.2, 1.0)
+resource_cost = 75
+cooldown = 7.5
+unit_role = &"ranged"
+special_ability = &"rapid_sling"

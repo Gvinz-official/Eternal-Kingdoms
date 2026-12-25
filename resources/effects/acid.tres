@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="StatusEffectData" format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/effects/status_effect_data.gd" id="1_status_effec"]
+
+[resource]
+script = ExtResource("1_status_effec")
+effect_id = &"acid"
+duration = 4.0
+armor_bonus = -20.0
+damage_per_second = 4.0
+dot_damage_type = &"true"
+tint = Color(0.75, 1.0, 0.5, 1.0)
+tint_priority = 2

@@ -63,6 +63,15 @@ func absorb_damage(amount: float) -> float:
 
 
 ## Ends the combatant without a hit (expired summons, dismissals).
+## Hidden from enemies (a trap): they neither stop at it nor target it.
+## Set by the Trap component.
+var concealed := false
+
+
+func is_concealed() -> bool:
+	return concealed
+
+
 func kill() -> void:
 	if is_alive():
 		health.take_damage(health.current_health)

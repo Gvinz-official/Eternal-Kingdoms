@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="UnitData" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/unit_data.gd" id="1_unit"]
+[ext_resource type="PackedScene" path="res://scenes/units/defenders/defender_base.tscn" id="2_scene"]
+[ext_resource type="Script" path="res://scripts/combat/abilities/trap_data.gd" id="3_trap"]
+[ext_resource type="Script" path="res://scripts/combat/abilities/ability_data.gd" id="9_ability"]
+
+[sub_resource type="Resource" id="sub_1"]
+script = ExtResource("3_trap")
+arm_time = 1.2
+trigger_on_arm = true
+damage = 650.0
+damage_type = &"true"
+area_lane_radius = 1
+area_radius_cells = 1.4
+single_use = true
+
+[resource]
+script = ExtResource("1_unit")
+unit_id = &"powder_keg"
+display_name = "UNIT_POWDER_KEG_NAME"
+description = "UNIT_POWDER_KEG_DESC"
+character_scene = ExtResource("2_scene")
+health = 200.0
+damage = 1.0
+attack_speed = 0.0
+attack_range = 0.0
+placeholder_style = &"goblin_powder_keg"
+placeholder_tint = Color(0.55, 0.36, 0.2, 1.0)
+placeholder_accent = Color(1.0, 0.6, 0.2, 1.0)
+resource_cost = 150
+cooldown = 35.0
+unit_role = &"trap"
+special_ability = &"big_boom"
+abilities = Array[ExtResource("9_ability")]([SubResource("sub_1")])

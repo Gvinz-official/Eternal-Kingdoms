@@ -10,7 +10,7 @@ signal finished(lane: int)
 
 enum State { READY, ACTIVE, USED }
 
-const STYLES: Array[StringName] = [&"spirit", &"royal_guard", &"iron_gates"]
+const STYLES: Array[StringName] = [&"spirit", &"royal_guard", &"iron_gates", &"blast_trap", &"last_curse"]
 
 var lane: int = 0
 var speed: float = 480.0
@@ -89,6 +89,10 @@ func _draw() -> void:
 		_draw_royal_guard()
 	elif style == &"iron_gates":
 		_draw_iron_gates()
+	elif style == &"blast_trap":
+		_draw_blast_trap()
+	elif style == &"last_curse":
+		_draw_last_curse()
 	else:
 		_draw_spirit()
 
@@ -169,6 +173,35 @@ func _draw_iron_gates() -> void:
 	ArtKit.glow(self, Vector2(0, -22), 10.0, rune, 1.0)
 	draw_line(Vector2(0, -32), Vector2(0, -12), rune.lightened(0.3), 2.4)
 	draw_line(Vector2(-6, -26), Vector2(6, -18), rune.lightened(0.3), 2.4)
+
+
+## The goblins' Blast Trap: a powder barrel on a little cart with a lit
+## fuse that rolls down the lane.
+func _draw_blast_trap() -> void:
+	ArtKit.glow(self, Vector2(6, -40), 22.0, color, 0.8)
+	draw_set_transform(Vector2(0, 12), 0.0, Vector2(1.0, 0.3))
+	draw_circle(Vector2.ZERO, 22.0, Color(0, 0, 0, 0.25))
+	draw_set_transform(Vector2.ZERO)
+	var cart := ArtKit.pts(Vector2.ZERO, 1.0, [Vector2(-18, 2), Vector2(18, 2), Vector2(16, -6), Vector2(-16, -6)])
+	ArtKit.body(self, cart, Color(0.5, 0.33, 0.18), 1.0, 0.8)
+	for wx in [-11.0, 11.0]:
+		ArtKit.ball(self, Vector2(wx, 6), 5.0, Color(0.4, 0.4, 0.44), 1.0, 0.8, false)
+	GoblinArt.draw_powder_keg(self, Vector2(0, -5), 0.95, Color(0.55, 0.36, 0.2), color, 1.0)
+
+
+## The undead's Curse of the Last Line: a wall of green-violet ghost fire
+## with a grinning skull.
+func _draw_last_curse() -> void:
+	ArtKit.glow(self, Vector2(0, -24), 40.0, color, 0.7)
+	var flame := ArtKit.pts(Vector2.ZERO, 1.0, [Vector2(-16, 4), Vector2(16, 4), Vector2(20, -20), Vector2(10, -34),
+		Vector2(12, -50), Vector2(0, -40), Vector2(-6, -58), Vector2(-12, -36), Vector2(-20, -22)])
+	ArtKit.gradient(self, flame, color.lightened(0.4), color.darkened(0.2))
+	ArtKit.outline(self, flame, 1.4)
+	ArtKit.ball(self, Vector2(0, -20), 9.0, Color(0.92, 0.9, 0.84), 1.0, 0.8, false)
+	for ex in [-3.5, 3.5]:
+		draw_circle(Vector2(ex, -21), 2.6, Color(0.08, 0.04, 0.12))
+		draw_circle(Vector2(ex, -21), 1.0, color.lightened(0.5))
+	draw_line(Vector2(-4, -14), Vector2(4, -14), Color(0.08, 0.04, 0.12), 1.4)
 
 
 func _draw_spirit() -> void:

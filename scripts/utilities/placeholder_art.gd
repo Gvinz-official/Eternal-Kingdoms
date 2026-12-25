@@ -28,6 +28,10 @@ const HUMAN_VARIANTS := {
 	&"human_shieldbearer": &"shieldbearer", &"human_swordsman": &"swordsman",
 	&"human_standard_bearer": &"standard_bearer", &"human_paladin": &"paladin", &"human_knight": &"knight",
 }
+const GOBLIN_VARIANTS := {
+	&"goblin_scavenger": &"scavenger", &"goblin_slinger": &"slinger", &"goblin_alchemist": &"alchemist",
+	&"goblin_tinker": &"tinker",
+}
 const DWARF_VARIANTS := {
 	&"dwarf_prospector": &"prospector", &"dwarf_miner": &"miner", &"dwarf_thunderer": &"thunderer",
 	&"dwarf_ironbreaker": &"ironbreaker", &"dwarf_engineer": &"engineer", &"dwarf_runesmith": &"runesmith",
@@ -51,6 +55,8 @@ static func draw_figure(ci: CanvasItem, style: StringName, feet: Vector2, s: flo
 		HumanArt.draw(ci, feet, s, tint, accent, alpha, HUMAN_VARIANTS[style])
 	elif DWARF_VARIANTS.has(style):
 		DwarfArt.draw(ci, feet, s, tint, accent, alpha, DWARF_VARIANTS[style])
+	elif GOBLIN_VARIANTS.has(style):
+		GoblinArt.draw(ci, feet, s, tint, accent, alpha, GOBLIN_VARIANTS[style])
 	elif ORC_VARIANTS.has(style):
 		OrcArt.draw(ci, feet, s, tint, accent, alpha, ORC_VARIANTS[style], broken)
 	else:
@@ -65,6 +71,14 @@ static func draw_figure(ci: CanvasItem, style: StringName, feet: Vector2, s: flo
 				OrcArt.draw_pack_warlord(ci, feet, s, tint, accent, alpha)
 			&"dwarf_barricade":
 				DwarfArt.draw_barricade(ci, feet, s, tint, accent, alpha)
+			&"goblin_snap_trap":
+				GoblinArt.draw_snap_trap(ci, feet, s, tint, accent, alpha)
+			&"goblin_spike_pit":
+				GoblinArt.draw_spike_pit(ci, feet, s, tint, accent, alpha)
+			&"goblin_powder_keg":
+				GoblinArt.draw_powder_keg(ci, feet, s, tint, accent, alpha)
+			&"goblin_junk_wall":
+				GoblinArt.draw_junk_wall(ci, feet, s, tint, accent, alpha)
 			_:
 				ElfArt.draw(ci, feet, s, tint, accent, alpha, &"caster")
 

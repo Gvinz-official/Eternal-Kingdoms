@@ -282,3 +282,39 @@ UPGRADE_MINT_OF_THE_DEEP,Монетный двор глубин
 UPGRADE_TUNNEL_COURIERS,Туннельные гонцы
 UPGRADE_CLAN_COUNCIL,Совет кланов
 UPGRADE_GATE_RUNES,Руны ворот
+FACTION_GOBLINS_NAME,Гоблины — Подземные Кланы
+FACTION_GOBLINS_DESC,"Ловушки, алхимия и хитрые механизмы. Хлипкие, но коварные: орки сами шагают в капканы и ямы. Добычу приносит каждый убитый враг."
+RESOURCE_LOOT,Добыча
+LAST_DEFENSE_GOBLINS,Взрывная ловушка
+TERRITORY_RUST_WARRENS_NAME,Ржавые норы
+TERRITORY_RUST_WARRENS_DESC,"Холмы, изрытые туннелями, кучи хлама и дымящие трубы подземных мастерских. Кланы гоблинов выползают отсюда за добычей к опушке леса."
+UNIT_SCAVENGER_NAME,Мусорщик
+UNIT_SCAVENGER_DESC,Роется в хламе и приносит добычу.
+UNIT_SLINGER_NAME,Пращник
+UNIT_SLINGER_DESC,"Дешёвый и хлипкий, зато мечет камни очень часто."
+UNIT_SNAP_TRAP_NAME,Капкан
+UNIT_SNAP_TRAP_DESC,"Ловушка: враги не видят её и наступают сами. Взводится 6 секунд, затем один раз бьёт 450 и оглушает."
+UNIT_SPIKE_PIT_NAME,Яма с кольями
+UNIT_SPIKE_PIT_DESC,"Ловушка: враги проходят по ней, получают урон и замедляются. Работает, пока её не разобьют."
+UNIT_JUNK_WALL_NAME,Стена из хлама
+UNIT_JUNK_WALL_DESC,"Дешёвая стена с ржавыми шипами: отражает часть урона в тех, кто её рубит."
+UNIT_ALCHEMIST_NAME,Алхимик
+UNIT_ALCHEMIST_DESC,"Бросает склянки с кислотой: брызги задевают соседей, кислота жжёт и разъедает броню (−20)."
+UNIT_TINKER_NAME,Механик
+UNIT_TINKER_DESC,"Сам расставляет капканы на свободных клетках впереди (до двух сразу)."
+UNIT_POWDER_KEG_NAME,Пороховая бочка
+UNIT_POWDER_KEG_DESC,"Через секунду взрывается: 650 урона всем врагам вокруг, на трёх линиях."
+UPGRADE_FAT_SACKS,Толстые мешки
+UPGRADE_SHARP_PEBBLES,Острые камешки
+UPGRADE_RUSTY_TEETH,Ржавые зубья
+UPGRADE_DEEPER_PITS,Ямы поглубже
+UPGRADE_MORE_JUNK,Больше хлама
+UPGRADE_STRONGER_BREW,Едкое варево
+UPGRADE_QUICK_SPRINGS,Быстрые пружины
+UPGRADE_EXTRA_POWDER,Лишний порох
+UPGRADE_LOOT_HOARD,Тайник с добычей
+UPGRADE_PICKPOCKETS,Карманники
+UPGRADE_TUNNEL_RUNNERS,Туннельные бегуны
+UPGRADE_BOSS_GOBLIN,Главный гоблин
+UPGRADE_BIGGER_BANG,Бабах побольше
+TERRAIN_CAVES,пещеры

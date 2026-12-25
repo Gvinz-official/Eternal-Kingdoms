@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="UnitData" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/unit_data.gd" id="1_unit"]
+[ext_resource type="PackedScene" path="res://scenes/units/defenders/defender_base.tscn" id="2_scene"]
+[ext_resource type="Script" path="res://scripts/combat/abilities/trap_data.gd" id="3_trap"]
+[ext_resource type="Resource" path="res://resources/effects/stunned.tres" id="4_stun"]
+[ext_resource type="Script" path="res://scripts/combat/abilities/ability_data.gd" id="9_ability"]
+
+[sub_resource type="Resource" id="sub_1"]
+script = ExtResource("3_trap")
+arm_time = 6.0
+trigger_reach_cells = 0.35
+damage = 450.0
+damage_type = &"physical"
+effect = ExtResource("4_stun")
+single_use = true
+
+[resource]
+script = ExtResource("1_unit")
+unit_id = &"snap_trap"
+display_name = "UNIT_SNAP_TRAP_NAME"
+description = "UNIT_SNAP_TRAP_DESC"
+character_scene = ExtResource("2_scene")
+health = 120.0
+damage = 1.0
+attack_speed = 0.0
+attack_range = 0.0
+placeholder_style = &"goblin_snap_trap"
+placeholder_tint = Color(0.55, 0.4, 0.28, 1.0)
+placeholder_accent = Color(0.85, 0.3, 0.2, 1.0)
+resource_cost = 25
+cooldown = 20.0
+unit_role = &"trap"
+special_ability = &"snap"
+abilities = Array[ExtResource("9_ability")]([SubResource("sub_1")])

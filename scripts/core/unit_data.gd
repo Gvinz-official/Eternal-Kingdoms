@@ -8,7 +8,7 @@ extends CombatantData
 ## Allowed values for [member unit_role] (see docs/GDD.md, "Unit behaviours").
 const ROLES: Array[StringName] = [
 	&"ranged", &"melee", &"tank", &"support",
-	&"economy", &"summoner", &"control", &"area_damage",
+	&"economy", &"summoner", &"control", &"area_damage", &"trap",
 ]
 
 @export var unit_id: StringName

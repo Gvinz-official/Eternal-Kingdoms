@@ -1,0 +1,47 @@
+[gd_resource type="Resource" script_class="FactionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/faction_data.gd" id="1_faction"]
+[ext_resource type="Script" path="res://scripts/core/unit_data.gd" id="2_unit"]
+[ext_resource type="Script" path="res://scripts/progression/upgrade_data.gd" id="3_upgrade"]
+[ext_resource type="Resource" path="res://resources/factions/goblins_economy.tres" id="5_economy"]
+[ext_resource type="Resource" path="res://resources/units/goblins/scavenger.tres" id="u0"]
+[ext_resource type="Resource" path="res://resources/units/goblins/slinger.tres" id="u1"]
+[ext_resource type="Resource" path="res://resources/units/goblins/snap_trap.tres" id="u2"]
+[ext_resource type="Resource" path="res://resources/units/goblins/junk_wall.tres" id="u3"]
+[ext_resource type="Resource" path="res://resources/units/goblins/spike_pit.tres" id="u4"]
+[ext_resource type="Resource" path="res://resources/units/goblins/alchemist.tres" id="u5"]
+[ext_resource type="Resource" path="res://resources/units/goblins/tinker.tres" id="u6"]
+[ext_resource type="Resource" path="res://resources/units/goblins/powder_keg.tres" id="u7"]
+[ext_resource type="Resource" path="res://resources/upgrades/goblins/fat_sacks.tres" id="g0"]
+[ext_resource type="Resource" path="res://resources/upgrades/goblins/sharp_pebbles.tres" id="g1"]
+[ext_resource type="Resource" path="res://resources/upgrades/goblins/rusty_teeth.tres" id="g2"]
+[ext_resource type="Resource" path="res://resources/upgrades/goblins/deeper_pits.tres" id="g3"]
+[ext_resource type="Resource" path="res://resources/upgrades/goblins/more_junk.tres" id="g4"]
+[ext_resource type="Resource" path="res://resources/upgrades/goblins/stronger_brew.tres" id="g5"]
+[ext_resource type="Resource" path="res://resources/upgrades/goblins/quick_springs.tres" id="g6"]
+[ext_resource type="Resource" path="res://resources/upgrades/goblins/extra_powder.tres" id="g7"]
+[ext_resource type="Resource" path="res://resources/upgrades/goblins/loot_hoard.tres" id="g8"]
+[ext_resource type="Resource" path="res://resources/upgrades/goblins/pickpockets.tres" id="g9"]
+[ext_resource type="Resource" path="res://resources/upgrades/goblins/tunnel_runners.tres" id="g10"]
+[ext_resource type="Resource" path="res://resources/upgrades/goblins/boss_goblin.tres" id="g11"]
+[ext_resource type="Resource" path="res://resources/upgrades/goblins/bigger_bang.tres" id="g12"]
+
+[resource]
+script = ExtResource("1_faction")
+faction_id = &"goblins"
+display_name = "FACTION_GOBLINS_NAME"
+description = "FACTION_GOBLINS_DESC"
+is_playable = true
+primary_color = Color(0.5, 0.55, 0.22, 1)
+secondary_color = Color(0.95, 0.82, 0.25, 1)
+accent_color = Color(0.5, 0.33, 0.18, 1)
+economy = ExtResource("5_economy")
+last_defense_name = "LAST_DEFENSE_GOBLINS"
+last_defense_speed = 560.0
+last_defense_color = Color(1.0, 0.6, 0.2, 1)
+last_defense_style = &"blast_trap"
+base_style = &"warren"
+units = Array[ExtResource("2_unit")]([ExtResource("u0"), ExtResource("u1"), ExtResource("u2"), ExtResource("u3"), ExtResource("u4"), ExtResource("u5"), ExtResource("u6"), ExtResource("u7")])
+starting_units = Array[ExtResource("2_unit")]([ExtResource("u0"), ExtResource("u1"), ExtResource("u2")])
+deck_size = 6
+upgrades = Array[ExtResource("3_upgrade")]([ExtResource("g0"), ExtResource("g1"), ExtResource("g2"), ExtResource("g3"), ExtResource("g4"), ExtResource("g5"), ExtResource("g6"), ExtResource("g7"), ExtResource("g8"), ExtResource("g9"), ExtResource("g10"), ExtResource("g11"), ExtResource("g12")])

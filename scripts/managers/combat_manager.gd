@@ -126,6 +126,8 @@ func find_defender_target(enemy: Combatant, range_cells: float) -> Combatant:
 	var best: Combatant = null
 	var best_x := -INF
 	for defender in get_combatants(Combatant.Team.DEFENDERS, enemy.lane):
+		if defender.is_concealed():
+			continue
 		var defender_x := lane_x(defender)
 		if defender_x <= x + BODY_RADIUS and defender_x >= min_x and defender_x > best_x:
 			best = defender
@@ -153,6 +155,8 @@ func find_blocking_defender(enemy: Combatant, reach_cells: float) -> Combatant:
 	var best: Combatant = null
 	var best_x := -INF
 	for defender in get_combatants(Combatant.Team.DEFENDERS, enemy.lane):
+		if defender.is_concealed():
+			continue  # enemies walk over traps
 		var distance := x - lane_x(defender)
 		if distance >= -BODY_RADIUS and distance <= contact and lane_x(defender) > best_x:
 			best = defender
@@ -170,7 +174,7 @@ func find_projectile_hit(lane: int, from_x: float, to_x: float,
 	var best: Combatant = null
 	var best_key := INF
 	for target in get_combatants(team, lane):
-		if exclude.has(target):
+		if exclude.has(target) or target.is_concealed():
 			continue
 		var target_x := lane_x(target)
 		if target_x - BODY_RADIUS <= high and target_x + BODY_RADIUS >= low:

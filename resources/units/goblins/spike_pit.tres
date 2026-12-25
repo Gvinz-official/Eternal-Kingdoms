@@ -1,0 +1,37 @@
+[gd_resource type="Resource" script_class="UnitData" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/unit_data.gd" id="1_unit"]
+[ext_resource type="PackedScene" path="res://scenes/units/defenders/defender_base.tscn" id="2_scene"]
+[ext_resource type="Script" path="res://scripts/combat/abilities/trap_data.gd" id="3_trap"]
+[ext_resource type="Resource" path="res://resources/effects/spiked.tres" id="4_slow"]
+[ext_resource type="Script" path="res://scripts/combat/abilities/ability_data.gd" id="9_ability"]
+
+[sub_resource type="Resource" id="sub_1"]
+script = ExtResource("3_trap")
+arm_time = 2.0
+trigger_reach_cells = 0.45
+damage = 14.0
+damage_type = &"physical"
+effect = ExtResource("4_slow")
+single_use = false
+rearm_interval = 0.5
+
+[resource]
+script = ExtResource("1_unit")
+unit_id = &"spike_pit"
+display_name = "UNIT_SPIKE_PIT_NAME"
+description = "UNIT_SPIKE_PIT_DESC"
+character_scene = ExtResource("2_scene")
+health = 400.0
+damage = 1.0
+attack_speed = 0.0
+attack_range = 0.0
+armor = 30.0
+placeholder_style = &"goblin_spike_pit"
+placeholder_tint = Color(0.78, 0.7, 0.5, 1.0)
+placeholder_accent = Color(0.4, 0.55, 0.2, 1.0)
+resource_cost = 100
+cooldown = 10.0
+unit_role = &"trap"
+special_ability = &"spikes"
+abilities = Array[ExtResource("9_ability")]([SubResource("sub_1")])

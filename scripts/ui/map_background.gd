@@ -100,6 +100,8 @@ func _draw() -> void:
 	_draw_hold(k)
 	_draw_river(k)
 	_draw_forest(k, rng)
+	_draw_warrens(k)
+	_draw_bog(k, rng)
 	_draw_roads(k)
 	_draw_compass(Vector2(70, 650) * k, 38.0 * k.x)
 	_draw_vignette()
@@ -259,6 +261,39 @@ func _draw_hold(k: Vector2) -> void:
 	draw_rect(Rect2(c + Vector2(20, -48) * k, Vector2(6, 16) * k), rock.darkened(0.2))
 	for i in 3:
 		draw_circle(c + Vector2(24 + i * 4, -54 - i * 8) * k, (4.0 + i * 2.0) * k.x, Color(0.6, 0.58, 0.56, 0.5 - i * 0.12))
+
+
+## The goblins' Rust Warrens: mounds with burrow mouths and junk heaps.
+func _draw_warrens(k: Vector2) -> void:
+	for m in [[Vector2(600, 470), 30.0], [Vector2(668, 486), 22.0], [Vector2(640, 430), 18.0]]:
+		var c: Vector2 = (m[0] as Vector2) * k
+		var r: float = m[1] * k.x
+		K.body(self, PackedVector2Array([c + Vector2(-r, r * 0.4), c + Vector2(-r * 0.6, -r * 0.5), c + Vector2(0, -r * 0.7),
+			c + Vector2(r * 0.6, -r * 0.5), c + Vector2(r, r * 0.4)]), Color(0.46, 0.44, 0.24), 1.0, k.x * 0.6, c.x + r * 0.3)
+		draw_circle(c + Vector2(0, r * 0.1), r * 0.3, Color(0.08, 0.05, 0.03))
+	for j in [Vector2(626, 500), Vector2(690, 460)]:
+		var c: Vector2 = (j as Vector2) * k
+		draw_rect(Rect2(c, Vector2(10, 4) * k), Color(0.55, 0.38, 0.2))
+		draw_circle(c + Vector2(4, -3) * k, 3.0 * k.x, Color(0.5, 0.5, 0.55))
+
+
+## The undead's Dead Bog in the south of the forest: black water, dead
+## trees, gravestones and ghost-lights.
+func _draw_bog(k: Vector2, rng: RandomNumberGenerator) -> void:
+	var c := Vector2(300, 640) * k
+	var pool := K.ellipse(c, Vector2(110, 40) * k, 28)
+	K.fill(self, pool, Color(0.16, 0.2, 0.2, 0.92))
+	K.outline(self, pool, k.x, 0.6, 1.6)
+	for i in 6:
+		var p := c + Vector2(rng.randf_range(-95, 95), rng.randf_range(-30, 28)) * k
+		if i % 2 == 0:
+			var trunk := p + Vector2(0, -22) * k
+			draw_line(p, trunk, Color(0.2, 0.17, 0.16), 3.0 * k.x)
+			draw_line(trunk + Vector2(0, 6) * k, trunk + Vector2(-8, -2) * k, Color(0.2, 0.17, 0.16), 2.0 * k.x)
+			draw_line(trunk + Vector2(0, 10) * k, trunk + Vector2(7, 2) * k, Color(0.2, 0.17, 0.16), 2.0 * k.x)
+		else:
+			draw_rect(Rect2(p - Vector2(4, 10) * k, Vector2(8, 10) * k), Color(0.55, 0.54, 0.6))
+		K.glow(self, p + Vector2(10, -16) * k, 6.0 * k.x, Color(0.6, 0.4, 1.0), 0.8)
 
 
 func _draw_river(k: Vector2) -> void:

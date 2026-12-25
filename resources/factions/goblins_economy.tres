@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="EconomyConfig" format=3]
+
+[ext_resource type="Script" path="res://scripts/economy/economy_config.gd" id="1_economy"]
+
+[resource]
+script = ExtResource("1_economy")
+resource_id = &"loot"
+display_name = "RESOURCE_LOOT"
+starting_amount = 150
+max_amount = 9990
+sky_drops_enabled = true
+sky_drop_amount = 25
+first_sky_drop_delay = 6.0
+sky_drop_interval_min = 11.0
+sky_drop_interval_max = 14.0
+sky_drop_fall_speed = 70.0
+pickup_lifetime = 9.0
+pickup_color = Color(0.68, 0.56, 0.3, 1)
+pickup_style = &"sack"
+kill_reward_multiplier = 0.4

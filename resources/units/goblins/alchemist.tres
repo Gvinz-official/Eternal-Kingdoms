@@ -1,0 +1,38 @@
+[gd_resource type="Resource" script_class="UnitData" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/unit_data.gd" id="1_unit"]
+[ext_resource type="PackedScene" path="res://scenes/units/defenders/alchemist.tscn" id="2_scene"]
+[ext_resource type="Script" path="res://scripts/combat/abilities/splash_data.gd" id="3_splash"]
+[ext_resource type="Script" path="res://scripts/combat/abilities/on_hit_effect_data.gd" id="4_on_hit"]
+[ext_resource type="Resource" path="res://resources/effects/acid.tres" id="5_acid"]
+[ext_resource type="Script" path="res://scripts/combat/abilities/ability_data.gd" id="9_ability"]
+
+[sub_resource type="Resource" id="sub_1"]
+script = ExtResource("3_splash")
+radius_cells = 0.9
+damage_ratio = 0.6
+
+[sub_resource type="Resource" id="sub_2"]
+script = ExtResource("4_on_hit")
+effect = ExtResource("5_acid")
+chance = 1.0
+
+[resource]
+script = ExtResource("1_unit")
+unit_id = &"alchemist"
+display_name = "UNIT_ALCHEMIST_NAME"
+description = "UNIT_ALCHEMIST_DESC"
+character_scene = ExtResource("2_scene")
+health = 220.0
+damage = 28.0
+attack_speed = 0.5
+attack_range = 8.0
+damage_type = &"magic"
+placeholder_style = &"goblin_alchemist"
+placeholder_tint = Color(0.42, 0.36, 0.5, 1.0)
+placeholder_accent = Color(0.6, 1.0, 0.25, 1.0)
+resource_cost = 125
+cooldown = 10.0
+unit_role = &"area_damage"
+special_ability = &"acid_flask"
+abilities = Array[ExtResource("9_ability")]([SubResource("sub_1"), SubResource("sub_2")])
