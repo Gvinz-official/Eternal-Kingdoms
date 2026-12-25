@@ -39,8 +39,9 @@ func _run() -> void:
 	var faction = root.get_node("FactionManager").get_faction(faction_id)
 	root.get_node("FactionManager").select_faction(faction_id)
 	var unlocked: Array = faction.starting_units.duplicate()
-	# Territories in campaign order; the deck grows with the units unlocked.
-	for territory in root.get_node("WorldMapManager").campaign.territories:
+	# Territories in the order the faction reaches them from its home; the
+	# deck grows with the units unlocked.
+	for territory in _route(root.get_node("WorldMapManager").campaign, faction_id):
 		for index in territory.levels.size():
 			var level = territory.levels[index]
 			var deck := _deck(faction, unlocked)
@@ -55,6 +56,28 @@ func _run() -> void:
 					unlocked.append(unit)
 	await root.get_node("AudioManager").shutdown()
 	quit()
+
+
+## Territories with battles, breadth-first from the faction's home.
+func _route(campaign: CampaignData, faction_id: StringName) -> Array[TerritoryData]:
+	var home := campaign.get_home(faction_id)
+	var order: Array[TerritoryData] = []
+	var queue: Array[TerritoryData] = [home]
+	var seen := {home.territory_id: true}
+	while not queue.is_empty():
+		var territory: TerritoryData = queue.pop_front()
+		if not territory.levels.is_empty():
+			order.append(territory)
+		var links := territory.linked_territories.duplicate()
+		for other in campaign.territories:
+			if other.linked_territories.has(territory.territory_id) and not links.has(other.territory_id):
+				links.append(other.territory_id)
+		for link in links:
+			var next := campaign.get_territory(link)
+			if next != null and not seen.has(link) and not next.starts_captured:
+				seen[link] = true
+				queue.append(next)
+	return order
 
 
 ## The bot's deck: economy, then attackers and specialists, up to 6 cards.

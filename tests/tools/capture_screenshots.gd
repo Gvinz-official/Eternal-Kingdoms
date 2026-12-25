@@ -28,6 +28,7 @@ func _run() -> void:
 	var hills_only := false
 	var wastes_only := false
 	var humans_only := false
+	var marches_only := false
 	for arg in OS.get_cmdline_user_args():
 		if arg == "--scenario=campaign":
 			campaign_only = true
@@ -39,6 +40,8 @@ func _run() -> void:
 			wastes_only = true
 		if arg == "--scenario=humans":
 			humans_only = true
+		if arg == "--scenario=marches":
+			marches_only = true
 		if arg.begins_with("--size="):
 			var parts := arg.trim_prefix("--size=").split("x")
 			size = Vector2i(int(parts[0]), int(parts[1]))
@@ -47,6 +50,11 @@ func _run() -> void:
 	# Screens are captured against a throwaway save, never the player's own.
 	root.get_node("ProgressionManager").configure("user://screenshot_progress.cfg")
 	root.get_node("ProgressionManager").reset_progress()
+	if marches_only:
+		await _marches(suffix)
+		await root.get_node("AudioManager").shutdown()
+		quit()
+		return
 	if humans_only:
 		await _humans(suffix)
 		await root.get_node("AudioManager").shutdown()
@@ -516,3 +524,69 @@ func _save(file_name: String, frames := 20) -> void:
 	var image := root.get_texture().get_image()
 	image.save_png(ProjectSettings.globalize_path(OUT_DIR + file_name))
 	print("saved ", file_name, " ", image.get_size())
+
+
+func _marches(suffix: String) -> void:
+	var progression := root.get_node("ProgressionManager")
+	var world := root.get_node("WorldMapManager")
+	root.get_node("GameManager").set_locale("ru")
+	progression.set_faction(&"humans")
+	root.get_node("FactionManager").select_faction(&"humans")
+	var marches = world.get_territory(&"border_marches")
+	var o = load("res://resources/factions/orcs.tres")
+
+	# Level 3: wheat fields with collectors, a defended farmland.
+	var battle = load("res://scenes/battle/battle.tscn").instantiate()
+	battle.level = marches.levels[2]
+	battle.auto_start_waves = false
+	root.add_child(battle)
+	await process_frame
+	var f = battle.faction
+	var layout := {
+		Vector2i(0, 2): &"tax_collector", Vector2i(1, 0): &"tax_collector", Vector2i(1, 4): &"tax_collector",
+		Vector2i(1, 1): &"archer", Vector2i(1, 3): &"crossbowman", Vector2i(0, 0): &"archer",
+		Vector2i(3, 2): &"standard_bearer", Vector2i(4, 2): &"swordsman", Vector2i(4, 1): &"shieldbearer",
+		Vector2i(0, 4): &"archer", Vector2i(3, 3): &"archer",
+	}
+	for cell in layout:
+		battle.units.place_unit(f.get_unit(layout[cell]), cell)
+	for pair in [[&"orc_wolf_rider", 0, 6.4], [&"orc_wolf_rider", 1, 5.2], [&"orc_warrior", 2, 5.0],
+			[&"orc_drummer", 3, 7.4], [&"orc_wolf_rider", 4, 6.8]]:
+		var e = battle.enemies.spawn_enemy(o.get_enemy(pair[0]), pair[1])
+		e.global_position.x = battle.grid.to_global(Vector2((pair[2] + 0.5) * battle.grid.cell_size.x, 0)).x
+		e.process_mode = Node.PROCESS_MODE_DISABLED
+	battle.units.process_mode = Node.PROCESS_MODE_DISABLED
+	await create_timer(0.3).timeout
+	await _save("marches_field%s.png" % suffix, 2)
+	battle.free()
+
+	# Boss: the Warlord's rush at the front line.
+	battle = load("res://scenes/battle/battle.tscn").instantiate()
+	battle.level = marches.levels[4]
+	battle.auto_start_waves = false
+	root.add_child(battle)
+	await process_frame
+	f = battle.faction
+	for cell in [Vector2i(0, 1), Vector2i(0, 3), Vector2i(1, 2), Vector2i(0, 2), Vector2i(2, 1), Vector2i(2, 3)]:
+		battle.units.place_unit(f.get_unit(&"archer" if cell.x != 0 else &"tax_collector"), cell)
+	battle.units.place_unit(f.get_unit(&"shieldbearer"), Vector2i(4, 2))
+	var boss = battle.enemies.spawn_enemy(o.get_enemy(&"orc_pack_warlord"), 2)
+	boss.global_position.x = battle.grid.to_global(Vector2(7.6 * battle.grid.cell_size.x, 0)).x
+	await create_timer(0.2).timeout
+	boss.health.take_damage(boss.health.max_health * 0.3)
+	var rushed := [0]
+	boss.rushed.connect(func(_t, _x) -> void: rushed[0] += 1)
+	while rushed[0] < 1:
+		await process_frame
+	await create_timer(0.08).timeout
+	await _save("marches_boss%s.png" % suffix, 2)
+	battle.free()
+
+	# Campaign map of the humans: their home and the marches.
+	var screen: Control = load("res://scenes/world_map/world_map.tscn").instantiate()
+	root.add_child(screen)
+	screen.select_territory(marches)
+	await _save("marches_map%s.png" % suffix)
+	screen.close_panel()
+	await _save("marches_map_overview%s.png" % suffix)
+	screen.free()

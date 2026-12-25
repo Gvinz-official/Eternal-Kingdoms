@@ -5,8 +5,6 @@
 [ext_resource type="Script" path="res://scripts/core/wave_spawn_entry.gd" id="3_entry"]
 [ext_resource type="Resource" path="res://resources/battlefields/elven_glade.tres" id="4_theme"]
 [ext_resource type="Script" path="res://scripts/core/unit_data.gd" id="u_script"]
-[ext_resource type="Resource" path="res://resources/units/humans/crossbowman.tres" id="h_crossbowman"]
-[ext_resource type="Resource" path="res://resources/units/humans/standard_bearer.tres" id="h_standard_bearer"]
 [ext_resource type="Resource" path="res://resources/units/elves/sun_priestess.tres" id="u_sun_priestess"]
 [ext_resource type="Resource" path="res://resources/units/elves/spirit_summoner.tres" id="u_spirit_summoner"]
 [ext_resource type="Resource" path="res://resources/enemies/orcs/orc_warrior.tres" id="e_warrior"]
@@ -174,4 +172,4 @@ waves = Array[ExtResource("2_wave")]([SubResource("wave_1"), SubResource("wave_2
 level_type = &"challenge"
 reward_gold = 80
 reward_marks = 1
-unlock_units = Array[ExtResource("u_script")]([ExtResource("u_sun_priestess"), ExtResource("u_spirit_summoner"), ExtResource("h_crossbowman"), ExtResource("h_standard_bearer")])
+unlock_units = Array[ExtResource("u_script")]([ExtResource("u_sun_priestess"), ExtResource("u_spirit_summoner")])

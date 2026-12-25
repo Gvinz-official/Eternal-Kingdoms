@@ -19,6 +19,11 @@
 [ext_resource type="Resource" path="res://resources/levels/ashen_wastes/ashen_wastes_4.tres" id="a4"]
 [ext_resource type="Resource" path="res://resources/levels/ashen_wastes/ashen_wastes_5.tres" id="a5"]
 
+[ext_resource type="Resource" path="res://resources/levels/border_marches/border_marches_1.tres" id="m1"]
+[ext_resource type="Resource" path="res://resources/levels/border_marches/border_marches_2.tres" id="m2"]
+[ext_resource type="Resource" path="res://resources/levels/border_marches/border_marches_3.tres" id="m3"]
+[ext_resource type="Resource" path="res://resources/levels/border_marches/border_marches_4.tres" id="m4"]
+[ext_resource type="Resource" path="res://resources/levels/border_marches/border_marches_5.tres" id="m5"]
 [sub_resource type="Resource" id="heartwood"]
 script = ExtResource("2_territory")
 territory_id = &"heartwood"
@@ -31,6 +36,7 @@ linked_territories = Array[StringName]([&"forest_edge"])
 capture_reward_gold = 0
 capture_reward_marks = 0
 starts_captured = true
+home_faction = &"elves"
 map_position = Vector2(170, 470)
 
 [sub_resource type="Resource" id="forest_edge"]
@@ -56,7 +62,7 @@ owner_faction = &"orcs"
 terrain = &"hills"
 difficulty = 2
 levels = Array[ExtResource("3_level")]([ExtResource("h1"), ExtResource("h2"), ExtResource("h3"), ExtResource("h4"), ExtResource("h5")])
-linked_territories = Array[StringName]([&"forest_edge", &"ashen_wastes"])
+linked_territories = Array[StringName]([&"forest_edge", &"ashen_wastes", &"border_marches"])
 capture_reward_gold = 300
 capture_reward_marks = 4
 map_position = Vector2(700, 250)
@@ -75,6 +81,35 @@ capture_reward_gold = 400
 capture_reward_marks = 5
 map_position = Vector2(960, 330)
 
+[sub_resource type="Resource" id="crown_vale"]
+script = ExtResource("2_territory")
+territory_id = &"crown_vale"
+display_name = "TERRITORY_CROWN_VALE_NAME"
+description = "TERRITORY_CROWN_VALE_DESC"
+owner_faction = &"humans"
+terrain = &"kingdom"
+difficulty = 1
+linked_territories = Array[StringName]([&"border_marches"])
+capture_reward_gold = 0
+capture_reward_marks = 0
+starts_captured = true
+home_faction = &"humans"
+map_position = Vector2(1060, 580)
+
+[sub_resource type="Resource" id="border_marches"]
+script = ExtResource("2_territory")
+territory_id = &"border_marches"
+display_name = "TERRITORY_BORDER_MARCHES_NAME"
+description = "TERRITORY_BORDER_MARCHES_DESC"
+owner_faction = &"orcs"
+terrain = &"plains"
+difficulty = 1
+levels = Array[ExtResource("3_level")]([ExtResource("m1"), ExtResource("m2"), ExtResource("m3"), ExtResource("m4"), ExtResource("m5")])
+linked_territories = Array[StringName]([&"crown_vale", &"blood_hills"])
+capture_reward_gold = 200
+capture_reward_marks = 3
+map_position = Vector2(790, 560)
+
 [resource]
 script = ExtResource("1_campaign")
-territories = Array[ExtResource("2_territory")]([SubResource("heartwood"), SubResource("forest_edge"), SubResource("blood_hills"), SubResource("ashen_wastes")])
+territories = Array[ExtResource("2_territory")]([SubResource("heartwood"), SubResource("forest_edge"), SubResource("blood_hills"), SubResource("ashen_wastes"), SubResource("crown_vale"), SubResource("border_marches")])

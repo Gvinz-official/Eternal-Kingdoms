@@ -229,3 +229,19 @@ UPGRADE_ROYAL_MINT,Монетный двор
 UPGRADE_ROYAL_COURIERS,Королевские гонцы
 UPGRADE_ROYAL_COUNCIL,Королевский совет
 UPGRADE_GUARD_VALOR,Доблесть стражи
+TERRAIN_KINGDOM,королевские земли
+TERRITORY_FOREIGN_HOME_HINT,"Родные земли фракции «%s». Сыграйте за неё, чтобы начать отсюда."
+TERRITORY_FOREIGN_SHORT,Чужие земли
+TERRITORY_CROWN_VALE_NAME,Королевская долина
+TERRITORY_CROWN_VALE_DESC,"Сердце Королевства Света: белые стены столицы, мельницы и золотые поля. Отсюда королевская армия выступает к границе."
+TERRITORY_BORDER_MARCHES_NAME,Пограничные поля
+TERRITORY_BORDER_MARCHES_DESC,"Фермы и пашни на границе королевства, которые разоряют орочьи волчьи всадники. На пшеничных полях сборщики и послушники приносят в полтора раза больше. Набегами командует Вожак Волчьей стаи."
+LEVEL_BORDER_MARCHES_1,Тлеющие фермы
+LEVEL_BORDER_MARCHES_2,Мельничный брод
+LEVEL_BORDER_MARCHES_3,Жатва под стрелами
+LEVEL_BORDER_MARCHES_4,Набег на житницу
+LEVEL_BORDER_MARCHES_5,Логово Волчьей стаи
+ENEMY_ORC_PACK_WARLORD_NAME,Вожак Волчьей стаи
+ENEMY_ORC_PACK_WARLORD_DESC,"Верхом на огромном боевом волке. Рывком перелетает через поле к ближайшему защитнику и оглушает его тесаком, зовёт волчьих всадников, а его вой ускоряет всю орду."
+BOSS_PHASE_PACK_HUNT,Вожак начинает охоту!
+BOSS_PHASE_PACK_HOWL,Вой Волчьей стаи гонит орду вперёд!

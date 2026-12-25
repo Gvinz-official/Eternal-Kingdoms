@@ -11,6 +11,12 @@ extends Resource
 ## Rocky cells where nothing can be placed (enemies walk past them).
 @export var blocked_cells: Array[Vector2i] = []
 
+@export_group("Fertile fields")
+## Wheat fields: an economy unit placed here produces more.
+@export var fertile_cells: Array[Vector2i] = []
+## Production multiplier of an economy unit on a fertile field.
+@export var fertile_bonus: float = 1.5
+
 @export_group("Lava fissures")
 ## Cells that erupt from time to time, burning whoever stands on them
 ## (defenders and orcs alike). Units may still be placed there.
@@ -74,6 +80,15 @@ func validate() -> PackedStringArray:
 	for column: int in per_column:
 		if per_column[column] >= GridManager.ROWS:
 			errors.append("%s: column %d is fully blocked" % [label, column])
+	var fertile_seen := {}
+	for cell in fertile_cells:
+		if cell.x < 0 or cell.y < 0 or cell.x >= GridManager.COLUMNS or cell.y >= GridManager.ROWS:
+			errors.append("%s: fertile field %s is outside the field" % [label, cell])
+		elif fertile_seen.has(cell) or seen.has(cell) or fissure_cells.has(cell):
+			errors.append("%s: fertile field %s is listed twice or on a rock or fissure" % [label, cell])
+		fertile_seen[cell] = true
+	if not fertile_cells.is_empty() and fertile_bonus <= 1.0:
+		errors.append("%s: fertile_bonus must be above 1" % label)
 	var fissures_seen := {}
 	for cell in fissure_cells:
 		if cell.x < 0 or cell.y < 0 or cell.x >= GridManager.COLUMNS or cell.y >= GridManager.ROWS:

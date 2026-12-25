@@ -5,7 +5,6 @@
 [ext_resource type="Script" path="res://scripts/core/wave_spawn_entry.gd" id="3_entry"]
 [ext_resource type="Resource" path="res://resources/battlefields/elven_glade.tres" id="4_theme"]
 [ext_resource type="Script" path="res://scripts/core/unit_data.gd" id="u_script"]
-[ext_resource type="Resource" path="res://resources/units/humans/swordsman.tres" id="h_swordsman"]
 [ext_resource type="Resource" path="res://resources/units/elves/frost_seer.tres" id="u_frost_seer"]
 [ext_resource type="Resource" path="res://resources/enemies/orcs/orc_warrior.tres" id="e_warrior"]
 [ext_resource type="Resource" path="res://resources/enemies/orcs/orc_shieldbearer.tres" id="e_shield"]
@@ -119,4 +118,4 @@ waves = Array[ExtResource("2_wave")]([SubResource("wave_1"), SubResource("wave_2
 level_type = &"normal"
 reward_gold = 50
 reward_marks = 0
-unlock_units = Array[ExtResource("u_script")]([ExtResource("u_frost_seer"), ExtResource("h_swordsman")])
+unlock_units = Array[ExtResource("u_script")]([ExtResource("u_frost_seer")])

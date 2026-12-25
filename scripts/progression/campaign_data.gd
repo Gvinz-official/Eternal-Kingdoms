@@ -12,6 +12,20 @@ func get_territory(territory_id: StringName) -> TerritoryData:
 	return null
 
 
+## Where a faction's campaign starts: its own home, otherwise the first
+## starting territory (also used before any faction is chosen).
+func get_home(faction_id: StringName) -> TerritoryData:
+	var fallback: TerritoryData = null
+	for territory in territories:
+		if territory == null or not territory.starts_captured:
+			continue
+		if faction_id != &"" and territory.home_faction == faction_id:
+			return territory
+		if fallback == null:
+			fallback = territory
+	return fallback
+
+
 ## The territory a level belongs to, or null.
 func find_territory_of(level: LevelData) -> TerritoryData:
 	for territory in territories:
@@ -53,6 +67,12 @@ func validate() -> PackedStringArray:
 				levels[level.level_id] = true
 	if not has_start:
 		errors.append("campaign: no starting territory")
+	var homes := {}
+	for territory in territories:
+		if territory != null and territory.starts_captured:
+			if homes.has(territory.home_faction):
+				errors.append("campaign: two homes for faction '%s'" % territory.home_faction)
+			homes[territory.home_faction] = true
 	for territory in territories:
 		if territory == null:
 			continue

@@ -73,6 +73,9 @@ func _ready() -> void:
 	background.base_style = faction.base_style
 	for cell in level.blocked_cells:
 		grid.set_blocked(cell, true)
+	background.fertile_cells = level.fertile_cells
+	for cell in level.fertile_cells:
+		grid.set_fertile(cell, level.fertile_bonus)
 	fissures.setup(level)
 
 	resources.amount_changed.connect(hud.set_resource_amount)

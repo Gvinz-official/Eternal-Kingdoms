@@ -229,3 +229,19 @@ UPGRADE_ROYAL_MINT,Royal Mint
 UPGRADE_ROYAL_COURIERS,Royal Couriers
 UPGRADE_ROYAL_COUNCIL,Royal Council
 UPGRADE_GUARD_VALOR,Valour of the Guard
+TERRAIN_KINGDOM,royal lands
+TERRITORY_FOREIGN_HOME_HINT,"Home lands of: %s. Play this faction to start here."
+TERRITORY_FOREIGN_SHORT,Foreign lands
+TERRITORY_CROWN_VALE_NAME,Crown Vale
+TERRITORY_CROWN_VALE_DESC,"Heart of the Kingdom of Light: the white walls of the capital, windmills and golden fields. From here the royal army marches to the border."
+TERRITORY_BORDER_MARCHES_NAME,Border Marches
+TERRITORY_BORDER_MARCHES_DESC,"Farms and fields on the kingdom's border, raided by orc wolf riders. On wheat fields, collectors and novices produce half as much again. The raids are led by the Wolf Pack Warlord."
+LEVEL_BORDER_MARCHES_1,Smouldering Farms
+LEVEL_BORDER_MARCHES_2,Mill Ford
+LEVEL_BORDER_MARCHES_3,Harvest Under Arrows
+LEVEL_BORDER_MARCHES_4,Raid on the Granary
+LEVEL_BORDER_MARCHES_5,Den of the Wolf Pack
+ENEMY_ORC_PACK_WARLORD_NAME,Wolf Pack Warlord
+ENEMY_ORC_PACK_WARLORD_DESC,"Rides a huge war wolf. Leaps across the field at the nearest defender and stuns it with his cleaver, calls wolf riders, and his howl drives the whole horde faster."
+BOSS_PHASE_PACK_HUNT,The Warlord begins the hunt!
+BOSS_PHASE_PACK_HOWL,The pack's howl drives the horde on!

@@ -14,6 +14,7 @@
 [ext_resource type="Resource" path="res://resources/enemies/orcs/bosses/orc_chieftain.tres" id="e8"]
 [ext_resource type="Resource" path="res://resources/enemies/orcs/bosses/orc_blood_warlock.tres" id="e9"]
 [ext_resource type="Resource" path="res://resources/enemies/orcs/bosses/orc_forge_lord.tres" id="e10"]
+[ext_resource type="Resource" path="res://resources/enemies/orcs/bosses/orc_pack_warlord.tres" id="e11"]
 
 [resource]
 script = ExtResource("1_faction")
@@ -24,4 +25,4 @@ is_playable = false
 primary_color = Color(0.7, 0.13, 0.1, 1)
 secondary_color = Color(0.18, 0.3, 0.14, 1)
 accent_color = Color(0.08, 0.06, 0.06, 1)
-enemies = Array[ExtResource("2_enemy")]([ExtResource("e0"), ExtResource("e1"), ExtResource("e2"), ExtResource("e3"), ExtResource("e4"), ExtResource("e5"), ExtResource("e6"), ExtResource("e7"), ExtResource("e8"), ExtResource("e9"), ExtResource("e10")])
+enemies = Array[ExtResource("2_enemy")]([ExtResource("e0"), ExtResource("e1"), ExtResource("e2"), ExtResource("e3"), ExtResource("e4"), ExtResource("e5"), ExtResource("e6"), ExtResource("e7"), ExtResource("e8"), ExtResource("e9"), ExtResource("e10"), ExtResource("e11")])

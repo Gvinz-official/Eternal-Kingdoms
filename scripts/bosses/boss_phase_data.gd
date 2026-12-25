@@ -25,6 +25,8 @@ extends Resource
 @export var enables_rain: bool = false
 ## From this stage on, the boss also breathes fire down its lane.
 @export var enables_breath: bool = false
+## From this stage on, the boss also rushes at defenders ahead of it.
+@export var enables_rush: bool = false
 
 
 func validate(label: String) -> PackedStringArray:

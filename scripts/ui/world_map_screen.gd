@@ -15,6 +15,9 @@ const STATUS_KEYS := {
 	TerritoryData.Status.CAPTURED: "TERRITORY_STATUS_CAPTURED",
 }
 
+const PANEL_WIDTH := 570.0
+const PANEL_MARGIN := 16.0
+
 var selected: TerritoryData
 
 @onready var _background: MapBackground = %MapBackground
@@ -95,6 +98,8 @@ func select_territory(territory: TerritoryData) -> void:
 		child.queue_free()
 	if territory.coming_soon:
 		_add_note(tr("TERRITORY_COMING_SOON"))
+	elif WorldMapManager.is_foreign_home(territory):
+		_add_note(tr("TERRITORY_FOREIGN_HOME_HINT") % (tr(owner.display_name) if owner != null else "?"))
 	elif status == TerritoryData.Status.LOCKED:
 		_add_note(tr("TERRITORY_LOCKED_HINT"))
 	elif territory.levels.is_empty():
@@ -105,11 +110,29 @@ func select_territory(territory: TerritoryData) -> void:
 		_panel_rewards.text = ""
 	else:
 		_panel_rewards.text = tr("TERRITORY_CAPTURE_REWARD") % [territory.capture_reward_gold, territory.capture_reward_marks]
+	_place_panel(territory)
 	if not _panel.visible:
 		UiMotion.pop_in(_panel, 0.94)
 	var next := _levels.get_children().filter(func(c: Node) -> bool: return c is Button and not c.disabled)
 	if not next.is_empty():
 		(next[next.size() - 1] as Button).grab_focus.call_deferred()
+
+
+## The panel opens on the side away from the territory, so the territory
+## stays visible next to it.
+func _place_panel(territory: TerritoryData) -> void:
+	var on_left := territory.map_position.x > MapBackground.REFERENCE.x * 0.5
+	var width := PANEL_WIDTH
+	_panel.anchor_left = 0.0 if on_left else 1.0
+	_panel.anchor_right = _panel.anchor_left
+	_panel.offset_left = PANEL_MARGIN if on_left else -PANEL_MARGIN - width
+	_panel.offset_right = _panel.offset_left + width
+	_panel.grow_horizontal = Control.GROW_DIRECTION_END if on_left else Control.GROW_DIRECTION_BEGIN
+	_panel.grow_vertical = Control.GROW_DIRECTION_END  # never over the top bar
+
+
+func is_panel_on_left() -> bool:
+	return _panel.anchor_left < 0.5
 
 
 func close_panel() -> void:
@@ -134,7 +157,12 @@ func _add_level_button(territory: TerritoryData, index: int) -> void:
 	var button := Button.new()
 	button.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	button.alignment = HORIZONTAL_ALIGNMENT_LEFT
-	button.custom_minimum_size = Vector2(0, 44)
+	button.custom_minimum_size = Vector2(0, 42)
+	button.add_theme_font_size_override(&"font_size", 17)
+	# Long level names are cut with an ellipsis instead of widening the panel.
+	button.clip_text = true
+	button.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	button.tooltip_text = tr(level.display_name)
 	var state := ""
 	if WorldMapManager.is_level_completed(level):
 		state = tr("LEVEL_STATE_DONE")
@@ -159,6 +187,8 @@ func _add_note(text: String) -> void:
 func _progress_text(territory: TerritoryData, status: TerritoryData.Status) -> String:
 	if territory.coming_soon:
 		return tr("TERRITORY_SOON_SHORT")
+	if WorldMapManager.is_foreign_home(territory):
+		return tr("TERRITORY_FOREIGN_SHORT")
 	if territory.levels.is_empty() or status == TerritoryData.Status.LOCKED:
 		return tr(STATUS_KEYS[status])
 	var won := 0

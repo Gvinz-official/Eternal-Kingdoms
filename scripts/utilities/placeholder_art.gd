@@ -54,6 +54,8 @@ static func draw_figure(ci: CanvasItem, style: StringName, feet: Vector2, s: flo
 				BeastArt.draw_spirit_wolf(ci, feet, s, tint, accent, alpha)
 			&"orc_wolf_rider":
 				OrcArt.draw_wolf_rider(ci, feet, s, tint, accent, alpha)
+			&"orc_pack_warlord":
+				OrcArt.draw_pack_warlord(ci, feet, s, tint, accent, alpha)
 			_:
 				ElfArt.draw(ci, feet, s, tint, accent, alpha, &"caster")
 
@@ -61,7 +63,7 @@ static func draw_figure(ci: CanvasItem, style: StringName, feet: Vector2, s: flo
 ## Shadow radius matching [method draw_figure] for a style (at scale 1).
 static func shadow_radius(style: StringName) -> float:
 	match style:
-		&"orc_wolf_rider":
+		&"orc_wolf_rider", &"orc_pack_warlord":
 			return 44.0
 		&"elf_grove_guardian", &"orc_brute", &"orc_chieftain", &"orc_blood_warlock", &"orc_forge_lord":
 			return 38.0

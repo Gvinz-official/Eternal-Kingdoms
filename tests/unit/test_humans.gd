@@ -213,12 +213,16 @@ func test_levels_unlock_human_units_for_humans() -> void:
 	progression.set_faction(&"humans")
 	var campaign: CampaignData = load(CAMPAIGN)
 	var result: RewardResult = progression.complete_level(
-		campaign.get_territory(&"forest_edge").levels[0], campaign, humans)
+		campaign.get_territory(&"border_marches").levels[0], campaign, humans)
 	assert_eq(result.unlocked_units.size(), 1)
-	assert_true(result.unlocked_units[0] == humans.get_unit(&"swordsman"), "the swordsman, not the frost seer")
-	for level in campaign.get_territory(&"forest_edge").levels:
+	assert_true(result.unlocked_units[0] == humans.get_unit(&"swordsman"), "the swordsman")
+	for level in campaign.get_territory(&"border_marches").levels:
 		progression.complete_level(level, campaign, humans)
 	assert_eq(progression.get_unlocked_units(humans).size(), 8, "the first territory opens every human unit")
+	# Elves' levels open elf units only: nothing new for the humans there.
+	var elf_level: RewardResult = progression.complete_level(
+		campaign.get_territory(&"forest_edge").levels[0], campaign, humans)
+	assert_eq(elf_level.unlocked_units.size(), 0, "no frost seer for the humans")
 	progression.free()
 
 

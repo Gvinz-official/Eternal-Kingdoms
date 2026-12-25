@@ -1,5 +1,5 @@
 # Generates resources/levels/<territory>/<territory>_N.tres from compact tables
-# (Blood Hills and Ashen Wastes; the Forest Edge levels are edited by hand).
+# (Border Marches, Blood Hills and Ashen Wastes; the Forest Edge levels are edited by hand).
 # Run from anywhere: python3 tests/tools/generate_levels.py
 # Edit a table (waves, rocks, fissures, rewards), regenerate, then run the
 # tests and tests/tools/balance_report.gd -- --territory=<territory>.
@@ -9,7 +9,7 @@ ENEMIES = {
     "warrior": "orc_warrior", "shield": "orc_shieldbearer", "wolf": "orc_wolf_rider",
     "axe": "orc_axe_thrower", "berserker": "orc_berserker", "shaman": "orc_shaman",
     "drummer": "orc_drummer", "brute": "orc_brute", "warlock": "bosses/orc_blood_warlock",
-    "forge_lord": "bosses/orc_forge_lord",
+    "forge_lord": "bosses/orc_forge_lord", "pack_warlord": "bosses/orc_pack_warlord",
 }
 # wave = (delay_before, big, [(enemy, count, start, interval, lanes?)])
 BLOOD_HILLS = {
@@ -88,7 +88,49 @@ ASHEN_WASTES = {
         (18, True, [("warrior", 6, 0, 2.5), ("forge_lord", 1, 6, 1, [2]), ("shield", 3, 10, 4), ("drummer", 1, 8, 1), ("axe", 2, 14, 4)]),
     ]),
 }
+# Border Marches: the humans' first front. Wheat fields (fertile cells) make
+# economy units produce more; wolf riders raid the farms. Unlocks: human units.
+BORDER_MARCHES = {
+    1: dict(type="normal", gold=50, marks=0, rocks=[], fertile=[(0, 1), (0, 3), (1, 2)], unlocks=["humans/swordsman"], waves=[
+        (20, False, [("warrior", 2, 0, 10)]),
+        (12, False, [("warrior", 3, 0, 7), ("wolf", 1, 10, 1)]),
+        (12, False, [("warrior", 4, 0, 5), ("shield", 1, 8, 1)]),
+        (15, True, [("warrior", 6, 0, 2.5), ("wolf", 2, 6, 4), ("shield", 1, 4, 1)]),
+        (15, True, [("warrior", 8, 0, 2.0), ("wolf", 3, 5, 3), ("shield", 2, 3, 4)]),
+    ]),
+    2: dict(type="normal", gold=60, marks=0, rocks=[(5, 0)], fertile=[(0, 0), (1, 2), (0, 4)], unlocks=["humans/shieldbearer"], waves=[
+        (20, False, [("warrior", 3, 0, 8)]),
+        (12, False, [("wolf", 3, 0, 5), ("warrior", 2, 4, 6)]),
+        (12, False, [("shield", 2, 0, 6), ("wolf", 2, 4, 5), ("axe", 1, 10, 1)]),
+        (15, True, [("warrior", 5, 0, 2), ("wolf", 4, 3, 3), ("shield", 2, 2, 5)]),
+        (15, True, [("warrior", 6, 0, 2), ("wolf", 5, 4, 2.5), ("shield", 3, 3, 4), ("axe", 2, 8, 4)]),
+    ]),
+    3: dict(type="challenge", gold=80, marks=1, rocks=[(6, 1), (6, 3)], fertile=[(0, 2), (1, 0), (1, 4), (2, 2)],
+        unlocks=["humans/crossbowman", "humans/standard_bearer"], waves=[
+        (25, False, [("warrior", 3, 0, 6), ("drummer", 1, 10, 1)]),
+        (12, False, [("wolf", 3, 0, 4), ("berserker", 2, 4, 6)]),
+        (12, False, [("shield", 3, 0, 4), ("wolf", 2, 4, 5), ("drummer", 1, 6, 1), ("axe", 2, 8, 5)]),
+        (15, True, [("wolf", 5, 0, 2.5), ("warrior", 5, 2, 2), ("drummer", 1, 4, 1), ("shaman", 2, 6, 5)]),
+        (15, True, [("warrior", 7, 0, 1.8), ("wolf", 5, 3, 2.5), ("berserker", 3, 5, 3), ("drummer", 2, 4, 6), ("axe", 2, 8, 4)]),
+    ]),
+    4: dict(type="assault", gold=100, marks=1, rocks=[(4, 2)], fertile=[(0, 1), (0, 3), (2, 0), (2, 4)],
+        unlocks=["humans/paladin", "humans/royal_knight"], waves=[
+        (25, False, [("warrior", 3, 0, 7), ("wolf", 2, 10, 5)]),
+        (12, False, [("shield", 3, 0, 5), ("brute", 1, 8, 1)]),
+        (12, True, [("wolf", 5, 0, 2.5), ("warrior", 4, 2, 3), ("drummer", 1, 4, 1), ("axe", 2, 6, 5)]),
+        (15, True, [("warrior", 6, 0, 2), ("brute", 2, 4, 8), ("wolf", 4, 6, 3), ("shaman", 2, 6, 5)]),
+        (15, True, [("warrior", 8, 0, 1.5), ("wolf", 6, 3, 2), ("brute", 2, 5, 7), ("drummer", 2, 4, 6), ("shield", 3, 2, 4)]),
+    ]),
+    5: dict(type="boss", gold=150, marks=2, rocks=[], fertile=[(0, 0), (0, 2), (0, 4), (1, 1), (1, 3)], unlocks=[], waves=[
+        (25, False, [("warrior", 2, 0, 9), ("wolf", 1, 18, 1)]),
+        (15, False, [("wolf", 3, 0, 5), ("shield", 2, 6, 6)]),
+        (12, False, [("berserker", 3, 0, 4), ("drummer", 1, 4, 1), ("axe", 2, 6, 5)]),
+        (15, True, [("wolf", 4, 0, 3), ("warrior", 5, 2, 2), ("shaman", 2, 6, 5), ("brute", 1, 9, 1)]),
+        (18, True, [("warrior", 6, 0, 2.5), ("pack_warlord", 1, 6, 1, [2]), ("wolf", 3, 10, 4), ("drummer", 1, 8, 1), ("axe", 2, 14, 4)]),
+    ]),
+}
 TERRITORIES = {
+    "border_marches": dict(levels=BORDER_MARCHES, theme="border_marches"),
     "blood_hills": dict(levels=BLOOD_HILLS, theme="blood_hills"),
     "ashen_wastes": dict(levels=ASHEN_WASTES, theme="ashen_wastes", fissure_interval=14.0,
         fissure_warning=1.5, fissure_damage=60.0, fissure_effect="burning"),
@@ -110,6 +152,8 @@ def write(territory, n, spec):
         '[ext_resource type="Script" path="res://scripts/core/unit_data.gd" id="u_script"]']
     if spec.get("fissures"):
         out.append('[ext_resource type="Resource" path="res://resources/effects/%s.tres" id="5_fissure_effect"]' % info["fissure_effect"])
+    for i, unit in enumerate(spec.get("unlocks", [])):
+        out.append('[ext_resource type="Resource" path="res://resources/units/%s.tres" id="unlock_%d"]' % (unit, i))
     for key in used:
         out.append('[ext_resource type="Resource" path="res://resources/enemies/orcs/%s.tres" id="e_%s"]' % (ENEMIES[key], key))
     out.append("")
@@ -138,9 +182,12 @@ def write(territory, n, spec):
         out += ["fissure_cells = Array[Vector2i]([%s])" % ", ".join("Vector2i(%d, %d)" % c for c in spec["fissures"]),
             "fissure_interval = %s" % info["fissure_interval"], "fissure_warning = %s" % info["fissure_warning"],
             "fissure_damage = %s" % info["fissure_damage"], 'fissure_effect = ExtResource("5_fissure_effect")']
+    if spec.get("fertile"):
+        out.append("fertile_cells = Array[Vector2i]([%s])" % ", ".join("Vector2i(%d, %d)" % c for c in spec["fertile"]))
     out += [
         'level_type = &"%s"' % spec["type"], "reward_gold = %d" % spec["gold"], "reward_marks = %d" % spec["marks"],
-        'unlock_units = Array[ExtResource("u_script")]([])', ""]
+        'unlock_units = Array[ExtResource("u_script")]([%s])' % ", ".join(
+            'ExtResource("unlock_%d")' % i for i in range(len(spec.get("unlocks", [])))), ""]
     folder = os.path.join(LEVEL_DIR, territory)
     os.makedirs(folder, exist_ok=True)
     open(os.path.join(folder, "%s_%d.tres" % (territory, n)), "w").write("\n".join(out))

@@ -106,6 +106,11 @@ func test_hazards_and_boss_attacks_have_sounds() -> void:
 		battle.combat.spawn_effect(kind, Vector2(400, 300), Color.RED)
 		assert_true(int(AudioManager._last_played.get(sounds[kind], -1)) > before,
 			"%s plays its sound" % sounds[kind])
+	# The boss's rush gallops too (after the repeat guard of the charge).
+	await get_tree().create_timer(AudioManager.REPEAT_GUARD * 2.0, true, false, true).timeout
+	var gallop_before := int(AudioManager._last_played.get(&"charge", -1))
+	battle.combat.spawn_effect(VisualEffect.Kind.RUSH, Vector2(400, 300), Color.RED)
+	assert_true(int(AudioManager._last_played.get(&"charge", -1)) > gallop_before, "the rush gallops")
 	var rumble_before := int(AudioManager._last_played.get(&"rumble", -1))
 	battle.fissures.warned.emit(Vector2i(2, 0))
 	assert_true(int(AudioManager._last_played.get(&"rumble", -1)) > rumble_before, "fissure warning rumbles")

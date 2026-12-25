@@ -417,6 +417,33 @@ Cartoon Dark Fantasy: чиби-пропорции, крупные выразит
 * Бот баланса (`AutoPlayer`) ставит бойцов ближнего боя на передовую вместе
   с танками (`FRONT`); `balance_report.gd -- --faction=humans`.
 
+## 6d. Родные земли фракций, пшеничные поля, рывок босса
+
+* `TerritoryData.home_faction` — чей это дом (`starts_captured`, пусто —
+  дом для фракций без своего). `CampaignData.get_home(faction_id)` — дом
+  фракции или первый стартовый; проверка кампании запрещает два дома одной
+  фракции. `WorldMapManager.get_home()` / `is_foreign_home()`: захваченным
+  считается только дом играющей фракции, чужой дом всегда `LOCKED`; экран
+  карты показывает «Чужие земли» и подсказку с названием фракции.
+* Пшеничные поля: `LevelData.fertile_cells` и `fertile_bonus` (с
+  проверкой: не на камне и не на трещине, бонус > 1). `Battle` передаёт их в
+  `GridManager.set_fertile()` и фону; `UnitManager.place_unit()` ставит
+  `ResourceProducer.multiplier = grid.get_production_multiplier(cell)`;
+  `ResourceProducer.get_current_yield()` — сбор с учётом поля. Фон рисует
+  поле (`_draw_wheat_field`), бот ставит экономику сначала на поля.
+* `BattlefieldTheme.terrain_style = "plains"`: `_draw_plains_backdrop`
+  (мельницы, стога, горящие фермы) и свои украшения; тема
+  `resources/battlefields/border_marches.tres`.
+* Рывок босса: `BossPhaseData.enables_rush`, `BossData.rush_*`;
+  `BossController._rush_target()` (ближайший защитник между `rush_min_cells`
+  и `rush_reach_cells`), `_rush()` — твин позиции на время рывка с
+  `movement_locked`, приземление на дистанции удара, удар `_rush_payload`
+  со своим эффектом; сигнал `rushed`, эффект `VisualEffect.Kind.RUSH`.
+* Карта кампании: `MapBackground._draw_farmland()` (лоскутные поля,
+  деревни, мельница, замок), значки местности `plains` и `kingdom`.
+* `balance_report.gd` обходит территории от дома фракции (поиск в ширину по
+  связям), поэтому колода бота растёт так же, как у игрока этой фракции.
+
 ## 6a. Звук, настройки, анимации интерфейса
 
 * **Звук.** `Synth` (`scripts/audio/synth.gd`) — маленький офлайн-синтезатор:

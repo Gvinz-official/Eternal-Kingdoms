@@ -108,10 +108,41 @@ func _draw_terrain_icon(center: Vector2) -> void:
 			for k in 3:
 				draw_circle(center + Vector2(2 + k * 3, -15 - k * 6), 3.5 + k * 1.5, Color(0.55, 0.52, 0.5, 0.7 - k * 0.15))
 			ArtKit.glow(self, center + Vector2(0, -2), 6.0, Color(1.0, 0.45, 0.15), 1.0)
+		&"plains":
+			# A field with wheat rows, a sheaf and a fence.
+			var field := ArtKit.pts(center, 1.0, [Vector2(-22, 8), Vector2(22, 8), Vector2(18, 18), Vector2(-18, 18)])
+			ArtKit.body(self, field, Color(0.78, 0.62, 0.28), 1.0, 0.8, center.x + 4)
+			for row in 3:
+				draw_line(center + Vector2(-16 + row * 3, 11 + row * 2.5), center + Vector2(16 - row * 3, 11 + row * 2.5),
+					Color(0.55, 0.4, 0.16), 1.2)
+			for post in [-14.0, -4.0, 6.0]:
+				draw_line(center + Vector2(post, 8), center + Vector2(post, -2), Color(0.42, 0.28, 0.16), 2.0)
+			draw_line(center + Vector2(-16, 1), center + Vector2(8, 1), Color(0.42, 0.28, 0.16), 1.6)
+			var sheaf := ArtKit.pts(center, 1.0, [Vector2(10, 6), Vector2(18, 6), Vector2(22, -14), Vector2(14, -10),
+				Vector2(6, -14)])
+			ArtKit.body(self, sheaf, Color(0.95, 0.8, 0.38), 1.0, 0.8, center.x + 16)
+			draw_line(center + Vector2(9, -3), center + Vector2(19, -3), Color(0.6, 0.38, 0.15), 1.6)
+		&"kingdom":
+			# Castle keep with two towers and a crown banner.
+			var stone := Color(0.82, 0.8, 0.74)
+			for tower_x in [-15.0, 15.0]:
+				var tower := ArtKit.pts(center, 1.0, [Vector2(tower_x - 6, 16), Vector2(tower_x + 6, 16),
+					Vector2(tower_x + 6, -6), Vector2(tower_x - 6, -6)])
+				ArtKit.body(self, tower, stone.darkened(0.08), 1.0, 0.8, center.x + tower_x + 3)
+				var roof := ArtKit.pts(center, 1.0, [Vector2(tower_x - 8, -6), Vector2(tower_x, -18), Vector2(tower_x + 8, -6)])
+				ArtKit.body(self, roof, Color(0.22, 0.36, 0.72), 1.0, 0.8, center.x + tower_x + 2)
+			var keep := ArtKit.pts(center, 1.0, [Vector2(-9, 16), Vector2(9, 16), Vector2(9, -2), Vector2(-9, -2)])
+			ArtKit.body(self, keep, stone, 1.0, 0.8, center.x + 3)
+			for merlon in [-7.0, -1.0, 5.0]:
+				draw_rect(Rect2(center + Vector2(merlon, -6), Vector2(3, 4)), stone)
+			draw_rect(Rect2(center + Vector2(-3, 7), Vector2(6, 9)), Color(0.25, 0.16, 0.1))
+			draw_line(center + Vector2(0, -6), center + Vector2(0, -22), ArtKit.INK, 1.6)
+			draw_colored_polygon(ArtKit.pts(center, 1.0, [Vector2(0, -22), Vector2(11, -19), Vector2(0, -15)]),
+				Color(0.98, 0.8, 0.32))
 		_:
 			for offset in [Vector2(-12, 8), Vector2(12, 8), Vector2(0, 2)]:
 				var base: Vector2 = center + offset
 				var tree := ArtKit.pts(base, 1.0, [Vector2(-9, 10), Vector2(0, -16), Vector2(9, 10)])
 				ArtKit.body(self, tree, Color(0.25, 0.62, 0.35), 1.0, 0.8, base.x + 2)
-	if territory.starts_captured:
+	if territory.starts_captured and status == TerritoryData.Status.CAPTURED:
 		ArtKit.sparkle(self, center + Vector2(0, -20), 6.0, Color(1, 1, 0.85), 1.0)

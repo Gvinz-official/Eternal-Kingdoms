@@ -39,6 +39,12 @@ var blocked_cells: Array[Vector2i] = []:
 		blocked_cells = value
 		_invalidate_cache()
 
+## Wheat fields of the level (fertile cells).
+var fertile_cells: Array[Vector2i] = []:
+	set(value):
+		fertile_cells = value
+		_invalidate_cache()
+
 ## The player's base: the elves' grove or the humans' castle wall.
 var base_style: StringName = &"grove":
 	set(value):
@@ -75,6 +81,8 @@ func _draw() -> void:
 	_draw_forest(field, t)
 	_draw_enemy_path(field, t)
 	_draw_lanes(field, t)
+	for cell in fertile_cells:
+		_draw_wheat_field(cell, t)
 	_draw_decorations(field, t)
 	for cell in blocked_cells:
 		_draw_boulder(cell, t)
@@ -104,6 +112,7 @@ func _request_cache(field: Vector2) -> void:
 	painter.cell_size = cell_size
 	painter.battlefield_theme = battlefield_theme
 	painter.blocked_cells = blocked_cells
+	painter.fertile_cells = fertile_cells
 	painter.base_style = base_style
 	painter.scale = Vector2.ONE * supersample
 	painter.position = -rect.position * supersample
@@ -132,6 +141,9 @@ func _draw_forest(field: Vector2, t: BattlefieldTheme) -> void:
 		return
 	if t.terrain_style == "wasteland":
 		_draw_wasteland_backdrop(left, right, t, rng)
+		return
+	if t.terrain_style == "plains":
+		_draw_plains_backdrop(left, right, t, rng)
 		return
 	for layer in 3:
 		var color := t.treeline.lightened(0.04 * layer)
@@ -224,6 +236,94 @@ func _draw_wasteland_backdrop(left: float, right: float, t: BattlefieldTheme, rn
 			_dead_tree(Vector2(x2, -6.0), rng.randf_range(18.0, 34.0), t.treeline.darkened(0.45), rng)
 			x2 += rng.randf_range(70.0, 140.0)
 	draw_rect(Rect2(left, -8.0, right - left, 12.0), t.treeline.darkened(0.35))
+
+
+## Farmland: soft rolling fields with hedgerows, windmills and haystacks on
+## the kingdom's side, farmsteads burning on the orc side.
+func _draw_plains_backdrop(left: float, right: float, t: BattlefieldTheme, rng: RandomNumberGenerator) -> void:
+	for layer in 3:
+		var color := t.treeline.lightened(0.06 * layer)
+		var base_y := -4.0 + layer * 3.0
+		var ridge := PackedVector2Array([Vector2(left, base_y + 4.0)])
+		var x := left
+		var phase := rng.randf() * TAU
+		while x <= right + 40.0:
+			ridge.append(Vector2(x, base_y - maxf(46.0 - layer * 14.0 + sin(x * 0.004 + phase) * 18.0
+				+ sin(x * 0.011 + phase) * 6.0, 8.0)))
+			x += 40.0
+		ridge.append(Vector2(right + 40.0, base_y + 4.0))
+		draw_colored_polygon(ridge, color)
+		# Field strips on the far hills.
+		if layer == 0:
+			for i in range(1, ridge.size() - 2, 3):
+				var a := ridge[i]
+				var b := ridge[i + 1]
+				draw_line(a + Vector2(0, 10), b + Vector2(0, 14), Color(0.86, 0.72, 0.36, 0.25), 6.0, true)
+		draw_polyline(ridge.slice(1, ridge.size() - 1), color.lightened(0.1), 2.0, true)
+	var split := lerpf(left, right, 0.6)
+	var x2 := left + 30.0
+	while x2 < right:
+		var foot := Vector2(x2, -6.0)
+		if x2 > split:
+			_burning_farm(foot, t, rng)
+			x2 += rng.randf_range(150.0, 220.0)
+			continue
+		var roll := rng.randf()
+		if roll < 0.25:
+			_windmill(foot, t.treeline.darkened(0.25))
+		elif roll < 0.6:
+			_haystack(foot, rng.randf_range(0.8, 1.2))
+		else:
+			_round_tree(foot, rng.randf_range(24.0, 36.0), t.treeline.lightened(0.12))
+		x2 += rng.randf_range(80.0, 150.0)
+	draw_rect(Rect2(left, -8.0, right - left, 12.0), t.treeline.darkened(0.3))
+
+
+func _windmill(foot: Vector2, color: Color) -> void:
+	draw_colored_polygon(PackedVector2Array([foot + Vector2(-14, 0), foot + Vector2(-8, -54),
+		foot + Vector2(8, -54), foot + Vector2(14, 0)]), color)
+	draw_colored_polygon(PackedVector2Array([foot + Vector2(-11, -54), foot + Vector2(0, -66),
+		foot + Vector2(11, -54)]), color.darkened(0.2))
+	var hub := foot + Vector2(0, -52)
+	for i in 4:
+		var dir := Vector2.from_angle(i * PI * 0.5 + 0.35)
+		draw_line(hub, hub + dir * 36.0, color.lightened(0.15), 2.5, true)
+		draw_colored_polygon(PackedVector2Array([hub + dir * 10.0, hub + dir * 36.0,
+			hub + dir * 36.0 + dir.orthogonal() * 9.0, hub + dir * 10.0 + dir.orthogonal() * 9.0]),
+			Color(color.lightened(0.35), 0.85))
+	draw_circle(hub, 3.0, color.darkened(0.3))
+
+
+func _haystack(foot: Vector2, s: float) -> void:
+	var hay := Color(0.82, 0.66, 0.3)
+	draw_colored_polygon(K.ellipse(foot + Vector2(0, -12) * s, Vector2(16, 14) * s, 16), hay.darkened(0.15))
+	draw_colored_polygon(K.ellipse(foot + Vector2(-2, -15) * s, Vector2(12, 10) * s, 14), hay)
+	for i in 4:
+		draw_line(foot + Vector2(-10 + i * 6, -22) * s, foot + Vector2(-12 + i * 6, -4) * s, hay.darkened(0.3), 1.0, true)
+
+
+func _round_tree(foot: Vector2, height: float, color: Color) -> void:
+	draw_line(foot, foot + Vector2(0, -height * 0.5), color.darkened(0.5), 4.0, true)
+	draw_circle(foot + Vector2(0, -height * 0.7), height * 0.42, color)
+	draw_circle(foot + Vector2(-height * 0.18, -height * 0.82), height * 0.22, color.lightened(0.1))
+
+
+## A farmhouse set on fire by the raiders, with flames and a smoke column.
+func _burning_farm(foot: Vector2, t: BattlefieldTheme, rng: RandomNumberGenerator) -> void:
+	var wall := t.treeline.darkened(0.35)
+	draw_rect(Rect2(foot + Vector2(-26, -26), Vector2(52, 26)), wall)
+	draw_colored_polygon(PackedVector2Array([foot + Vector2(-32, -26), foot + Vector2(-6, -48),
+		foot + Vector2(10, -38), foot + Vector2(32, -26)]), wall.darkened(0.25))
+	draw_rect(Rect2(foot + Vector2(-6, -16), Vector2(10, 16)), Color(t.enemy_glow, 0.8))
+	for k in 4:
+		var flame := foot + Vector2(-14 + k * 9 + rng.randf_range(-2, 2), -40 + absf(k - 1.5) * 4)
+		draw_colored_polygon(PackedVector2Array([flame + Vector2(-6, 6), flame + Vector2(0, -14 - rng.randf() * 6),
+			flame + Vector2(6, 6)]), Color(t.enemy_glow, 0.9))
+		draw_colored_polygon(PackedVector2Array([flame + Vector2(-3, 6), flame + Vector2(0, -5),
+			flame + Vector2(3, 6)]), Color(1.0, 0.85, 0.45, 0.9))
+	for k in 6:
+		var p := foot + Vector2(sin(k * 1.1) * 8.0 + k * 7.0, -60.0 - k * 24.0)
+		draw_circle(p, 10.0 + k * 4.0, Color(t.treeline.lightened(0.3), 0.26 - k * 0.035))
 
 
 func _forge(foot: Vector2, t: BattlefieldTheme) -> void:
@@ -319,6 +419,18 @@ func _draw_decorations(field: Vector2, t: BattlefieldTheme) -> void:
 			else:
 				_draw_ash(pos, t.decoration_color, rng)
 			continue
+		if t.terrain_style == "plains":
+			if roll < 0.12:
+				_draw_poppies(pos, t.accent_decoration_color, rng)
+			elif roll < 0.22:
+				_draw_hay_tuft(pos, rng)
+			elif roll < 0.3:
+				_draw_stone(pos, rng.randf_range(0.5, 0.9), Color(0.55, 0.54, 0.5), t.decoration_color)
+			elif roll < 0.36:
+				_draw_bones(pos, rng.randf_range(0.7, 0.9), rng)
+			else:
+				_draw_grass(pos, t.decoration_color.darkened(rng.randf_range(0.0, 0.25)))
+			continue
 		if t.terrain_style == "hills":
 			if roll < 0.12:
 				_draw_bones(pos, rng.randf_range(0.8, 1.1), rng)
@@ -337,6 +449,21 @@ func _draw_decorations(field: Vector2, t: BattlefieldTheme) -> void:
 			_draw_stone(pos, rng.randf_range(0.6, 1.0))
 		else:
 			_draw_grass(pos, t.decoration_color.darkened(rng.randf_range(0.0, 0.25)))
+
+
+func _draw_poppies(pos: Vector2, color: Color, rng: RandomNumberGenerator) -> void:
+	for i in 3:
+		var stem := pos + Vector2(rng.randf_range(-7, 7), 0)
+		var head := stem + Vector2(rng.randf_range(-2, 2), -rng.randf_range(8, 13))
+		draw_line(stem, head, Color(0.3, 0.5, 0.22), 1.3, true)
+		draw_circle(head, 2.8, color)
+		draw_circle(head, 1.0, Color(0.1, 0.06, 0.05))
+
+
+func _draw_hay_tuft(pos: Vector2, rng: RandomNumberGenerator) -> void:
+	for i in 6:
+		var a := deg_to_rad(rng.randf_range(-150, -30))
+		draw_line(pos, pos + Vector2(cos(a), sin(a)) * rng.randf_range(6, 10), Color(0.88, 0.72, 0.36), 1.4, true)
 
 
 func _draw_grass(pos: Vector2, color: Color) -> void:
@@ -405,6 +532,32 @@ func _draw_ash(pos: Vector2, color: Color, rng: RandomNumberGenerator) -> void:
 		draw_set_transform(p, 0.0, Vector2(1.0, 0.45))
 		draw_circle(Vector2.ZERO, rng.randf_range(3.0, 6.0), Color(color, 0.55))
 		draw_set_transform(Vector2.ZERO)
+
+
+## A ripe wheat field filling a fertile cell: golden ground, furrows and
+## rows of ears, framed by a low wattle fence.
+func _draw_wheat_field(cell: Vector2i, _t: BattlefieldTheme) -> void:
+	var rect := Rect2(Vector2(cell) * cell_size, cell_size).grow(-5.0)
+	var gold := Color(0.86, 0.68, 0.3)
+	draw_polygon(PackedVector2Array([rect.position, Vector2(rect.end.x, rect.position.y), rect.end,
+		Vector2(rect.position.x, rect.end.y)]), PackedColorArray([gold.lightened(0.1), gold.lightened(0.04),
+		gold.darkened(0.12), gold.darkened(0.06)]))
+	var rng := RandomNumberGenerator.new()
+	rng.seed = cell.x * 131 + cell.y * 17
+	for row in 5:
+		var y := rect.position.y + 14.0 + row * (rect.size.y - 20.0) / 4.0
+		draw_line(Vector2(rect.position.x + 4, y + 3), Vector2(rect.end.x - 4, y + 3), gold.darkened(0.3), 1.5, true)
+		var x := rect.position.x + 8.0 + (row % 2) * 5.0
+		while x < rect.end.x - 6.0:
+			var top := Vector2(x + rng.randf_range(-1.5, 1.5), y - rng.randf_range(9.0, 13.0))
+			draw_line(Vector2(x, y), top, Color(0.7, 0.52, 0.2), 1.4, true)
+			draw_colored_polygon(K.ellipse(top, Vector2(1.8, 3.6), 8), Color(0.98, 0.82, 0.42))
+			x += rng.randf_range(9.0, 12.0)
+	# Wattle fence at the bottom corners.
+	for side in [rect.position.x + 2.0, rect.end.x - 2.0]:
+		draw_line(Vector2(side, rect.end.y), Vector2(side, rect.end.y - 18.0), Color(0.42, 0.28, 0.15), 3.0, true)
+	draw_line(Vector2(rect.position.x + 2, rect.end.y - 6), Vector2(rect.end.x - 2, rect.end.y - 6),
+		Color(0.48, 0.32, 0.17), 2.0, true)
 
 
 ## A big rocky outcrop filling a blocked cell: nothing can be placed there.

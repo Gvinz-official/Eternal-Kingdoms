@@ -15,6 +15,9 @@ const SHORE := Color(0.62, 0.55, 0.38)
 const LAND := Color(0.27, 0.3, 0.19)
 const FOREST := Color(0.15, 0.38, 0.2)
 const HILLS := Color(0.45, 0.24, 0.16)
+const FIELDS: Array[Color] = [Color(0.66, 0.56, 0.26), Color(0.5, 0.52, 0.22), Color(0.58, 0.45, 0.22),
+	Color(0.42, 0.47, 0.2)]
+const ROOF := Color(0.62, 0.24, 0.16)
 const MOUNTAIN := Color(0.38, 0.36, 0.42)
 const SNOW := Color(0.9, 0.91, 0.95)
 const RIVER := Color(0.25, 0.5, 0.62)
@@ -91,6 +94,7 @@ func _draw() -> void:
 		K.fill(self, shore[0], Color(SHORE, 0.8))
 	K.gradient(self, land, LAND.lightened(0.08), LAND.darkened(0.15))
 	K.outline(self, land, k.x, 0.8, 2.4)
+	_draw_farmland(k, rng)
 	_draw_hills(k, rng)
 	_draw_mountains(k, rng)
 	_draw_river(k)
@@ -148,7 +152,7 @@ func _draw_forest(k: Vector2, rng: RandomNumberGenerator) -> void:
 func _draw_hills(k: Vector2, rng: RandomNumberGenerator) -> void:
 	var hills: Array[Vector2] = []
 	for i in 26:
-		hills.append(Vector2(rng.randf_range(640, 1120), rng.randf_range(190, 540)))
+		hills.append(Vector2(rng.randf_range(640, 1120), rng.randf_range(190, 450)))
 	hills.sort_custom(func(a: Vector2, b: Vector2) -> bool: return a.y < b.y)
 	for p in hills:
 		var c := p * k
@@ -162,12 +166,70 @@ func _draw_hills(k: Vector2, rng: RandomNumberGenerator) -> void:
 			var tuft := c + Vector2(rng.randf_range(-r * 0.6, r * 0.6), -rng.randf_range(2, r * 0.5))
 			draw_line(tuft, tuft + Vector2(-2, -4) * k, Color(0.6, 0.4, 0.25), 1.2)
 	# War totems among the hills.
-	for t in [Vector2(820, 300), Vector2(1010, 420), Vector2(900, 500)]:
+	for t in [Vector2(820, 300), Vector2(1010, 420), Vector2(900, 440)]:
 		var foot := (t as Vector2) * k
 		K.stroke(self, foot, foot + Vector2(0, -26) * k, 3.0 * k.x, Color(0.4, 0.27, 0.15), 1.0, k.x)
 		K.ball(self, foot + Vector2(0, -28) * k, 5.0 * k.x, Color(0.95, 0.9, 0.8), 1.0, k.x * 0.6, false)
 		draw_circle(foot + Vector2(-1.8, -28.5) * k, 1.1 * k.x, Color(0.7, 0.1, 0.05))
 		draw_circle(foot + Vector2(1.8, -28.5) * k, 1.1 * k.x, Color(0.7, 0.1, 0.05))
+
+
+## The Kingdom of Light in the south-east: patchwork fields, hedges,
+## villages, a windmill and the royal castle.
+func _draw_farmland(k: Vector2, rng: RandomNumberGenerator) -> void:
+	# Patchwork of fields: tilted quads in rows.
+	for row in 5:
+		var y := 488.0 + row * 38.0
+		var x := 650.0 + (row % 2) * 30.0 + row * 8.0
+		while true:
+			var w := rng.randf_range(54, 84)
+			if x + w > 1150.0 - row * 30.0:
+				break
+			var skew := rng.randf_range(-8, 8)
+			var quad := PackedVector2Array([Vector2(x + skew, y), Vector2(x + w + skew, y + 2),
+				Vector2(x + w - skew, y + 34), Vector2(x - skew, y + 32)])
+			for i in quad.size():
+				quad[i] *= k
+			var color: Color = FIELDS[rng.randi() % FIELDS.size()].darkened(rng.randf_range(0.0, 0.12))
+			K.fill(self, quad, color)
+			# Furrows.
+			for f in 3:
+				var t := (f + 1) / 4.0
+				draw_line(quad[0].lerp(quad[3], t), quad[1].lerp(quad[2], t), color.darkened(0.18), 1.0 * k.x, true)
+			draw_polyline(PackedVector2Array([quad[0], quad[1], quad[2], quad[3], quad[0]]),
+				Color(0.2, 0.26, 0.12, 0.9), 1.6 * k.x, true)
+			x += w + 4.0
+	# Villages: little houses with red roofs.
+	for village in [Vector2(760, 610), Vector2(905, 515), Vector2(1100, 500), Vector2(980, 650)]:
+		for h in 3:
+			var c: Vector2 = (village + Vector2(h * 12 - 12, (h % 2) * 6)) * k
+			var s := 5.0 * k.x
+			draw_rect(Rect2(c + Vector2(-s, -s * 0.4), Vector2(s * 2, s * 1.4)), Color(0.88, 0.82, 0.68))
+			draw_colored_polygon(PackedVector2Array([c + Vector2(-s * 1.3, -s * 0.4), c + Vector2(0, -s * 1.5),
+				c + Vector2(s * 1.3, -s * 0.4)]), ROOF)
+	# Windmill.
+	var mill := Vector2(880, 640) * k
+	K.body(self, PackedVector2Array([mill + Vector2(-7, 0) * k, mill + Vector2(7, 0) * k, mill + Vector2(4, -24) * k,
+		mill + Vector2(-4, -24) * k]), Color(0.86, 0.8, 0.68), 1.0, k.x * 0.6, mill.x + 3 * k.x)
+	var hub := mill + Vector2(0, -24) * k
+	for i in 4:
+		var dir := Vector2.from_angle(i * PI * 0.5 + 0.4)
+		draw_line(hub, hub + dir * 16.0 * k.x, Color(0.35, 0.24, 0.14), 2.0 * k.x, true)
+		draw_colored_polygon(PackedVector2Array([hub + dir * 5.0 * k.x, hub + dir * 16.0 * k.x,
+			hub + dir * 16.0 * k.x + dir.orthogonal() * 5.0 * k.x, hub + dir * 5.0 * k.x + dir.orthogonal() * 5.0 * k.x]),
+			Color(0.93, 0.9, 0.82))
+	# Royal castle behind the home shield.
+	var castle := Vector2(1080, 640) * k
+	var stone := Color(0.78, 0.76, 0.7)
+	draw_rect(Rect2(castle + Vector2(-34, -16) * k, Vector2(68, 18) * k), stone.darkened(0.1))
+	for tower_x in [-34.0, -8.0, 22.0]:
+		var top := castle + Vector2(tower_x, -34) * k
+		draw_rect(Rect2(top, Vector2(12, 36) * k), stone)
+		draw_colored_polygon(PackedVector2Array([top + Vector2(-2, 0) * k, top + Vector2(6, -14) * k,
+			top + Vector2(14, 0) * k]), Color(0.22, 0.36, 0.72))
+	draw_line(castle + Vector2(-2, -48) * k, castle + Vector2(-2, -62) * k, Color(0.3, 0.22, 0.14), 1.4 * k.x)
+	draw_colored_polygon(PackedVector2Array([castle + Vector2(-2, -62) * k, castle + Vector2(9, -58) * k,
+		castle + Vector2(-2, -54) * k]), Color(0.98, 0.8, 0.32))
 
 
 func _draw_mountains(k: Vector2, rng: RandomNumberGenerator) -> void:

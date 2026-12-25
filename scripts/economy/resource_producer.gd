@@ -15,6 +15,8 @@ var interval: float = 0.0
 ## Added to the amount after each production, up to [member max_amount].
 var growth: int = 0
 var max_amount: int = 0
+## Set by the cell the unit stands on (fertile fields produce more).
+var multiplier: float = 1.0
 
 var _timer: float = 0.0
 var _active := true
@@ -36,6 +38,11 @@ func stop() -> void:  # override
 	set_physics_process(false)
 
 
+## What the next production gives, the cell's bonus included.
+func get_current_yield() -> int:
+	return roundi(amount * multiplier)
+
+
 ## Seconds until the next production.
 func get_time_to_next() -> float:
 	return _timer
@@ -50,6 +57,6 @@ func _physics_process(delta: float) -> void:
 		return
 	_timer += interval
 	unit.visual.play_attack()
-	resource_produced.emit(amount, unit.global_position + spawn_offset)
+	resource_produced.emit(get_current_yield(), unit.global_position + spawn_offset)
 	if growth > 0:
 		amount = mini(amount + growth, max_amount)

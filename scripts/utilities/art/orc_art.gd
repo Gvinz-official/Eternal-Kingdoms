@@ -464,3 +464,63 @@ static func draw_wolf_rider(ci: CanvasItem, o: Vector2, s: float, tint: Color, a
 	var tip := K.pts(hand, s, [Vector2(-33, -11), Vector2(-48, -8), Vector2(-33, -2)])
 	K.body(ci, tip, STEEL, alpha, s, INF, 0.3, 0.1)
 	K.ball(ci, hand, 4.5 * s, SKIN, alpha, s, false)
+
+
+## The Wolf Pack Warlord: a great war wolf in iron barding, ridden by an orc
+## in a wolf-pelt hood with a broad cleaver and a trophy banner of fangs.
+static func draw_pack_warlord(ci: CanvasItem, o: Vector2, s: float, tint: Color, accent: Color,
+		alpha := 1.0) -> void:
+	# Trophy banner behind the rider.
+	K.stroke(ci, o + Vector2(14, -40) * s, o + Vector2(20, -122) * s, 3.0, WOOD, alpha, s)
+	var cloth := K.pts(o, s, [Vector2(20, -120), Vector2(42, -114), Vector2(38, -96), Vector2(44, -84),
+		Vector2(21, -90)])
+	K.body(ci, cloth, accent.darkened(0.2), alpha, s)
+	for i in 3:
+		var fang := K.pts(o, s, [Vector2(24 + i * 6, -92 + i), Vector2(27 + i * 6, -83 + i), Vector2(30 + i * 6, -92 + i)])
+		K.body(ci, fang, BONE, alpha, s)
+	BEASTS.draw_war_wolf(ci, o, s, tint.darkened(0.25), alpha)
+	# Iron barding on the wolf's neck and a spiked collar.
+	var plate := K.pts(o, s, [Vector2(-34, -40), Vector2(-18, -48), Vector2(-10, -36), Vector2(-26, -26)])
+	K.body(ci, plate, STEEL.darkened(0.15), alpha, s, o.x - 18 * s, 0.25, 0.2)
+	for i in 3:
+		var spike := K.pts(o, s, [Vector2(-31 + i * 7, -42 + i * 2.5), Vector2(-28 + i * 7, -52 + i * 2.5),
+			Vector2(-25 + i * 7, -42 + i * 2.5)])
+		K.body(ci, spike, STEEL, alpha, s)
+	# Saddle blanket in the warlord's colours.
+	var blanket := K.pts(o, s, [Vector2(-13, -47), Vector2(16, -47), Vector2(18, -31), Vector2(-15, -31)])
+	K.body(ci, blanket, accent, alpha, s)
+	ci.draw_line(o + Vector2(-13, -35) * s, o + Vector2(17, -35) * s, K.a(BONE, alpha), 2.0 * s, true)
+	# Rider: broad armoured torso.
+	var torso := K.pts(o, s, [Vector2(-13, -44), Vector2(13, -44), Vector2(15, -62), Vector2(9, -76),
+		Vector2(-12, -77), Vector2(-16, -62)])
+	K.body(ci, torso, SKIN, alpha, s, o.x + 4 * s)
+	var mail := K.pts(o, s, [Vector2(-13, -44), Vector2(13, -44), Vector2(14, -58), Vector2(-15, -58)])
+	K.body(ci, mail, STEEL.darkened(0.3), alpha, s, o.x + 4 * s)
+	_pauldron(ci, o + Vector2(-13, -71) * s, s * 0.95, STEEL.darkened(0.1), alpha)
+	var head := o + Vector2(-6, -87) * s
+	var skull := K.ellipse(head, Vector2(10.5, 10) * s, 20)
+	K.body(ci, skull, SKIN, alpha, s, head.x + 4 * s)
+	var jaw := K.pts(head, s, [Vector2(-13, 0), Vector2(-13, 8), Vector2(-7, 11), Vector2(5, 11), Vector2(8, 3)])
+	K.body(ci, jaw, SKIN, alpha, s, head.x + 3 * s)
+	for x in [-11.0, -3.0]:
+		var tusk := K.pts(head, s, [Vector2(x - 1.8, 8), Vector2(x, -1.5), Vector2(x + 1.8, 8)])
+		K.body(ci, tusk, BONE, alpha, s)
+	K.eye(ci, head + Vector2(-5, -1) * s, 3.0 * s, Color(1.0, 0.75, 0.2), Vector2(-0.8, 0.1), alpha, s, 0.45, EYE)
+	# Wolf-pelt hood: the wolf's head over the helm, ears up, pelt down the back.
+	var pelt := K.pts(head, s, [Vector2(-12, -2), Vector2(-14, -10), Vector2(-6, -16), Vector2(6, -15),
+		Vector2(14, -6), Vector2(18, 12), Vector2(12, 22), Vector2(8, 4), Vector2(0, -5)])
+	K.body(ci, pelt, tint.darkened(0.1), alpha, s, head.x + 5 * s)
+	for ear in [Vector2(-8, -14), Vector2(3, -15)]:
+		var e := K.pts(head + ear * s, s, [Vector2(-4, 1), Vector2(0, -9), Vector2(4, 1)])
+		K.body(ci, e, tint.darkened(0.2), alpha, s)
+	var snout := K.pts(head, s, [Vector2(-12, -3), Vector2(-22, -1), Vector2(-21, 3), Vector2(-11, 3)])
+	K.body(ci, snout, tint.darkened(0.15), alpha, s)
+	K.eye(ci, head + Vector2(-12, -6) * s, 1.6 * s, Color(0.9, 0.15, 0.1), Vector2.ZERO, alpha, s, 0.3, EYE)
+	# Broad cleaver raised in the forward hand.
+	var hand := o + Vector2(-18, -66) * s
+	K.stroke(ci, o + Vector2(-8, -72) * s, hand, 8.0, SKIN, alpha, s)
+	K.stroke(ci, hand + Vector2(4, 16) * s, hand + Vector2(-6, -30) * s, 3.5, WOOD, alpha, s)
+	var blade := K.pts(hand, s, [Vector2(-6, -30), Vector2(-26, -36), Vector2(-30, -16), Vector2(-8, -12)])
+	K.body(ci, blade, STEEL, alpha, s, hand.x - 16 * s, 0.3, 0.15)
+	ci.draw_line(hand + Vector2(-27, -30) * s, hand + Vector2(-29, -18) * s, K.a(Color(1, 1, 1, 0.6), alpha), 1.4 * s, true)
+	K.ball(ci, hand, 5.0 * s, SKIN, alpha, s, false)

@@ -5,7 +5,7 @@ extends Resource
 
 enum Status { LOCKED, AVAILABLE, IN_PROGRESS, CAPTURED }
 
-const TERRAINS: Array[StringName] = [&"forest", &"hills", &"mountains", &"swamp", &"plains", &"wasteland"]
+const TERRAINS: Array[StringName] = [&"forest", &"hills", &"mountains", &"swamp", &"plains", &"wasteland", &"kingdom"]
 
 @export var territory_id: StringName
 ## Localization keys.
@@ -25,12 +25,19 @@ const TERRAINS: Array[StringName] = [&"forest", &"hills", &"mountains", &"swamp"
 @export var capture_reward_marks: int = 2
 
 @export_group("Campaign")
-## The player's home: captured from the start, has no levels.
+## A faction's home: captured from the start, has no levels.
 @export var starts_captured: bool = false
+## Faction whose campaign starts here (empty: any faction without a home of
+## its own). Another faction's home is shown on the map but stays closed.
+@export var home_faction: StringName
 ## Shown on the map, but its battles arrive in a later content update.
 @export var coming_soon: bool = false
 ## Position on the map, in a 1280×720 reference space.
 @export var map_position: Vector2 = Vector2(640, 360)
+
+
+func is_home(faction_id: StringName) -> bool:
+	return starts_captured and (home_faction == &"" or home_faction == faction_id)
 
 
 func get_level_index(level: LevelData) -> int:
@@ -50,6 +57,8 @@ func validate() -> PackedStringArray:
 		errors.append("%s: unknown terrain '%s'" % [label, terrain])
 	if levels.is_empty() and not starts_captured and not coming_soon:
 		errors.append("%s: a territory to capture needs levels" % label)
+	if home_faction != &"" and not starts_captured:
+		errors.append("%s: only a starting territory can be a faction's home" % label)
 	if capture_reward_gold < 0 or capture_reward_marks < 0:
 		errors.append("%s: rewards must not be negative" % label)
 	var seen := {}

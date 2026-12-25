@@ -40,10 +40,22 @@ func get_territory(territory_id: StringName) -> TerritoryData:
 func get_status(territory: TerritoryData) -> TerritoryData.Status:
 	if _is_captured(territory):
 		return TerritoryData.Status.CAPTURED
+	if territory.starts_captured:
+		return TerritoryData.Status.LOCKED  # another faction's home
 	for level in territory.levels:
 		if level != null and progression.is_level_completed(level.level_id):
 			return TerritoryData.Status.IN_PROGRESS
 	return TerritoryData.Status.AVAILABLE if _is_reachable(territory) else TerritoryData.Status.LOCKED
+
+
+## Where the played faction's campaign starts.
+func get_home() -> TerritoryData:
+	return campaign.get_home(progression.get_faction_id()) if campaign != null else null
+
+
+## Another faction's home: visible, never entered or captured.
+func is_foreign_home(territory: TerritoryData) -> bool:
+	return territory.starts_captured and territory != get_home()
 
 
 ## A territory can be entered when it is open and has battles.
@@ -91,4 +103,6 @@ func _is_reachable(territory: TerritoryData) -> bool:
 
 
 func _is_captured(territory: TerritoryData) -> bool:
-	return territory.starts_captured or progression.is_territory_captured(territory.territory_id)
+	if territory.starts_captured:
+		return territory == get_home()
+	return progression.is_territory_captured(territory.territory_id)

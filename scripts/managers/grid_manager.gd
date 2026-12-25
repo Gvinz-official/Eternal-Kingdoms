@@ -27,6 +27,7 @@ var hovered_cell: Vector2i = INVALID_CELL
 
 var _occupants: Dictionary = {}  # Vector2i -> Node
 var _blocked: Dictionary = {}  # Vector2i -> true
+var _fertile: Dictionary = {}  # Vector2i -> production multiplier
 
 
 # --- Geometry ----------------------------------------------------------------
@@ -95,6 +96,28 @@ func set_blocked(cell: Vector2i, blocked: bool) -> void:
 	else:
 		_blocked.erase(cell)
 	cell_state_changed.emit(cell)
+
+
+## Wheat fields: economy units placed there produce [member fertile_bonus]
+## times as much.
+func set_fertile(cell: Vector2i, bonus: float) -> void:
+	if is_inside(cell):
+		_fertile[cell] = bonus
+
+
+func is_fertile(cell: Vector2i) -> bool:
+	return _fertile.has(cell)
+
+
+## Production multiplier of the cell (1 off the fields).
+func get_production_multiplier(cell: Vector2i) -> float:
+	return float(_fertile.get(cell, 1.0))
+
+
+func get_fertile_cells() -> Array[Vector2i]:
+	var cells: Array[Vector2i] = []
+	cells.assign(_fertile.keys())
+	return cells
 
 
 func is_occupied(cell: Vector2i) -> bool:

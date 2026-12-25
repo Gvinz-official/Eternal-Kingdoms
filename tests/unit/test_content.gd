@@ -79,7 +79,7 @@ func test_eight_elves_with_distinct_mechanics() -> void:
 	assert_null(elves.get_unit(&"spirit_wolf"), "summons are not cards")
 
 
-func test_eight_orc_types_and_three_bosses() -> void:
+func test_eight_orc_types_and_a_boss_for_every_orc_territory() -> void:
 	var regular := 0
 	var abilities := {}
 	var bosses := 0
@@ -91,7 +91,11 @@ func test_eight_orc_types_and_three_bosses() -> void:
 			regular += 1
 			abilities[enemy.special_ability] = true
 	assert_eq(regular, 8, "eight orc types")
-	assert_eq(bosses, 3, "a boss for every orc territory")
+	var orc_lands := 0
+	for territory in WorldMapManager.get_territories():
+		if territory.owner_faction == &"orcs" and not territory.levels.is_empty():
+			orc_lands += 1
+	assert_eq(bosses, orc_lands, "a boss for every orc territory")
 	assert_true(abilities.size() >= 8, "each orc type plays differently: %s" % [abilities.keys()])
 
 

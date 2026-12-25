@@ -42,6 +42,20 @@ extends EnemyData
 ## Applied to every defender hit (burning).
 @export var breath_effect: StatusEffectData
 
+@export_group("Rush")
+## A leap at the nearest defender ahead in its lane, skipping the gap
+## between them (0 damage = the boss does not rush).
+@export var rush_damage: float = 0.0
+@export var rush_interval: float = 8.0
+## Furthest defender the boss rushes at, in cells.
+@export var rush_reach_cells: float = 3.5
+## Closer than this (in cells) the boss simply fights; no rush.
+@export var rush_min_cells: float = 1.2
+## Seconds the leap itself takes.
+@export var rush_duration: float = 0.3
+## Applied to the defender hit (stun).
+@export var rush_effect: StatusEffectData
+
 @export_group("Last defence")
 ## Share of maximum health a last defence takes away (instead of a kill).
 @export_range(0.0, 1.0) var last_defense_damage_ratio: float = 0.3
@@ -74,8 +88,10 @@ func validate() -> PackedStringArray:
 	var uses_rain := false
 	var uses_slam := false
 	var uses_breath := false
+	var uses_rush := false
 	for phase in phases:
 		if phase != null:
+			uses_rush = uses_rush or phase.enables_rush
 			uses_rain = uses_rain or phase.enables_rain
 			uses_slam = uses_slam or phase.enables_slam
 			uses_breath = uses_breath or phase.enables_breath
@@ -86,6 +102,11 @@ func validate() -> PackedStringArray:
 	if uses_rain and (rain_damage <= 0.0 or rain_interval <= rain_warning or rain_warning <= 0.0
 			or rain_cell_radius <= 0.0):
 		errors.append("%s: blood rain values are invalid" % label)
+	if uses_rush and (rush_damage <= 0.0 or rush_interval <= rush_duration or rush_duration <= 0.0
+			or rush_reach_cells <= rush_min_cells or rush_min_cells <= 0.0):
+		errors.append("%s: rush values are invalid" % label)
+	if rush_effect != null:
+		errors.append_array(rush_effect.validate(label))
 	if uses_slam and slam_damage <= 0.0:
 		errors.append("%s: a phase enables the slam but slam_damage is 0" % label)
 	if rain_effect != null:

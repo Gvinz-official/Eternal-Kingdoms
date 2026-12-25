@@ -62,6 +62,7 @@ func place_unit(unit_data: UnitData, cell: Vector2i) -> Defender:
 	grid.occupy(cell, defender)
 	for component in defender.get_children():
 		if component is ResourceProducer:
+			(component as ResourceProducer).multiplier = grid.get_production_multiplier(cell)
 			(component as ResourceProducer).resource_produced.connect(resource_produced.emit)
 	defender.died.connect(_on_defender_died)
 	defender.tree_exiting.connect(_on_defender_exiting.bind(defender, cell))

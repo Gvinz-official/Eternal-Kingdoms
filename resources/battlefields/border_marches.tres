@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="BattlefieldTheme" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/battlefield_theme.gd" id="1_theme"]
+
+[resource]
+script = ExtResource("1_theme")
+theme_id = &"border_marches"
+terrain_style = "plains"
+lane_light = Color(0.4, 0.56, 0.26, 1)
+lane_dark = Color(0.35, 0.5, 0.22, 1)
+lane_separator = Color(0.16, 0.24, 0.1, 0.55)
+backdrop = Color(0.1, 0.1, 0.14, 1)
+treeline = Color(0.2, 0.27, 0.16, 1)
+base_ground = Color(0.24, 0.3, 0.16, 1)
+base_structure = Color(0.4, 0.3, 0.2, 1)
+base_glow = Color(0.98, 0.84, 0.45, 1)
+path_ground = Color(0.36, 0.28, 0.18, 1)
+enemy_glow = Color(1.0, 0.5, 0.18, 1)
+decoration_color = Color(0.45, 0.62, 0.28, 1)
+accent_decoration_color = Color(0.9, 0.2, 0.15, 1)
+decoration_seed = 57
+decoration_count = 46

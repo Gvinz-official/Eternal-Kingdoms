@@ -66,7 +66,7 @@ func _decide() -> void:
 	var energy := battle.resources.get_amount()
 	# 0. Opening: two economy units.
 	if _count_role(-1, ["economy"]) < 2:
-		if _place_best(_by_role(["economy"]), _lane_with_fewest(["economy"]), [0]):
+		if _place_economy([0]):
 			return
 	# 1. Every attacked lane needs at least one shooter; save up for it
 	#    instead of spending on anything else.
@@ -89,7 +89,7 @@ func _decide() -> void:
 				return  # wall card is ready: save up for it
 	# 3. Economy.
 	if _count_role(-1, ["economy"]) < economy_target:
-		if _place_best(_by_role(["economy"]), _lane_with_fewest(["economy"]), [0, 1]):
+		if _place_economy([0, 1]):
 			return
 	# 4. One shooter in every lane before the waves grow.
 	for lane in [2, 1, 3, 0, 4]:
@@ -115,6 +115,15 @@ func _decide() -> void:
 		for lane in [2, 1, 3, 0, 4]:
 			if _count_role(lane, ATTACK) < 3 and _place_best(_attackers(), lane, [2, 3, 4, 1]):
 				return
+
+
+## Economy goes on wheat fields first (they produce more), then into the
+## back columns of the lane with the fewest producers.
+func _place_economy(columns: Array) -> bool:
+	for cell in battle.level.fertile_cells:
+		if _place_best(_by_role(["economy"]), cell.y, [cell.x]):
+			return true
+	return _place_best(_by_role(["economy"]), _lane_with_fewest(["economy"]), columns)
 
 
 ## Like a careful player, the bot does not build on lava fissures unless it

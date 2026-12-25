@@ -14,6 +14,8 @@ signal slammed(hit: Array[Combatant])
 signal rain_marked(center: Vector2)
 signal rained(hit: Array[Combatant])
 signal breathed(hit: Array[Combatant])
+## The boss leapt from [param from_x] and struck [param target].
+signal rushed(target: Combatant, from_x: float)
 
 ## Number of stages entered so far (0 = opening stage).
 var phase: int = 0
@@ -31,6 +33,10 @@ var _rain_payload: AttackPayload
 var _breath_enabled := false
 var _breath_timer: float = 0.0
 var _breath_payload: AttackPayload
+var _rush_enabled := false
+var _rush_timer: float = 0.0
+var _rushing := false
+var _rush_payload: AttackPayload
 
 
 func get_boss_data() -> BossData:
@@ -62,6 +68,12 @@ func _ready() -> void:
 	_breath_payload._source = weakref(self)
 	if get_boss_data().breath_effect != null:
 		_breath_payload.add_on_hit_effect(get_boss_data().breath_effect)
+	_rush_payload = AttackPayload.new()
+	_rush_payload.damage = get_boss_data().rush_damage
+	_rush_payload.damage_type = &"physical"
+	_rush_payload._source = weakref(self)
+	if get_boss_data().rush_effect != null:
+		_rush_payload.add_on_hit_effect(get_boss_data().rush_effect)
 	health.health_changed.connect(_on_health_changed)
 
 
@@ -75,6 +87,14 @@ func is_rain_enabled() -> bool:
 
 func is_breath_enabled() -> bool:
 	return _breath_enabled
+
+
+func is_rush_enabled() -> bool:
+	return _rush_enabled
+
+
+func is_rushing() -> bool:
+	return _rushing
 
 
 func is_rain_pending() -> bool:
@@ -117,6 +137,13 @@ func _physics_process(delta: float) -> void:
 		if _breath_timer <= 0.0 and not _breath_targets().is_empty():
 			_breath_timer = get_boss_data().breath_interval
 			_breathe()
+	if _rush_enabled and not _rushing:
+		_rush_timer -= delta
+		if _rush_timer <= 0.0:
+			var target := _rush_target()
+			if target != null:
+				_rush_timer = get_boss_data().rush_interval
+				_rush(target)
 	if _rain_enabled and _rain_pending < 0.0:
 		_rain_timer -= delta
 		if _rain_timer <= 0.0 and _mark_rain():
@@ -155,6 +182,9 @@ func _enter_phase(stage: BossPhaseData) -> void:
 	if stage.enables_breath and not _breath_enabled:
 		_breath_enabled = true
 		_breath_timer = 1.0
+	if stage.enables_rush and not _rush_enabled:
+		_rush_enabled = true
+		_rush_timer = 1.0
 	if stage.enables_rain and not _rain_enabled:
 		_rain_enabled = true
 		_rain_timer = 1.5
@@ -288,3 +318,51 @@ func _breathe() -> void:
 	for defender in hit:
 		combat.deal_damage(defender, _breath_payload)
 	breathed.emit(hit)
+
+
+# --- Rush -------------------------------------------------------------------------
+
+## Nearest defender ahead in the lane, beyond fighting distance but within
+## reach; null when there is none or the boss is already fighting.
+func _rush_target() -> Combatant:
+	var boss := get_boss_data()
+	var x := combat.lane_x(self)
+	var nearest: Combatant = null
+	var nearest_gap := INF
+	for defender in combat.get_combatants(Team.DEFENDERS, lane):
+		var gap := x - combat.lane_x(defender)
+		if gap > 0.0 and gap < nearest_gap:
+			nearest_gap = gap
+			nearest = defender
+	if nearest == null or nearest_gap < combat.cells_to_pixels(boss.rush_min_cells) \
+			or nearest_gap > combat.cells_to_pixels(boss.rush_reach_cells):
+		return null
+	return nearest
+
+
+## Leaps to the defender (movement held for the leap), then strikes it.
+func _rush(target: Combatant) -> void:
+	var boss := get_boss_data()
+	var from_x := combat.lane_x(self)
+	# Land where it would have stopped walking: at striking distance.
+	var stop := combat.cells_to_pixels(boss.attack_range) + CombatManager.BODY_RADIUS * 2.0
+	var landing := position.x - (from_x - combat.lane_x(target) - stop)
+	_rushing = true
+	movement_locked = true
+	visual.play_attack()
+	var tween := create_tween()
+	tween.tween_property(self, ^"position:x", landing, boss.rush_duration) \
+		.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	tween.finished.connect(_finish_rush.bind(target, from_x))
+
+
+func _finish_rush(target: Combatant, from_x: float) -> void:
+	_rushing = false
+	movement_locked = false
+	if not is_alive() or combat == null:
+		return
+	combat.spawn_effect(VisualEffect.Kind.RUSH, global_position + Vector2(0, -20),
+		data.placeholder_accent, from_x - combat.lane_x(self))
+	if is_instance_valid(target) and target.is_alive():
+		combat.deal_damage(target, _rush_payload)
+	rushed.emit(target if is_instance_valid(target) else null, from_x)

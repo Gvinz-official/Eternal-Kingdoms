@@ -5,7 +5,6 @@
 [ext_resource type="Script" path="res://scripts/core/wave_spawn_entry.gd" id="3_entry"]
 [ext_resource type="Resource" path="res://resources/battlefields/elven_glade.tres" id="4_theme"]
 [ext_resource type="Script" path="res://scripts/core/unit_data.gd" id="u_script"]
-[ext_resource type="Resource" path="res://resources/units/humans/shieldbearer.tres" id="h_shieldbearer"]
 [ext_resource type="Resource" path="res://resources/units/elves/grove_guardian.tres" id="u_grove_guardian"]
 [ext_resource type="Resource" path="res://resources/enemies/orcs/orc_warrior.tres" id="e_warrior"]
 [ext_resource type="Resource" path="res://resources/enemies/orcs/orc_wolf_rider.tres" id="e_wolf"]
@@ -134,4 +133,4 @@ waves = Array[ExtResource("2_wave")]([SubResource("wave_1"), SubResource("wave_2
 level_type = &"normal"
 reward_gold = 60
 reward_marks = 0
-unlock_units = Array[ExtResource("u_script")]([ExtResource("u_grove_guardian"), ExtResource("h_shieldbearer")])
+unlock_units = Array[ExtResource("u_script")]([ExtResource("u_grove_guardian")])
