@@ -82,12 +82,13 @@ func is_rain_pending() -> bool:
 
 
 ## Reaction to a last defence: heavy damage and a throw back instead of death.
-func take_last_defense_hit() -> void:
+## [param bonus] is the extra fraction of max health from base upgrades.
+func take_last_defense_hit(bonus := 0.0) -> void:
 	var boss := get_boss_data()
 	if combat == null or not is_alive():
 		return
 	var hit := AttackPayload.new()
-	hit.damage = health.max_health * boss.last_defense_damage_ratio
+	hit.damage = health.max_health * (boss.last_defense_damage_ratio + bonus)
 	hit.damage_type = &"true"
 	combat.deal_damage(self, hit)
 	if is_alive():

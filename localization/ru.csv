@@ -136,7 +136,6 @@ UPGRADE_NEXT,Далее: %s
 UPGRADE_NONE_YET,Пока без улучшений
 UPGRADE_COST_GOLD,%d золота
 UPGRADE_COST_MARKS,знаков: %d
-UPGRADE_FACTION_WIDE,Вся фракция
 UPGRADE_BOUGHT,Улучшено: %s
 UPGRADE_EFFECT_HEALTH,Здоровье +%d%%
 UPGRADE_EFFECT_DAMAGE,Урон +%d%%
@@ -184,3 +183,14 @@ LEVEL_ASHEN_WASTES_2,Поле трещин
 LEVEL_ASHEN_WASTES_3,Испытание огнём
 LEVEL_ASHEN_WASTES_4,Поход кузниц
 LEVEL_ASHEN_WASTES_5,Пепельная кузня
+UPGRADES_SECTION_BASE,База
+UPGRADES_SECTION_UNITS,Подразделения
+UPGRADE_BASE,Улучшение базы
+UPGRADE_EFFECT_SKY_DROP_AMOUNT,Энергия с неба +%d за сферу
+UPGRADE_EFFECT_SKY_DROP_RATE,Сферы падают на %d%% чаще
+UPGRADE_EFFECT_DECK_SLOTS,Слотов в колоде: +%d
+UPGRADE_EFFECT_LAST_DEFENSE_POWER,Последняя защита: +%d%% урона боссам
+UPGRADE_SKY_BOUNTY,Щедрое небо
+UPGRADE_FALLING_STARS,Звездопад
+UPGRADE_WAR_COUNCIL,Военный совет
+UPGRADE_GUARDIAN_WRATH,Гнев хранителей

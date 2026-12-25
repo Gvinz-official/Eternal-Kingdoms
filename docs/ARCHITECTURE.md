@@ -245,8 +245,6 @@ StatusEffects: множители move_speed / attack_speed / damage, бонус
 `CombatManager.deal_damage` (броня и смерть обрабатываются как обычно, а
 источник эффекта — автор урона).
 
-`UpgradeData` пока не создан: тратить золото и знаки не на что, это задача
-следующего этапа (улучшения подразделений и базы).
 Призванные юниты (дух-волк) лежат в `resources/units/elves/summons/` и не входят
 в колоду фракции. Ближние орки используют общую сцену `orc_warrior.tscn`:
 отличия — только в данных и способностях.
@@ -298,14 +296,20 @@ StatusEffects: множители move_speed / attack_speed / damage, бонус
   прогресс не меняют.
 * **Улучшения.** `UpgradeData` (`scripts/progression/upgrade_data.gd`):
   юнит (или вся фракция), характеристика (`HEALTH`, `DAMAGE`, `ATTACK_SPEED`,
-  `CARD_COOLDOWN`, `PRODUCTION_SPEED`, `STARTING_RESOURCE`), бонус за уровень,
+  `CARD_COOLDOWN`, `PRODUCTION_SPEED` и характеристики базы из
+  `UpgradeData.BASE_STATS`: `STARTING_RESOURCE`, `SKY_DROP_AMOUNT`,
+  `SKY_DROP_RATE`, `DECK_SLOTS`, `LAST_DEFENSE_POWER`), бонус за уровень,
   цены уровней в золоте и знаках. Список — `FactionData.upgrades`.
   `ProgressionManager.buy_upgrade()` списывает цену только при успешной
   покупке (`get_upgrade_state()` объясняет отказ). Сохранённые ресурсы юнитов
   не меняются: бой (`Battle.apply_upgrades`) получает **копии** юнитов и
   экономики с применёнными улучшениями
   (`get_upgraded_units()`/`get_upgraded_economy()`), поэтому боевой код об
-  улучшениях не знает. Экран — `scenes/menus/upgrades.tscn`, вход с карты.
+  улучшениях не знает. Слоты колоды и силу последней защиты собирает
+  `BaseBonuses` (`get_base_bonuses()`, `get_deck_size()`): выбор юнитов берёт
+  размер колоды оттуда, `BaseManager.setup(faction, bonuses)` передаёт бонус
+  каждой `LastDefense`. Экран — `scenes/menus/upgrades.tscn` (разделы «База» и
+  «Подразделения», значки базы рисует `BaseUpgradeIcon`), вход с карты.
 * Тесты и инструмент скриншотов работают с отдельными файлами сохранения
   (`user://test_progress.cfg`, `user://screenshot_progress.cfg`) — сохранение
   игрока они не трогают.

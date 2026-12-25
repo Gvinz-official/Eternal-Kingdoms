@@ -62,7 +62,9 @@ func _ready() -> void:
 	if deck_units.is_empty():
 		deck_units = faction.units.duplicate()
 	var economy := faction.economy
+	var base_bonuses: BaseBonuses = null
 	if apply_upgrades:
+		base_bonuses = ProgressionManager.get_base_bonuses(faction)
 		deck_units = ProgressionManager.get_upgraded_units(faction, deck_units)
 		economy = ProgressionManager.get_upgraded_economy(faction)
 	background.cell_size = grid.cell_size
@@ -91,7 +93,7 @@ func _ready() -> void:
 	grid.cell_pressed.connect(_on_cell_pressed)
 	units.placement_failed.connect(_on_placement_failed)
 	enemies.enemy_reached_base.connect(_on_enemy_reached_base)
-	base.setup(faction)
+	base.setup(faction, base_bonuses)
 	base.last_defense_activated.connect(_on_last_defense_activated)
 	base.base_breached.connect(_on_base_breached)
 	waves.big_wave_incoming.connect(_on_big_wave_incoming)

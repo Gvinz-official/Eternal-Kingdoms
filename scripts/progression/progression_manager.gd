@@ -200,6 +200,17 @@ func get_upgraded_economy(faction: FactionData) -> EconomyConfig:
 	return UpgradeData.upgraded_economy(faction.economy, faction.upgrades, _data.upgrades)
 
 
+## Deck slots and last-defence power from the bought base upgrades.
+func get_base_bonuses(faction: FactionData) -> BaseBonuses:
+	return UpgradeData.base_bonuses(faction.upgrades, _data.upgrades)
+
+
+## Cards the player may take into a battle: the faction's deck size plus the
+## bought slots, never more than the faction has units.
+func get_deck_size(faction: FactionData) -> int:
+	return mini(faction.deck_size + get_base_bonuses(faction).extra_deck_slots, faction.units.size())
+
+
 # --- Settings ------------------------------------------------------------------
 
 ## Saved language ("" until the player picks one).

@@ -196,3 +196,81 @@ func test_upgrade_screen_buys_and_refreshes() -> void:
 	assert_true(screen.get_buy_button(runes).disabled, "maxed upgrade cannot be bought")
 	assert_eq(screen.get_buy_button(runes).text, tr("UPGRADE_MAXED"))
 	screen.free()
+
+
+func test_base_upgrades_improve_economy_deck_and_last_defense() -> void:
+	for id in [&"grove_blessing", &"sky_bounty", &"falling_stars", &"war_council", &"guardian_wrath"]:
+		assert_true(_upgrade(id) != null and _upgrade(id).is_base_upgrade(), "%s is a base upgrade" % id)
+	assert_false(_upgrade(&"sorcerer_runes").is_base_upgrade(), "unit upgrades are not")
+	var levels := {"sky_bounty": 2, "falling_stars": 3, "war_council": 2, "guardian_wrath": 1}
+	var economy := UpgradeData.upgraded_economy(elves.economy, elves.upgrades, levels)
+	assert_eq(economy.sky_drop_amount, elves.economy.sky_drop_amount + 10, "sky energy +5 per level")
+	assert_almost_eq(economy.sky_drop_interval_max, elves.economy.sky_drop_interval_max / 1.36, 0.001,
+		"sky drops 12 % faster per level")
+	assert_eq(elves.economy.sky_drop_amount, 25, "the stored economy is untouched")
+	var bonuses := UpgradeData.base_bonuses(elves.upgrades, levels)
+	assert_eq(bonuses.extra_deck_slots, 2)
+	assert_almost_eq(bonuses.last_defense_boss_damage, 0.1, 0.001)
+
+
+func test_war_council_adds_deck_slots_up_to_the_unit_count() -> void:
+	_win_campaign(progression)
+	assert_eq(progression.get_deck_size(elves), elves.deck_size)
+	var council := _upgrade(&"war_council")
+	progression._data.gold = 9999
+	progression._data.marks = 99
+	assert_true(progression.buy_upgrade(elves, council))
+	assert_eq(progression.get_deck_size(elves), elves.deck_size + 1)
+	assert_true(progression.buy_upgrade(elves, council))
+	assert_eq(progression.get_deck_size(elves), mini(elves.deck_size + 2, elves.units.size()),
+		"never more cards than the faction has units")
+
+
+func test_unit_select_uses_the_bought_deck_size() -> void:
+	FactionManager.select_faction(&"elves")
+	_win_campaign(ProgressionManager)
+	ProgressionManager._data.gold = 9999
+	ProgressionManager._data.marks = 99
+	assert_true(ProgressionManager.buy_upgrade(elves, _upgrade(&"war_council")))
+	GameManager.current_level = campaign.get_territory(&"forest_edge").levels[0]
+	var screen: Control = (load("res://scenes/menus/unit_select.tscn") as PackedScene).instantiate()
+	add_child(screen)
+	await wait_frames(1)
+	for unit in elves.units:
+		if not screen.deck.has(unit):
+			screen.toggle_unit(unit)
+	assert_eq(screen.deck.size(), elves.deck_size + 1, "one more card than the base deck")
+	screen.free()
+
+
+func test_guardian_wrath_hits_bosses_harder() -> void:
+	_win_campaign(ProgressionManager)
+	ProgressionManager._data.gold = 9999
+	ProgressionManager._data.marks = 99
+	assert_true(ProgressionManager.buy_upgrade(elves, _upgrade(&"guardian_wrath")))
+	var battle: Battle = load(BATTLE).instantiate()
+	battle.faction = elves
+	battle.auto_start_waves = false
+	add_child(battle)
+	await wait_frames(1)
+	assert_almost_eq(battle.base.get_defense(2).boss_damage_bonus, 0.1, 0.001, "defences get the bonus")
+	var orcs: FactionData = FactionManager.get_faction(&"orcs")
+	var boss := battle.enemies.spawn_enemy(orcs.get_enemy(&"orc_chieftain"), 2) as BossController
+	await wait_frames(1)
+	var max_hp := boss.health.max_health
+	boss.take_last_defense_hit(battle.base.get_defense(2).boss_damage_bonus)
+	assert_almost_eq(max_hp - boss.health.current_health,
+		max_hp * (boss.get_boss_data().last_defense_damage_ratio + 0.1), 1.0, "extra 10 % of max health")
+	battle.free()
+
+
+func test_upgrade_screen_shows_base_and_unit_sections() -> void:
+	FactionManager.select_faction(&"elves")
+	var screen := (load(UPGRADES_SCENE) as PackedScene).instantiate()
+	add_child(screen)
+	await wait_frames(1)
+	var base_list: GridContainer = screen.get_node("%BaseList")
+	var unit_list: GridContainer = screen.get_node("%List")
+	assert_eq(base_list.get_child_count(), 5, "five base upgrades")
+	assert_eq(unit_list.get_child_count(), elves.upgrades.size() - 5, "unit upgrades below")
+	screen.free()

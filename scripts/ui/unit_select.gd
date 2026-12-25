@@ -26,10 +26,10 @@ func _ready() -> void:
 	var unlocked := ProgressionManager.get_unlocked_units(faction)
 	# Keep the previous deck when it is still valid, else take the first units.
 	for unit in GameManager.current_deck:
-		if unlocked.has(unit) and deck.size() < faction.deck_size:
+		if unlocked.has(unit) and deck.size() < ProgressionManager.get_deck_size(faction):
 			deck.append(unit)
 	if deck.is_empty():
-		deck = unlocked.slice(0, faction.deck_size)
+		deck = unlocked.slice(0, ProgressionManager.get_deck_size(faction))
 	for unit in faction.units:
 		var card := CARD_SCENE.instantiate() as UnitCard
 		card.custom_minimum_size = CARD_SIZE
@@ -52,7 +52,7 @@ func _ready() -> void:
 func toggle_unit(unit: UnitData) -> bool:
 	if deck.has(unit):
 		deck.erase(unit)
-	elif not ProgressionManager.is_unit_unlocked(faction, unit) or deck.size() >= faction.deck_size:
+	elif not ProgressionManager.is_unit_unlocked(faction, unit) or deck.size() >= ProgressionManager.get_deck_size(faction):
 		return false
 	else:
 		deck.append(unit)
@@ -82,7 +82,7 @@ func get_cards() -> Array[UnitCard]:
 func _refresh() -> void:
 	for card in get_cards():
 		card.set_selected(deck.has(card.unit))
-	_hint.text = tr("UNIT_SELECT_HINT") % [deck.size(), faction.deck_size]
+	_hint.text = tr("UNIT_SELECT_HINT") % [deck.size(), ProgressionManager.get_deck_size(faction)]
 	_start_button.disabled = deck.is_empty()
 
 

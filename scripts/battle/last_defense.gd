@@ -18,6 +18,8 @@ var color: Color = Color(0.45, 1.0, 0.88):
 		queue_redraw()
 var combat: CombatManager
 var state: State = State.READY
+## Extra fraction of a boss's max health this defence takes (base upgrade).
+var boss_damage_bonus: float = 0.0
 
 var _payload: AttackPayload
 var _idle_tween: Tween
@@ -68,7 +70,7 @@ func _physics_process(delta: float) -> void:
 			combat.deal_damage(enemy, _payload)
 		elif not _bosses_hit.has(boss):
 			_bosses_hit.append(boss)
-			boss.take_last_defense_hit()
+			boss.take_last_defense_hit(boss_damage_bonus)
 	if combat.lane_x(self) > combat.get_projectile_limit_x():
 		state = State.USED
 		_bosses_hit.clear()

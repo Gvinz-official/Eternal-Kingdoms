@@ -16,7 +16,8 @@ const DEFENSE_X := -72.0
 var _defenses: Array[LastDefense] = []
 
 
-func setup(faction: FactionData) -> void:
+## [param bonuses] carries the bought base upgrades (null: none).
+func setup(faction: FactionData, bonuses: BaseBonuses = null) -> void:
 	for defense in _defenses:
 		defense.queue_free()
 	_defenses.clear()
@@ -26,6 +27,8 @@ func setup(faction: FactionData) -> void:
 		defense.lane = lane
 		defense.speed = faction.last_defense_speed
 		defense.color = faction.last_defense_color
+		if bonuses != null:
+			defense.boss_damage_bonus = bonuses.last_defense_boss_damage
 		defense.combat = combat
 		defense.position = to_local(grid.to_global(Vector2(DEFENSE_X, grid.get_lane_y(lane))))
 		defense.activated.connect(last_defense_activated.emit)

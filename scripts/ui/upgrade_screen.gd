@@ -13,14 +13,20 @@ var _rows: Dictionary = {}  # UpgradeData -> {button, level, effect, cost, pips}
 @onready var _gold_label: Label = %GoldLabel
 @onready var _marks_label: Label = %MarksLabel
 @onready var _list: GridContainer = %List
+@onready var _base_list: GridContainer = %BaseList
 @onready var _message: Label = %Message
 @onready var _back_button: Button = %BackButton
 
 
 func _ready() -> void:
 	faction = FactionManager.get_selected_faction()
+	# The base first, then the units.
 	for upgrade in faction.upgrades:
-		_add_row(upgrade)
+		if upgrade.is_base_upgrade():
+			_add_row(upgrade, _base_list)
+	for upgrade in faction.upgrades:
+		if not upgrade.is_base_upgrade():
+			_add_row(upgrade, _list)
 	_back_button.pressed.connect(GameManager.goto_world_map)
 	ProgressionManager.progress_changed.connect(refresh)
 	refresh()
@@ -47,7 +53,7 @@ func get_buy_button(upgrade: UpgradeData) -> Button:
 	return _rows[upgrade].button if _rows.has(upgrade) else null
 
 
-func _add_row(upgrade: UpgradeData) -> void:
+func _add_row(upgrade: UpgradeData, list: GridContainer) -> void:
 	var panel := PanelContainer.new()
 	panel.add_theme_stylebox_override(&"panel", _row_style(upgrade))
 	panel.custom_minimum_size = Vector2(ROW_WIDTH, 0)
@@ -63,9 +69,10 @@ func _add_row(upgrade: UpgradeData) -> void:
 		portrait.clip_contents = true
 		icon = portrait
 	else:
-		var gem := ResourceIcon.new()
-		gem.color = faction.economy.pickup_color
-		icon = gem
+		var base_icon := BaseUpgradeIcon.new()
+		base_icon.stat = upgrade.stat
+		base_icon.color = faction.economy.pickup_color
+		icon = base_icon
 	icon.custom_minimum_size = PORTRAIT_SIZE
 	icon.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	row.add_child(icon)
@@ -83,7 +90,7 @@ func _add_row(upgrade: UpgradeData) -> void:
 	text.add_child(title)
 	var subject := Label.new()
 	subject.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
-	subject.text = tr(upgrade.unit.display_name) if upgrade.unit != null else tr("UPGRADE_FACTION_WIDE")
+	subject.text = tr(upgrade.unit.display_name) if upgrade.unit != null else tr("UPGRADE_BASE")
 	subject.add_theme_font_size_override(&"font_size", 13)
 	subject.add_theme_color_override(&"font_color", Color(0.72, 0.7, 0.66))
 	text.add_child(subject)
@@ -117,7 +124,7 @@ func _add_row(upgrade: UpgradeData) -> void:
 	button.pressed.connect(buy.bind(upgrade))
 	side.add_child(button)
 
-	_list.add_child(panel)
+	list.add_child(panel)
 	_rows[upgrade] = {"button": button, "effect": effect, "cost": cost, "pips": pips}
 
 
