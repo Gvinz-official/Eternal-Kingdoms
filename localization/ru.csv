@@ -245,3 +245,40 @@ ENEMY_ORC_PACK_WARLORD_NAME,Вожак Волчьей стаи
 ENEMY_ORC_PACK_WARLORD_DESC,"Верхом на огромном боевом волке. Рывком перелетает через поле к ближайшему защитнику и оглушает его тесаком, зовёт волчьих всадников, а его вой ускоряет всю орду."
 BOSS_PHASE_PACK_HUNT,Вожак начинает охоту!
 BOSS_PHASE_PACK_HOWL,Вой Волчьей стаи гонит орду вперёд!
+FACTION_DWARVES_NAME,Гномы — Горное Королевство
+FACTION_DWARVES_DESC,"Тяжёлая броня, инженерия и осадные орудия. Добывают золото и металл: металл нужен для стражей, машин и пушек. Медленные, но несокрушимые."
+RESOURCE_METAL,Металл
+LAST_DEFENSE_DWARVES,Железные ворота
+TERRITORY_IRONHOLD_NAME,Железная твердыня
+TERRITORY_IRONHOLD_DESC,"Высеченная в горах крепость Горного Королевства: кузни, шахты и рунные ворота. Отсюда гномьи кланы спускаются к опушке леса."
+UNIT_PROSPECTOR_NAME,Старатель
+UNIT_PROSPECTOR_DESC,Моет золото из горных ручьёв: приносит золото.
+UNIT_MINER_NAME,Шахтёр
+UNIT_MINER_DESC,"Добывает металл — второй ресурс гномов. Без металла не построить стражей, машины и пушки."
+UNIT_THUNDERER_NAME,Громобой
+UNIT_THUNDERER_DESC,"Стрелок с длинным ружьём: точные мощные выстрелы, часто критические."
+UNIT_IRONBREAKER_NAME,Железный страж
+UNIT_IRONBREAKER_DESC,"Закован в рунную сталь. Каменная кожа: ни один удар не отнимает больше 45 здоровья — громилам и вождям его не пробить."
+UNIT_ENGINEER_NAME,Инженер
+UNIT_ENGINEER_DESC,"Строит железную баррикаду на свободной клетке впереди. Баррикада держит орков, пока стрелки работают."
+UNIT_IRON_BARRICADE_NAME,Железная баррикада
+UNIT_IRON_BARRICADE_DESC,Клёпаная железная стена инженера. Держится 30 секунд.
+UNIT_RUNESMITH_NAME,Рунный кузнец
+UNIT_RUNESMITH_DESC,"Рунный оберег: союзники рядом (и сам кузнец) получают +25 к броне."
+UNIT_FLAMETHROWER_NAME,Огнемётчик
+UNIT_FLAMETHROWER_DESC,"Бьёт струёй огня на 2.5 клетки вперёд: задевает всех орков на линии и поджигает их."
+UNIT_DWARF_CANNON_NAME,Пушка
+UNIT_DWARF_CANNON_DESC,"Осадное орудие: тяжёлое ядро бьёт по цели и раскидывает орков вокруг. Дорогая, но сносит толпы."
+UPGRADE_DEEP_VEINS,Глубокие жилы
+UPGRADE_GOLD_SIEVES,Золотые сита
+UPGRADE_RIFLED_BARRELS,Нарезные стволы
+UPGRADE_GROMRIL_PLATE,Громрильная броня
+UPGRADE_STEAM_WINCHES,Паровые лебёдки
+UPGRADE_MASTER_RUNES,Руны мастера
+UPGRADE_DRAGON_OIL,Драконье масло
+UPGRADE_BLACK_POWDER,Чёрный порох
+UPGRADE_MOUNTAIN_VAULT,Горная казна
+UPGRADE_MINT_OF_THE_DEEP,Монетный двор глубин
+UPGRADE_TUNNEL_COURIERS,Туннельные гонцы
+UPGRADE_CLAN_COUNCIL,Совет кланов
+UPGRADE_GATE_RUNES,Руны ворот

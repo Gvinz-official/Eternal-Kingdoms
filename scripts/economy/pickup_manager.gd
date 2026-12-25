@@ -19,6 +19,8 @@ var config: EconomyConfig
 var input_enabled: bool = true
 ## Returns the global position pickups fly to when collected (HUD counter).
 var collect_target_provider: Callable
+## Same for the second resource's counter.
+var collect_secondary_target_provider: Callable
 var rng := RandomNumberGenerator.new()
 
 var _pool: ObjectPool
@@ -43,9 +45,13 @@ func spawn_sky_drop(value: int, column: int) -> ResourcePickup:
 
 
 ## A pickup pops out of a producing unit standing at [param origin].
-func spawn_produced(value: int, origin: Vector2) -> ResourcePickup:
+func spawn_produced(value: int, origin: Vector2, secondary := false) -> ResourcePickup:
 	var rest := origin + Vector2(rng.randf_range(-26, 26), rng.randf_range(18, 30))
 	var pickup := _acquire()
+	if secondary:
+		pickup.secondary = true
+		pickup.color = config.secondary_color
+		pickup.style = config.secondary_style
 	pickup.spawn_popping(value, origin, rest)
 	return pickup
 
@@ -54,10 +60,11 @@ func spawn_produced(value: int, origin: Vector2) -> ResourcePickup:
 func collect(pickup: ResourcePickup) -> bool:
 	if pickup == null or not pickup.is_collectable():
 		return false
-	var gained := resources.add(pickup.amount)
+	var gained := resources.add_secondary(pickup.amount) if pickup.secondary else resources.add(pickup.amount)
 	var target := pickup.global_position + Vector2(0, -400)
-	if collect_target_provider.is_valid():
-		target = collect_target_provider.call()
+	var provider := collect_secondary_target_provider if pickup.secondary else collect_target_provider
+	if provider.is_valid():
+		target = provider.call()
 	pickup.fly_to(target)
 	pickup_collected.emit(gained)
 	return true
@@ -103,4 +110,5 @@ func _acquire() -> ResourcePickup:
 	pickup.lifetime = config.pickup_lifetime
 	pickup.color = config.pickup_color
 	pickup.style = config.pickup_style
+	pickup.secondary = false
 	return pickup

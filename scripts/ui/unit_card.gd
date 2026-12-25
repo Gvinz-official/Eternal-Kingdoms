@@ -22,6 +22,10 @@ const NAME_WIDTH := 80.0
 @onready var _selection_frame: Panel = %SelectionFrame
 @onready var _cooldown_shade: CooldownShade = %CooldownShade
 @onready var _cost_icon: ResourceIcon = %CostIcon
+var _secondary_color := Color.TRANSPARENT
+var _secondary_style: StringName = &"ingot"
+var _secondary_icon: ResourceIcon
+var _secondary_label: Label
 
 
 func setup(unit_data: UnitData) -> void:
@@ -63,6 +67,18 @@ func set_resource_color(color: Color, style: StringName = &"gem") -> void:
 	_cost_icon.style = style
 
 
+## The faction's second resource (metal); its cost appears when the unit has one.
+func set_secondary_resource(color: Color, style: StringName) -> void:
+	_secondary_color = color
+	_secondary_style = style
+	if is_node_ready():
+		_refresh()
+
+
+func get_secondary_cost_text() -> String:
+	return _secondary_label.text if _secondary_label != null and _secondary_label.visible else ""
+
+
 func is_selected() -> bool:
 	return _selection_frame.visible
 
@@ -73,6 +89,25 @@ func _refresh() -> void:
 	_portrait.unit = unit
 	_name_label.text = unit.display_name
 	_cost_label.text = str(unit.resource_cost)
+	var two_costs := unit.secondary_cost > 0 and _secondary_color.a > 0.0
+	if two_costs and _secondary_label == null:
+		_secondary_icon = ResourceIcon.new()
+		_secondary_icon.custom_minimum_size = Vector2(13, 13)
+		_secondary_icon.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		_secondary_icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_secondary_label = Label.new()
+		_secondary_label.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+		_cost_label.get_parent().add_child(_secondary_icon)
+		_cost_label.get_parent().add_child(_secondary_label)
+	if _secondary_label != null:
+		_secondary_icon.visible = two_costs
+		_secondary_label.visible = two_costs
+		_secondary_icon.color = _secondary_color
+		_secondary_icon.style = _secondary_style
+		_secondary_label.text = str(unit.secondary_cost)
+		_secondary_label.add_theme_font_size_override(&"font_size", 13)
+		_secondary_label.add_theme_color_override(&"font_color", _secondary_color.lightened(0.35))
+	_cost_label.add_theme_font_size_override(&"font_size", 13 if two_costs else 16)
 	tooltip_text = unit.description
 	_fit_name()
 

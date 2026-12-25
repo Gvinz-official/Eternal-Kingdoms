@@ -85,6 +85,13 @@ func _ready() -> void:
 	pickups.collect_target_provider = hud.get_resource_anchor_global
 	sky_drops.setup(economy)
 	units.resource_produced.connect(_on_resource_produced)
+	units.secondary_produced.connect(func(amount: int, origin: Vector2) -> void:
+		pickups.spawn_produced(amount, origin, true))
+	if economy.has_secondary():
+		resources.secondary_changed.connect(hud.set_secondary_amount)
+		hud.show_secondary(economy)
+		hud.set_secondary_amount(resources.get_secondary())
+		pickups.collect_secondary_target_provider = hud.get_secondary_anchor_global
 	enemies.enemy_killed.connect(_on_enemy_killed)
 	enemies.enemy_spawned.connect(_on_enemy_spawned)
 	deployment.deployment_failed.connect(_on_deployment_failed)

@@ -1,0 +1,34 @@
+[gd_resource type="Resource" script_class="UnitData" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/unit_data.gd" id="1_unit"]
+[ext_resource type="PackedScene" path="res://scenes/units/defenders/flamethrower.tscn" id="2_scene"]
+[ext_resource type="Resource" path="res://resources/effects/burning.tres" id="3_burning"]
+[ext_resource type="Script" path="res://scripts/combat/abilities/on_hit_effect_data.gd" id="4_on_hit"]
+[ext_resource type="Script" path="res://scripts/combat/abilities/ability_data.gd" id="9_ability"]
+
+[sub_resource type="Resource" id="sub_1"]
+script = ExtResource("4_on_hit")
+effect = ExtResource("3_burning")
+chance = 1.0
+
+[resource]
+script = ExtResource("1_unit")
+unit_id = &"flamethrower"
+display_name = "UNIT_FLAMETHROWER_NAME"
+description = "UNIT_FLAMETHROWER_DESC"
+character_scene = ExtResource("2_scene")
+health = 420.0
+damage = 22.0
+attack_speed = 0.45
+attack_range = 2.6
+damage_type = &"magic"
+armor = 35.0
+placeholder_style = &"dwarf_flamethrower"
+placeholder_tint = Color(0.62, 0.64, 0.68, 1.0)
+placeholder_accent = Color(0.75, 0.25, 0.15, 1.0)
+resource_cost = 125
+secondary_cost = 25
+cooldown = 10.0
+unit_role = &"area_damage"
+special_ability = &"flame_jet"
+abilities = Array[ExtResource("9_ability")]([SubResource("sub_1")])

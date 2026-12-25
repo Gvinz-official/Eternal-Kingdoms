@@ -11,6 +11,8 @@ enum State { MOVING, RESTING, COLLECTED, EXPIRED }
 const RADIUS := 15.0
 
 var amount: int = 0
+## Credits the faction's second resource (metal) when collected.
+var secondary := false
 var state: State = State.EXPIRED
 var lifetime: float = 9.0
 var color: Color = Color(0.45, 0.95, 0.6):

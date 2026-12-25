@@ -20,7 +20,7 @@ const CACHE_SIDE := 430.0
 const CACHE_TOP := 300.0
 const CACHE_BOTTOM := 90.0
 ## Bases the player's faction can have on the left of the field.
-const BASE_STYLES: Array[StringName] = [&"grove", &"castle"]
+const BASE_STYLES: Array[StringName] = [&"grove", &"castle", &"fortress"]
 
 @export var battlefield_theme: BattlefieldTheme:
 	set(value):
@@ -694,6 +694,9 @@ func _draw_base(field: Vector2, t: BattlefieldTheme) -> void:
 	if base_style == &"castle":
 		_draw_keep(field, t)
 		_draw_castle_wall(field, t)
+	elif base_style == &"fortress":
+		_draw_mountain_gate(field, t)
+		_draw_iron_rampart(field, t)
 	else:
 		_draw_ancient_tree(field, t)
 		_draw_palisade(field, t)
@@ -778,6 +781,76 @@ func _draw_castle_wall(field: Vector2, _t: BattlefieldTheme) -> void:
 		var flag := PackedVector2Array([foot + Vector2(1, -58), foot + Vector2(26, -52), foot + Vector2(1, -44)])
 		K.body(self, flag, KINGDOM_BLUE, 1.0, 0.7)
 		draw_line(foot + Vector2(1, -51), foot + Vector2(20, -51), KINGDOM_GOLD, 1.6)
+
+
+# --- Dwarf fortress (left) -----------------------------------------------------------
+
+const GRANITE := Color(0.46, 0.44, 0.42)
+const DWARF_BRONZE := Color(0.8, 0.52, 0.24)
+const DWARF_RUNE := Color(0.45, 0.85, 1.0)
+
+
+func _draw_mountain_gate(field: Vector2, _t: BattlefieldTheme) -> void:
+	# A cliff face with a carved gate: square pillars, a lintel with runes,
+	# braziers glowing on both sides.
+	var x0 := -BASE_WIDTH - 40.0
+	var cliff := PackedVector2Array([Vector2(x0 - 60, -120), Vector2(x0 + 70, -96), Vector2(x0 + 104, -40),
+		Vector2(x0 + 110, field.y + 4), Vector2(x0 - 60, field.y + 4)])
+	K.body(self, cliff, GRANITE.darkened(0.15), 1.0, 1.0, x0 + 70.0, 0.08, 0.3)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 991
+	for i in 14:
+		var p := Vector2(x0 + rng.randf_range(-40, 90), rng.randf_range(-90, field.y - 10))
+		draw_line(p, p + Vector2(rng.randf_range(-14, 14), rng.randf_range(8, 22)), GRANITE.darkened(0.45), 1.4, true)
+	var mid := field.y * 0.5
+	var gate := Rect2(Vector2(x0 + 4, mid - 90), Vector2(70, 180))
+	draw_rect(gate, Color(0.08, 0.06, 0.05))
+	for px in [gate.position.x - 14, gate.end.x]:
+		var pillar := Rect2(Vector2(px, gate.position.y - 10), Vector2(14, gate.size.y + 10))
+		draw_rect(pillar, GRANITE.lightened(0.08))
+		draw_rect(pillar, K.INK, false, 1.4)
+	var lintel := Rect2(Vector2(gate.position.x - 20, gate.position.y - 30), Vector2(gate.size.x + 40, 22))
+	draw_rect(lintel, GRANITE.lightened(0.12))
+	draw_rect(lintel, K.INK, false, 1.6)
+	for i in 5:
+		var c := lintel.position + Vector2(16 + i * 18, 11)
+		draw_line(c + Vector2(0, -6), c + Vector2(0, 6), DWARF_RUNE, 2.0)
+		draw_line(c + Vector2(-4, -2), c + Vector2(4, 3), DWARF_RUNE, 2.0)
+	# Bronze doors, half open.
+	for side in [0, 1]:
+		var door := Rect2(Vector2(gate.position.x + side * 40, gate.position.y + 6), Vector2(30, gate.size.y - 6))
+		draw_rect(door, DWARF_BRONZE.darkened(0.25))
+		for y in range(int(door.position.y) + 14, int(door.end.y), 26):
+			draw_line(Vector2(door.position.x, y), Vector2(door.end.x, y), DWARF_BRONZE.darkened(0.5), 2.0)
+		draw_rect(door, K.INK, false, 1.4)
+	for by in [gate.position.y - 50, gate.end.y + 20]:
+		var brazier := Vector2(gate.end.x + 30, by)
+		draw_rect(Rect2(brazier + Vector2(-8, 0), Vector2(16, 10)), Color(0.3, 0.28, 0.28))
+		K.glow(self, brazier + Vector2(0, -6), 18.0, Color(1.0, 0.55, 0.2), 1.0)
+		draw_colored_polygon(PackedVector2Array([brazier + Vector2(-6, 0), brazier + Vector2(0, -14),
+			brazier + Vector2(6, 0)]), Color(1.0, 0.7, 0.3))
+
+
+func _draw_iron_rampart(field: Vector2, _t: BattlefieldTheme) -> void:
+	# An iron-plated rampart along the field edge, a bronze rune shield
+	# above each lane.
+	var x := -30.0
+	var wall := PackedVector2Array([Vector2(x - 12, -6), Vector2(x + 14, -6), Vector2(x + 14, field.y + 4),
+		Vector2(x - 12, field.y + 4)])
+	K.body(self, wall, Color(0.4, 0.42, 0.46), 1.0, 1.0, x + 6.0, 0.25, 0.2)
+	var y := 6.0
+	while y < field.y:
+		draw_line(Vector2(x - 12, y), Vector2(x + 14, y), Color(0.25, 0.26, 0.3), 1.4)
+		draw_circle(Vector2(x - 6, y - 4), 1.6, Color(0.7, 0.72, 0.78))
+		draw_circle(Vector2(x + 8, y - 4), 1.6, Color(0.7, 0.72, 0.78))
+		y += 22.0
+	for lane in rows:
+		var c := Vector2(x - 48.0, (lane + 0.5) * cell_size.y - 4.0)
+		var shield := PackedVector2Array([c + Vector2(-12, -14), c + Vector2(12, -14), c + Vector2(12, 4),
+			c + Vector2(0, 14), c + Vector2(-12, 4)])
+		K.body(self, shield, DWARF_BRONZE, 1.0, 0.8, c.x + 6.0)
+		draw_line(c + Vector2(0, -9), c + Vector2(0, 7), DWARF_RUNE, 2.0)
+		draw_line(c + Vector2(-5, -4), c + Vector2(5, 2), DWARF_RUNE, 2.0)
 
 
 func _draw_ancient_tree(field: Vector2, t: BattlefieldTheme) -> void:

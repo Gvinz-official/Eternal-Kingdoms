@@ -27,10 +27,24 @@ extends Resource
 ## How the resource looks: "gem" (nature energy) or "coin" (gold).
 @export var pickup_style: StringName = &"gem"
 
+@export_group("Second resource")
+## A second battle resource (the dwarves' metal); empty id = none. It is
+## only produced by units (no sky drops, no kill rewards).
+@export var secondary_resource_id: StringName
+@export var secondary_display_name: String
+@export var secondary_starting_amount: int = 0
+@export var secondary_max_amount: int = 9990
+@export var secondary_color: Color = Color(0.7, 0.75, 0.82)
+@export var secondary_style: StringName = &"ingot"
+
 @export_group("Kill rewards")
 ## Share of EnemyData.reward granted as battle resource per kill
 ## (0 = this faction earns nothing from kills).
 @export var kill_reward_multiplier: float = 0.0
+
+
+func has_secondary() -> bool:
+	return secondary_resource_id != &""
 
 
 func validate() -> PackedStringArray:
@@ -53,6 +67,13 @@ func validate() -> PackedStringArray:
 		errors.append("%s: pickup_lifetime must be positive" % label)
 	if not ResourceArt.STYLES.has(pickup_style):
 		errors.append("%s: unknown pickup_style '%s'" % [label, pickup_style])
+	if has_secondary():
+		if secondary_display_name.is_empty():
+			errors.append("%s: the second resource needs a display name" % label)
+		if secondary_starting_amount < 0 or secondary_starting_amount > secondary_max_amount:
+			errors.append("%s: secondary_starting_amount must be within 0..secondary_max_amount" % label)
+		if not ResourceArt.STYLES.has(secondary_style):
+			errors.append("%s: unknown secondary_style '%s'" % [label, secondary_style])
 	if kill_reward_multiplier < 0.0:
 		errors.append("%s: kill_reward_multiplier must not be negative" % label)
 	return errors

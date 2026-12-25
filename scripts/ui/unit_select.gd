@@ -36,6 +36,8 @@ func _ready() -> void:
 		card.setup(unit)
 		_cards.add_child(card)
 		card.set_resource_color(faction.economy.pickup_color, faction.economy.pickup_style)
+		if faction.economy.has_secondary():
+			card.set_secondary_resource(faction.economy.secondary_color, faction.economy.secondary_style)
 		var is_unlocked := unlocked.has(unit)
 		card.disabled = not is_unlocked
 		if not is_unlocked:

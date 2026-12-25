@@ -37,6 +37,8 @@ var _banner_tween: Tween
 @onready var _resource_panel: Control = %ResourcePanel
 @onready var _resource_icon: ResourceIcon = %ResourceIcon
 @onready var _resource_label: Label = %ResourceLabel
+var _secondary_icon: ResourceIcon
+var _secondary_label: Label
 @onready var _wave_panel: Control = %WavePanel
 @onready var _wave_label: Label = %WaveLabel
 @onready var _wave_progress: WaveProgressBar = %WaveProgress
@@ -85,6 +87,8 @@ func setup(units: Array[UnitData], deployment: Deployment = null,
 		card.card_pressed.connect(card_pressed.emit)
 		_card_bar.add_child(card)
 		card.set_resource_color(_resource_icon.color, _resource_icon.style)
+		if economy != null and economy.has_secondary():
+			card.set_secondary_resource(economy.secondary_color, economy.secondary_style)
 		_cards.append(card)
 
 
@@ -102,6 +106,53 @@ func set_resource_amount(amount: int) -> void:
 		_resource_label.scale = Vector2(1.18, 1.18)
 		_resource_tween = create_tween()
 		_resource_tween.tween_property(_resource_label, "scale", Vector2.ONE, 0.2)
+
+
+## Adds the second resource's counter (the dwarves' metal) under the first.
+func show_secondary(economy: EconomyConfig) -> void:
+	if _secondary_label != null:
+		return
+	_resource_icon.custom_minimum_size.y = 38
+	var row := HBoxContainer.new()
+	row.name = "SecondaryRow"
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	row.add_theme_constant_override(&"separation", 2)
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.tooltip_text = economy.secondary_display_name
+	_secondary_icon = ResourceIcon.new()
+	_secondary_icon.custom_minimum_size = Vector2(20, 20)
+	_secondary_icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_secondary_icon.color = economy.secondary_color
+	_secondary_icon.style = economy.secondary_style
+	_secondary_label = Label.new()
+	_secondary_label.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	_secondary_label.add_theme_font_size_override(&"font_size", 18)
+	_secondary_label.add_theme_constant_override(&"outline_size", 4)
+	_secondary_label.add_theme_color_override(&"font_color", economy.secondary_color.lightened(0.3))
+	_secondary_label.text = "0"
+	row.add_child(_secondary_icon)
+	row.add_child(_secondary_label)
+	_resource_panel.add_child(row)
+	_resource_label.add_theme_font_size_override(&"font_size", 22)
+
+
+func has_secondary() -> bool:
+	return _secondary_label != null
+
+
+func set_secondary_amount(amount: int) -> void:
+	if _secondary_label != null:
+		_secondary_label.text = str(amount)
+
+
+func get_secondary_amount_text() -> String:
+	return _secondary_label.text if _secondary_label != null else ""
+
+
+func get_secondary_anchor_global() -> Vector2:
+	if _secondary_icon == null:
+		return get_resource_anchor_global()
+	return _secondary_icon.get_global_rect().get_center()
 
 
 func get_resource_amount_text() -> String:

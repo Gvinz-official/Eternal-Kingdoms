@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="UnitData" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/unit_data.gd" id="1_unit"]
+[ext_resource type="PackedScene" path="res://scenes/units/defenders/miner.tscn" id="2_scene"]
+
+[resource]
+script = ExtResource("1_unit")
+unit_id = &"miner"
+display_name = "UNIT_MINER_NAME"
+description = "UNIT_MINER_DESC"
+character_scene = ExtResource("2_scene")
+health = 340.0
+damage = 0.0
+attack_speed = 0.0
+attack_range = 0.0
+armor = 15.0
+placeholder_style = &"dwarf_miner"
+placeholder_tint = Color(0.45, 0.35, 0.28, 1.0)
+placeholder_accent = Color(0.7, 0.76, 0.84, 1.0)
+resource_cost = 50
+cooldown = 7.5
+unit_role = &"economy"
+production_amount = 15
+production_interval = 20.0
+first_production_delay = 8.0
+produces_secondary = true
+special_ability = &"mine_metal"

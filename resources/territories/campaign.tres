@@ -48,7 +48,7 @@ owner_faction = &"orcs"
 terrain = &"forest"
 difficulty = 1
 levels = Array[ExtResource("3_level")]([ExtResource("l1"), ExtResource("l2"), ExtResource("l3"), ExtResource("l4"), ExtResource("l5")])
-linked_territories = Array[StringName]([&"heartwood", &"blood_hills"])
+linked_territories = Array[StringName]([&"heartwood", &"blood_hills", &"ironhold"])
 capture_reward_gold = 200
 capture_reward_marks = 3
 map_position = Vector2(440, 360)
@@ -81,6 +81,21 @@ capture_reward_gold = 400
 capture_reward_marks = 5
 map_position = Vector2(960, 330)
 
+[sub_resource type="Resource" id="ironhold"]
+script = ExtResource("2_territory")
+territory_id = &"ironhold"
+display_name = "TERRITORY_IRONHOLD_NAME"
+description = "TERRITORY_IRONHOLD_DESC"
+owner_faction = &"dwarves"
+terrain = &"mountains"
+difficulty = 1
+linked_territories = Array[StringName]([&"forest_edge"])
+capture_reward_gold = 0
+capture_reward_marks = 0
+starts_captured = true
+home_faction = &"dwarves"
+map_position = Vector2(400, 200)
+
 [sub_resource type="Resource" id="crown_vale"]
 script = ExtResource("2_territory")
 territory_id = &"crown_vale"
@@ -112,4 +127,4 @@ map_position = Vector2(790, 560)
 
 [resource]
 script = ExtResource("1_campaign")
-territories = Array[ExtResource("2_territory")]([SubResource("heartwood"), SubResource("forest_edge"), SubResource("blood_hills"), SubResource("ashen_wastes"), SubResource("crown_vale"), SubResource("border_marches")])
+territories = Array[ExtResource("2_territory")]([SubResource("heartwood"), SubResource("forest_edge"), SubResource("blood_hills"), SubResource("ashen_wastes"), SubResource("crown_vale"), SubResource("border_marches"), SubResource("ironhold")])

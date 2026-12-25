@@ -29,6 +29,7 @@ func _run() -> void:
 	var wastes_only := false
 	var humans_only := false
 	var marches_only := false
+	var dwarves_only := false
 	for arg in OS.get_cmdline_user_args():
 		if arg == "--scenario=campaign":
 			campaign_only = true
@@ -42,6 +43,8 @@ func _run() -> void:
 			humans_only = true
 		if arg == "--scenario=marches":
 			marches_only = true
+		if arg == "--scenario=dwarves":
+			dwarves_only = true
 		if arg.begins_with("--size="):
 			var parts := arg.trim_prefix("--size=").split("x")
 			size = Vector2i(int(parts[0]), int(parts[1]))
@@ -50,6 +53,11 @@ func _run() -> void:
 	# Screens are captured against a throwaway save, never the player's own.
 	root.get_node("ProgressionManager").configure("user://screenshot_progress.cfg")
 	root.get_node("ProgressionManager").reset_progress()
+	if dwarves_only:
+		await _dwarves(suffix)
+		await root.get_node("AudioManager").shutdown()
+		quit()
+		return
 	if marches_only:
 		await _marches(suffix)
 		await root.get_node("AudioManager").shutdown()
@@ -589,4 +597,65 @@ func _marches(suffix: String) -> void:
 	await _save("marches_map%s.png" % suffix)
 	screen.close_panel()
 	await _save("marches_map_overview%s.png" % suffix)
+	screen.free()
+
+
+func _dwarves(suffix: String) -> void:
+	var progression := root.get_node("ProgressionManager")
+	var world := root.get_node("WorldMapManager")
+	var game := root.get_node("GameManager")
+	game.set_locale("ru")
+	progression.set_faction(&"dwarves")
+	root.get_node("FactionManager").select_faction(&"dwarves")
+	var o = load("res://resources/factions/orcs.tres")
+	var edge = world.get_territory(&"forest_edge")
+
+	# The whole dwarf host in their fortress against a mixed warband.
+	var battle = load("res://scenes/battle/battle.tscn").instantiate()
+	battle.level = edge.levels[3]
+	battle.auto_start_waves = false
+	root.add_child(battle)
+	await process_frame
+	var f = battle.faction
+	var layout := {
+		Vector2i(0, 0): &"prospector", Vector2i(1, 0): &"thunderer", Vector2i(3, 0): &"ironbreaker",
+		Vector2i(0, 1): &"miner", Vector2i(1, 1): &"dwarf_cannon", Vector2i(2, 1): &"runesmith",
+		Vector2i(3, 1): &"flamethrower",
+		Vector2i(0, 2): &"prospector", Vector2i(1, 2): &"thunderer", Vector2i(2, 2): &"engineer",
+		Vector2i(0, 3): &"miner", Vector2i(1, 3): &"thunderer", Vector2i(4, 3): &"ironbreaker",
+		Vector2i(0, 4): &"prospector", Vector2i(2, 4): &"flamethrower",
+	}
+	for cell in layout:
+		battle.units.place_unit(f.get_unit(layout[cell]), cell)
+	for pair in [[&"orc_warrior", 0, 6.4], [&"orc_shieldbearer", 1, 4.6], [&"orc_brute", 2, 6.0],
+			[&"orc_berserker", 3, 5.4], [&"orc_warrior", 4, 3.7], [&"orc_wolf_rider", 1, 7.4]]:
+		var e = battle.enemies.spawn_enemy(o.get_enemy(pair[0]), pair[1])
+		e.global_position.x = battle.grid.to_global(Vector2((pair[2] + 0.5) * battle.grid.cell_size.x, 0)).x
+	battle.pickups.spawn_sky_drop(25, 6)
+	battle.pickups.spawn_produced(15, battle.grid.to_global(Vector2(52, 200)), true)
+	await create_timer(4.2).timeout
+	await _save("dwarves_battle%s.png" % suffix, 2)
+	battle.free()
+
+	# The dwarves' home on the campaign map, then cards with two costs.
+	var screen: Control = load("res://scenes/world_map/world_map.tscn").instantiate()
+	root.add_child(screen)
+	await process_frame
+	screen.select_territory(world.get_territory(&"ironhold"))
+	await _save("dwarves_map%s.png" % suffix)
+	screen.free()
+	screen = load("res://scenes/menus/faction_select.tscn").instantiate()
+	root.add_child(screen)
+	await _save("dwarves_factions%s.png" % suffix)
+	screen.free()
+	for i in 4:
+		progression.complete_level(edge.levels[i], world.campaign)
+	game.current_level = edge.levels[4]
+	screen = load("res://scenes/menus/unit_select.tscn").instantiate()
+	root.add_child(screen)
+	await _save("dwarves_unit_select%s.png" % suffix)
+	screen.free()
+	screen = load("res://scenes/menus/upgrades.tscn").instantiate()
+	root.add_child(screen)
+	await _save("dwarves_upgrades%s.png" % suffix)
 	screen.free()

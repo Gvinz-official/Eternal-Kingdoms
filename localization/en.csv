@@ -245,3 +245,40 @@ ENEMY_ORC_PACK_WARLORD_NAME,Wolf Pack Warlord
 ENEMY_ORC_PACK_WARLORD_DESC,"Rides a huge war wolf. Leaps across the field at the nearest defender and stuns it with his cleaver, calls wolf riders, and his howl drives the whole horde faster."
 BOSS_PHASE_PACK_HUNT,The Warlord begins the hunt!
 BOSS_PHASE_PACK_HOWL,The pack's howl drives the horde on!
+FACTION_DWARVES_NAME,Dwarves — Mountain Kingdom
+FACTION_DWARVES_DESC,"Heavy armour, engineering and siege guns. They mine gold and metal: metal pays for guards, machines and cannons. Slow, but unbreakable."
+RESOURCE_METAL,Metal
+LAST_DEFENSE_DWARVES,Iron Gates
+TERRITORY_IRONHOLD_NAME,Ironhold
+TERRITORY_IRONHOLD_DESC,"The Mountain Kingdom's fortress carved into the peaks: forges, mines and rune gates. From here the dwarf clans march down to the forest edge."
+UNIT_PROSPECTOR_NAME,Prospector
+UNIT_PROSPECTOR_DESC,Pans gold from mountain streams: produces gold.
+UNIT_MINER_NAME,Miner
+UNIT_MINER_DESC,"Mines metal, the dwarves' second resource. Without metal there are no guards, machines or cannons."
+UNIT_THUNDERER_NAME,Thunderer
+UNIT_THUNDERER_DESC,"A marksman with a long rifle: precise, powerful shots that often crit."
+UNIT_IRONBREAKER_NAME,Ironbreaker
+UNIT_IRONBREAKER_DESC,"Clad in rune steel. Stone skin: no single blow takes more than 45 health — brutes and chieftains cannot break him."
+UNIT_ENGINEER_NAME,Engineer
+UNIT_ENGINEER_DESC,"Builds an iron barricade on a free cell ahead. The barricade holds the orcs while the shooters work."
+UNIT_IRON_BARRICADE_NAME,Iron Barricade
+UNIT_IRON_BARRICADE_DESC,The engineer's riveted iron wall. Lasts 30 seconds.
+UNIT_RUNESMITH_NAME,Runesmith
+UNIT_RUNESMITH_DESC,"Rune ward: nearby allies (and the runesmith himself) gain +25 armour."
+UNIT_FLAMETHROWER_NAME,Flamethrower
+UNIT_FLAMETHROWER_DESC,"Sprays fire 2.5 cells ahead: hits every orc in the lane and sets them alight."
+UNIT_DWARF_CANNON_NAME,Cannon
+UNIT_DWARF_CANNON_DESC,"A siege gun: a heavy ball hits the target and scatters the orcs around it. Expensive, but it breaks crowds."
+UPGRADE_DEEP_VEINS,Deep Veins
+UPGRADE_GOLD_SIEVES,Gold Sieves
+UPGRADE_RIFLED_BARRELS,Rifled Barrels
+UPGRADE_GROMRIL_PLATE,Gromril Plate
+UPGRADE_STEAM_WINCHES,Steam Winches
+UPGRADE_MASTER_RUNES,Master Runes
+UPGRADE_DRAGON_OIL,Dragon Oil
+UPGRADE_BLACK_POWDER,Black Powder
+UPGRADE_MOUNTAIN_VAULT,Mountain Vault
+UPGRADE_MINT_OF_THE_DEEP,Mint of the Deep
+UPGRADE_TUNNEL_COURIERS,Tunnel Couriers
+UPGRADE_CLAN_COUNCIL,Clan Council
+UPGRADE_GATE_RUNES,Gate Runes

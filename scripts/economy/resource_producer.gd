@@ -6,6 +6,8 @@ extends CombatantComponent
 ## It only announces production; UnitManager forwards it to the pickups.
 
 signal resource_produced(amount: int, origin: Vector2)
+## Like [signal resource_produced], for the faction's second resource.
+signal secondary_produced(amount: int, origin: Vector2)
 
 ## Where the pickup appears, relative to the unit origin.
 @export var spawn_offset: Vector2 = Vector2(0, -24)
@@ -17,6 +19,7 @@ var growth: int = 0
 var max_amount: int = 0
 ## Set by the cell the unit stands on (fertile fields produce more).
 var multiplier: float = 1.0
+var produces_secondary := false
 
 var _timer: float = 0.0
 var _active := true
@@ -30,6 +33,7 @@ func configure(stats: CombatantData) -> void:  # override
 	interval = unit_data.production_interval
 	growth = unit_data.production_growth
 	max_amount = unit_data.production_max
+	produces_secondary = unit_data.produces_secondary
 	_timer = unit_data.first_production_delay
 
 
@@ -57,6 +61,9 @@ func _physics_process(delta: float) -> void:
 		return
 	_timer += interval
 	unit.visual.play_attack()
-	resource_produced.emit(get_current_yield(), unit.global_position + spawn_offset)
+	if produces_secondary:
+		secondary_produced.emit(get_current_yield(), unit.global_position + spawn_offset)
+	else:
+		resource_produced.emit(get_current_yield(), unit.global_position + spawn_offset)
 	if growth > 0:
 		amount = mini(amount + growth, max_amount)

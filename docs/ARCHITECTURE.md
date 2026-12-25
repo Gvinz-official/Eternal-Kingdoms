@@ -444,6 +444,25 @@ Cartoon Dark Fantasy: чиби-пропорции, крупные выразит
 * `balance_report.gd` обходит территории от дома фракции (поиск в ширину по
   связям), поэтому колода бота растёт так же, как у игрока этой фракции.
 
+## 6e. Второй ресурс и гномы
+
+* `EconomyConfig.secondary_*` — необязательный второй ресурс фракции
+  (`has_secondary()`). Один и тот же `ResourceManager` хранит оба счётчика:
+  `can_afford(cost, secondary_cost)` / `try_spend(...)` списывают оба
+  сразу или ничего.
+* `UnitData.secondary_cost` и `produces_secondary`. `ResourceProducer`
+  выдаёт сигнал `secondary_produced`, `UnitManager` пересылает его,
+  `PickupManager.spawn_produced(..., secondary=true)` делает слиток, а сбор
+  зачисляет его через `add_secondary`.
+* Интерфейс: `BattleHud.show_secondary()` добавляет вторую строку счётчика,
+  `UnitCard.set_secondary_resource()` — вторую цену на карточке.
+* Новое: способность `StoneSkin` (через крючок `absorb_damage`),
+  режим `flame_jet` у `AreaBlastAttack`, ядро (`Projectile.Look.BALL`),
+  стиль последней защиты `iron_gates`, стиль базы `fortress`,
+  рисунки `DwarfArt`.
+* Фракция без второго ресурса работает как раньше — тесты эльфов и людей
+  не менялись.
+
 ## 6a. Звук, настройки, анимации интерфейса
 
 * **Звук.** `Synth` (`scripts/audio/synth.gd`) — маленький офлайн-синтезатор:

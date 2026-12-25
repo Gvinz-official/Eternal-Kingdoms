@@ -83,7 +83,7 @@ func _decide() -> void:
 	# 2. A wall in front of a lane that is about to be overrun.
 	for lane in _lanes_by_threat(threats):
 		if threats[lane] >= 450.0 and _count_role(lane, FRONT) == 0 and _enemy_close(lane, 4.5):
-			if _place_best(_by_role(FRONT), lane, [5, 4, 6, 3]):
+			if _place_best(_by_role(FRONT), lane, _ahead_of_enemy(lane, [5, 4, 6, 3])):
 				return
 			if _has_ready(_by_role(FRONT)):
 				return  # wall card is ready: save up for it
@@ -120,10 +120,32 @@ func _decide() -> void:
 ## Economy goes on wheat fields first (they produce more), then into the
 ## back columns of the lane with the fewest producers.
 func _place_economy(columns: Array) -> bool:
+	var producers := _economy_pick()
 	for cell in battle.level.fertile_cells:
-		if _place_best(_by_role(["economy"]), cell.y, [cell.x]):
+		if _place_best(producers, cell.y, [cell.x]):
 			return true
-	return _place_best(_by_role(["economy"]), _lane_with_fewest(["economy"]), columns)
+	return _place_best(producers, _lane_with_fewest(["economy"]), columns)
+
+
+## With two resources (dwarves), about a third of the producers dig the
+## second one; otherwise any economy unit will do.
+func _economy_pick() -> Array[UnitData]:
+	var all := _by_role(["economy"])
+	if not battle.resources.has_secondary():
+		return all
+	var second := 0
+	var total := 0
+	for defender in battle.units.get_units():
+		if defender.data.unit_role == &"economy":
+			total += 1
+			if defender.data.produces_secondary:
+				second += 1
+	var want_second := total >= 2 and second * 3 < total
+	var picked: Array[UnitData] = []
+	for unit in all:
+		if unit.produces_secondary == want_second:
+			picked.append(unit)
+	return picked if not picked.is_empty() else all
 
 
 ## Like a careful player, the bot does not build on lava fissures unless it
@@ -159,6 +181,19 @@ func _emergency_block(lane: int) -> void:
 	typed.assign(cheap)
 	if front < battle.combat.cells_to_pixels(3.0):
 		_place_best(typed.slice(0, 1), lane, [column, column - 1], false)
+
+
+## Only the columns in front of the lane's leading enemy: a wall behind
+## an orc that already walked past it holds nothing.
+func _ahead_of_enemy(lane: int, columns: Array) -> Array:
+	var front := INF
+	for enemy in battle.combat.get_combatants(Combatant.Team.ENEMIES, lane):
+		front = minf(front, battle.combat.lane_x(enemy))
+	var limit := int(front / battle.grid.cell_size.x) if front != INF else GridManager.COLUMNS
+	var result := columns.filter(func(c: int) -> bool: return c < limit)
+	if result.is_empty() and limit > 1:
+		result = [limit - 1]
+	return result
 
 
 func _leaper_far(lane: int) -> bool:

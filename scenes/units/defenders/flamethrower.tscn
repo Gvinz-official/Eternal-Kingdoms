@@ -1,0 +1,14 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/units/defenders/defender_base.tscn" id="1_base"]
+[ext_resource type="Script" path="res://scripts/combat/behaviors/area_blast_attack.gd" id="2_blast"]
+
+[node name="Flamethrower" instance=ExtResource("1_base")]
+
+[node name="AreaBlastAttack" type="Node" parent="."]
+script = ExtResource("2_blast")
+first_attack_delay = 0.3
+lane_radius = 0
+effect_color = Color(1, 0.55, 0.15, 1)
+flame_jet = true
+muzzle_offset = Vector2(40, -22)

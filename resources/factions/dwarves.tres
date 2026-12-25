@@ -1,0 +1,47 @@
+[gd_resource type="Resource" script_class="FactionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/faction_data.gd" id="1_faction"]
+[ext_resource type="Script" path="res://scripts/core/unit_data.gd" id="2_unit"]
+[ext_resource type="Script" path="res://scripts/progression/upgrade_data.gd" id="3_upgrade"]
+[ext_resource type="Resource" path="res://resources/factions/dwarves_economy.tres" id="5_economy"]
+[ext_resource type="Resource" path="res://resources/units/dwarves/prospector.tres" id="u0"]
+[ext_resource type="Resource" path="res://resources/units/dwarves/miner.tres" id="u1"]
+[ext_resource type="Resource" path="res://resources/units/dwarves/thunderer.tres" id="u2"]
+[ext_resource type="Resource" path="res://resources/units/dwarves/ironbreaker.tres" id="u3"]
+[ext_resource type="Resource" path="res://resources/units/dwarves/engineer.tres" id="u4"]
+[ext_resource type="Resource" path="res://resources/units/dwarves/runesmith.tres" id="u5"]
+[ext_resource type="Resource" path="res://resources/units/dwarves/flamethrower.tres" id="u6"]
+[ext_resource type="Resource" path="res://resources/units/dwarves/dwarf_cannon.tres" id="u7"]
+[ext_resource type="Resource" path="res://resources/upgrades/dwarves/deep_veins.tres" id="g0"]
+[ext_resource type="Resource" path="res://resources/upgrades/dwarves/gold_sieves.tres" id="g1"]
+[ext_resource type="Resource" path="res://resources/upgrades/dwarves/rifled_barrels.tres" id="g2"]
+[ext_resource type="Resource" path="res://resources/upgrades/dwarves/gromril_plate.tres" id="g3"]
+[ext_resource type="Resource" path="res://resources/upgrades/dwarves/steam_winches.tres" id="g4"]
+[ext_resource type="Resource" path="res://resources/upgrades/dwarves/master_runes.tres" id="g5"]
+[ext_resource type="Resource" path="res://resources/upgrades/dwarves/dragon_oil.tres" id="g6"]
+[ext_resource type="Resource" path="res://resources/upgrades/dwarves/black_powder.tres" id="g7"]
+[ext_resource type="Resource" path="res://resources/upgrades/dwarves/mountain_vault.tres" id="g8"]
+[ext_resource type="Resource" path="res://resources/upgrades/dwarves/mint_of_the_deep.tres" id="g9"]
+[ext_resource type="Resource" path="res://resources/upgrades/dwarves/tunnel_couriers.tres" id="g10"]
+[ext_resource type="Resource" path="res://resources/upgrades/dwarves/clan_council.tres" id="g11"]
+[ext_resource type="Resource" path="res://resources/upgrades/dwarves/gate_runes.tres" id="g12"]
+
+[resource]
+script = ExtResource("1_faction")
+faction_id = &"dwarves"
+display_name = "FACTION_DWARVES_NAME"
+description = "FACTION_DWARVES_DESC"
+is_playable = true
+primary_color = Color(0.5, 0.33, 0.2, 1)
+secondary_color = Color(0.68, 0.72, 0.78, 1)
+accent_color = Color(0.8, 0.52, 0.24, 1)
+economy = ExtResource("5_economy")
+last_defense_name = "LAST_DEFENSE_DWARVES"
+last_defense_speed = 420.0
+last_defense_color = Color(0.45, 0.85, 1.0, 1)
+last_defense_style = &"iron_gates"
+base_style = &"fortress"
+units = Array[ExtResource("2_unit")]([ExtResource("u0"), ExtResource("u1"), ExtResource("u2"), ExtResource("u3"), ExtResource("u4"), ExtResource("u5"), ExtResource("u6"), ExtResource("u7")])
+starting_units = Array[ExtResource("2_unit")]([ExtResource("u0"), ExtResource("u1"), ExtResource("u2")])
+deck_size = 6
+upgrades = Array[ExtResource("3_upgrade")]([ExtResource("g0"), ExtResource("g1"), ExtResource("g2"), ExtResource("g3"), ExtResource("g4"), ExtResource("g5"), ExtResource("g6"), ExtResource("g7"), ExtResource("g8"), ExtResource("g9"), ExtResource("g10"), ExtResource("g11"), ExtResource("g12")])

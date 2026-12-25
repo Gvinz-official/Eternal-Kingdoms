@@ -67,7 +67,8 @@ func test_humans_are_a_valid_playable_faction_with_eight_units() -> void:
 		ids[unit.unit_id] = true
 		assert_false(elves.units.has(unit), "no unit shared with the elves")
 	assert_eq(ids.size(), 8, "unique ids")
-	assert_eq(FactionManager.get_playable_factions().size(), 2, "elves and humans are playable")
+	assert_true(FactionManager.get_playable_factions().has(humans), "humans are playable")
+	assert_true(FactionManager.get_playable_factions().has(elves), "next to the elves")
 	for upgrade in humans.upgrades:
 		assert_eq(upgrade.validate(), PackedStringArray(), "%s valid" % upgrade.upgrade_id)
 	assert_eq(humans.economy.pickup_style, &"coin")

@@ -122,6 +122,18 @@ func _draw_terrain_icon(center: Vector2) -> void:
 				Vector2(6, -14)])
 			ArtKit.body(self, sheaf, Color(0.95, 0.8, 0.38), 1.0, 0.8, center.x + 16)
 			draw_line(center + Vector2(9, -3), center + Vector2(19, -3), Color(0.6, 0.38, 0.15), 1.6)
+		&"mountains":
+			# Two peaks with snow and a carved gate.
+			for peak in [[Vector2(-10, 14), 15.0, 28.0], [Vector2(10, 14), 13.0, 22.0]]:
+				var foot: Vector2 = center + (peak[0] as Vector2)
+				var w: float = peak[1]
+				var h: float = peak[2]
+				var mountain := PackedVector2Array([foot + Vector2(-w, 0), foot + Vector2(0, -h), foot + Vector2(w, 0)])
+				ArtKit.body(self, mountain, Color(0.5, 0.48, 0.54), 1.0, 0.8, foot.x + 3)
+				draw_colored_polygon(PackedVector2Array([foot + Vector2(-w * 0.35, -h * 0.65), foot + Vector2(0, -h),
+					foot + Vector2(w * 0.35, -h * 0.65)]), Color(0.92, 0.93, 0.96))
+			draw_rect(Rect2(center + Vector2(-5, 4), Vector2(10, 10)), Color(0.1, 0.07, 0.05))
+			draw_rect(Rect2(center + Vector2(-7, 1), Vector2(14, 3)), Color(0.8, 0.52, 0.24))
 		&"kingdom":
 			# Castle keep with two towers and a crown banner.
 			var stone := Color(0.82, 0.8, 0.74)

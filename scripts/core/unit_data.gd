@@ -16,6 +16,8 @@ const ROLES: Array[StringName] = [
 @export_group("Deployment")
 ## Price in the faction's battle resource.
 @export var resource_cost: int = 50
+## Cost in the faction's second resource (the dwarves' metal), 0 = none.
+@export var secondary_cost: int = 0
 ## Card recharge time in seconds after a successful placement.
 @export var cooldown: float = 5.0
 
@@ -33,6 +35,8 @@ const ROLES: Array[StringName] = [
 @export var production_growth: int = 0
 ## Ceiling of a growing production (used when production_growth > 0).
 @export var production_max: int = 0
+## Produces the faction's second resource (metal) instead of the main one.
+@export var produces_secondary: bool = false
 
 
 ## Returns a list of human-readable problems; an empty list means valid.
@@ -43,6 +47,8 @@ func validate() -> PackedStringArray:
 		errors.append("%s: unit_id is empty" % label)
 	if resource_cost < 0:
 		errors.append("%s: resource_cost must not be negative" % label)
+	if secondary_cost < 0:
+		errors.append("%s: secondary_cost must not be negative" % label)
 	if cooldown < 0.0:
 		errors.append("%s: cooldown must not be negative" % label)
 	if not ROLES.has(unit_role):

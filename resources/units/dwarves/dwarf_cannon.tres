@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="UnitData" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/unit_data.gd" id="1_unit"]
+[ext_resource type="PackedScene" path="res://scenes/units/defenders/dwarf_cannon.tscn" id="2_scene"]
+[ext_resource type="Script" path="res://scripts/combat/abilities/splash_data.gd" id="3_splash"]
+[ext_resource type="Script" path="res://scripts/combat/abilities/ability_data.gd" id="9_ability"]
+
+[sub_resource type="Resource" id="sub_1"]
+script = ExtResource("3_splash")
+radius_cells = 1.0
+damage_ratio = 0.7
+
+[resource]
+script = ExtResource("1_unit")
+unit_id = &"dwarf_cannon"
+display_name = "UNIT_DWARF_CANNON_NAME"
+description = "UNIT_DWARF_CANNON_DESC"
+character_scene = ExtResource("2_scene")
+health = 350.0
+damage = 70.0
+attack_speed = 0.3
+attack_range = 9.0
+armor = 30.0
+placeholder_style = &"dwarf_cannon"
+placeholder_tint = Color(0.4, 0.34, 0.3, 1.0)
+placeholder_accent = Color(0.8, 0.52, 0.24, 1.0)
+resource_cost = 200
+secondary_cost = 50
+cooldown = 30.0
+unit_role = &"area_damage"
+special_ability = &"cannon_splash"
+abilities = Array[ExtResource("9_ability")]([SubResource("sub_1")])

@@ -97,6 +97,7 @@ func _draw() -> void:
 	_draw_farmland(k, rng)
 	_draw_hills(k, rng)
 	_draw_mountains(k, rng)
+	_draw_hold(k)
 	_draw_river(k)
 	_draw_forest(k, rng)
 	_draw_roads(k)
@@ -242,6 +243,22 @@ func _draw_mountains(k: Vector2, rng: RandomNumberGenerator) -> void:
 		var cap := PackedVector2Array([(peak + Vector2(-15, 22)) * k, peak * k, (peak + Vector2(15, 22)) * k,
 			(peak + Vector2(6, 16)) * k, (peak + Vector2(-3, 20)) * k])
 		K.fill(self, cap, SNOW)
+
+
+## The dwarves' Ironhold carved into the mountains: a gate with glowing
+## windows and a forge chimney.
+func _draw_hold(k: Vector2) -> void:
+	var c := Vector2(330, 196) * k
+	var rock := Color(0.32, 0.3, 0.34)
+	K.body(self, PackedVector2Array([c + Vector2(-34, 12) * k, c + Vector2(-26, -26) * k, c + Vector2(-8, -40) * k,
+		c + Vector2(14, -32) * k, c + Vector2(30, 12) * k]), rock, 1.0, k.x * 0.7, c.x + 10 * k.x)
+	draw_rect(Rect2(c + Vector2(-8, -12) * k, Vector2(16, 24) * k), Color(0.08, 0.06, 0.05))
+	draw_rect(Rect2(c + Vector2(-12, -18) * k, Vector2(24, 6) * k), Color(0.5, 0.48, 0.46))
+	for w in [Vector2(-22, -8), Vector2(18, -10), Vector2(-14, -26), Vector2(6, -26)]:
+		draw_rect(Rect2(c + (w as Vector2) * k, Vector2(4, 5) * k), Color(1.0, 0.75, 0.35))
+	draw_rect(Rect2(c + Vector2(20, -48) * k, Vector2(6, 16) * k), rock.darkened(0.2))
+	for i in 3:
+		draw_circle(c + Vector2(24 + i * 4, -54 - i * 8) * k, (4.0 + i * 2.0) * k.x, Color(0.6, 0.58, 0.56, 0.5 - i * 0.12))
 
 
 func _draw_river(k: Vector2) -> void:

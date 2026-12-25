@@ -6,7 +6,7 @@ extends Node2D
 
 signal finished(projectile: Projectile)
 
-enum Look { ORB, AXE, SHARD, ARROW, BOLT }
+enum Look { ORB, AXE, SHARD, ARROW, BOLT, BALL }
 
 @export var look: Look = Look.ORB
 @export var color: Color = Color(0.45, 1.0, 0.88)
@@ -88,8 +88,19 @@ func _draw() -> void:
 			_draw_arrow(1.0)
 		Look.BOLT:
 			_draw_arrow(0.7)
+		Look.BALL:
+			_draw_ball()
 		_:
 			_draw_orb()
+
+
+## An iron cannonball with a smoke trail.
+func _draw_ball() -> void:
+	for i in 3:
+		draw_circle(Vector2(-10.0 - i * 9.0, -1.0 * i), radius * (0.8 - i * 0.18), Color(0.7, 0.68, 0.64, 0.35 - i * 0.1))
+	draw_circle(Vector2.ZERO, radius + 1.5, Color(0.08, 0.07, 0.07))
+	draw_circle(Vector2.ZERO, radius, Color(0.28, 0.28, 0.3))
+	draw_circle(Vector2(-radius * 0.3, -radius * 0.35), radius * 0.35, Color(0.62, 0.62, 0.66))
 
 
 func _draw_orb() -> void:

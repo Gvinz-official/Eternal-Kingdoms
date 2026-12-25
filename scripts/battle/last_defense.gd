@@ -10,7 +10,7 @@ signal finished(lane: int)
 
 enum State { READY, ACTIVE, USED }
 
-const STYLES: Array[StringName] = [&"spirit", &"royal_guard"]
+const STYLES: Array[StringName] = [&"spirit", &"royal_guard", &"iron_gates"]
 
 var lane: int = 0
 var speed: float = 480.0
@@ -87,6 +87,8 @@ func _physics_process(delta: float) -> void:
 func _draw() -> void:
 	if style == &"royal_guard":
 		_draw_royal_guard()
+	elif style == &"iron_gates":
+		_draw_iron_gates()
 	else:
 		_draw_spirit()
 
@@ -140,6 +142,33 @@ func _draw_royal_guard() -> void:
 	draw_colored_polygon(PackedVector2Array([Vector2(46, -33), Vector2(56, -30), Vector2(46, -27)]), steel)
 	draw_colored_polygon(PackedVector2Array([Vector2(36, -30), Vector2(30, -38), Vector2(26, -29)]), gold)
 	ArtKit.sparkle(self, Vector2(52, -36), 3.5, Color(1, 1, 1, 0.9), 1.0)
+
+
+## The dwarves' Iron Gates: a spiked iron ram-wall on wheels that rolls down
+## the lane, runes blazing on its face.
+func _draw_iron_gates() -> void:
+	ArtKit.glow(self, Vector2(0, -16), 34.0, color, 0.5)
+	draw_set_transform(Vector2(0, 14), 0.0, Vector2(1.0, 0.3))
+	draw_circle(Vector2.ZERO, 26.0, Color(0, 0, 0, 0.25))
+	draw_set_transform(Vector2.ZERO)
+	var iron := Color(0.42, 0.44, 0.48)
+	var bronze := Color(0.8, 0.52, 0.24)
+	var rune := Color(0.45, 0.85, 1.0)
+	for wx in [-12.0, 12.0]:
+		ArtKit.ball(self, Vector2(wx, 8), 7.0, Color(0.35, 0.24, 0.14), 1.0, 0.8, false)
+		draw_arc(Vector2(wx, 8), 7.0, 0.0, TAU, 14, iron, 2.0, true)
+	var plate := ArtKit.pts(Vector2.ZERO, 1.0, [Vector2(-20, 4), Vector2(16, 4), Vector2(20, -44), Vector2(-16, -44)])
+	ArtKit.body(self, plate, iron, 1.0, 0.8, 8.0, 0.25, 0.2)
+	for y in [-34.0, -20.0, -6.0]:
+		draw_line(Vector2(-18, y), Vector2(18, y), iron.darkened(0.35), 1.4)
+	var trim := ArtKit.pts(Vector2.ZERO, 1.0, [Vector2(16, 4), Vector2(22, 4), Vector2(26, -44), Vector2(20, -44)])
+	ArtKit.body(self, trim, bronze, 1.0, 0.8)
+	for sy in [-38.0, -24.0, -10.0]:
+		var spike := ArtKit.pts(Vector2.ZERO, 1.0, [Vector2(23, sy - 4), Vector2(36, sy), Vector2(23, sy + 4)])
+		ArtKit.body(self, spike, Color(0.75, 0.78, 0.84), 1.0, 0.7)
+	ArtKit.glow(self, Vector2(0, -22), 10.0, rune, 1.0)
+	draw_line(Vector2(0, -32), Vector2(0, -12), rune.lightened(0.3), 2.4)
+	draw_line(Vector2(-6, -26), Vector2(6, -18), rune.lightened(0.3), 2.4)
 
 
 func _draw_spirit() -> void:

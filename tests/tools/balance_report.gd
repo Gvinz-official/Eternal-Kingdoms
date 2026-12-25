@@ -85,7 +85,8 @@ func _deck(faction, unlocked: Array) -> Array[UnitData]:
 	var priority := [&"forest_novice", &"rune_sorcerer", &"frost_seer", &"grove_guardian", &"moon_seer",
 		&"high_archmage", &"sun_priestess", &"spirit_summoner",
 		&"tax_collector", &"archer", &"crossbowman", &"shieldbearer", &"royal_knight", &"standard_bearer",
-		&"paladin", &"swordsman"]
+		&"paladin", &"swordsman",
+		&"prospector", &"miner", &"thunderer", &"ironbreaker", &"dwarf_cannon", &"flamethrower", &"runesmith", &"engineer"]
 	var deck: Array[UnitData] = []
 	for id in priority:
 		var unit = faction.get_unit(id)

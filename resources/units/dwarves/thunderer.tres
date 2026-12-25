@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="UnitData" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/unit_data.gd" id="1_unit"]
+[ext_resource type="PackedScene" path="res://scenes/units/defenders/thunderer.tscn" id="2_scene"]
+
+[resource]
+script = ExtResource("1_unit")
+unit_id = &"thunderer"
+display_name = "UNIT_THUNDERER_NAME"
+description = "UNIT_THUNDERER_DESC"
+character_scene = ExtResource("2_scene")
+health = 240.0
+damage = 34.0
+attack_speed = 0.6
+attack_range = 9.0
+armor = 20.0
+crit_chance = 0.15
+crit_multiplier = 1.8
+placeholder_style = &"dwarf_thunderer"
+placeholder_tint = Color(0.3, 0.38, 0.5, 1.0)
+placeholder_accent = Color(0.8, 0.52, 0.24, 1.0)
+resource_cost = 100
+cooldown = 7.5
+unit_role = &"ranged"
+special_ability = &"thunder_shot"

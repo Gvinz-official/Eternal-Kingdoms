@@ -3,7 +3,7 @@ extends RefCounted
 ## Draws a battle resource the same way everywhere (pickups, HUD, cards,
 ## upgrade icons): the elves' faceted nature gem or the humans' gold coin.
 
-const STYLES: Array[StringName] = [&"gem", &"coin"]
+const STYLES: Array[StringName] = [&"gem", &"coin", &"ingot"]
 
 
 static func draw(canvas: CanvasItem, center: Vector2, r: float, color: Color, style: StringName,
@@ -12,6 +12,8 @@ static func draw(canvas: CanvasItem, center: Vector2, r: float, color: Color, st
 		ArtKit.glow(canvas, center, r * 1.6, color, 1.0)
 	if style == &"coin":
 		_coin(canvas, center, r, color)
+	elif style == &"ingot":
+		_ingot(canvas, center, r, color)
 	else:
 		_gem(canvas, center, r, color)
 
@@ -49,3 +51,21 @@ static func _coin(canvas: CanvasItem, center: Vector2, r: float, color: Color) -
 	canvas.draw_arc(Vector2(-r * 0.3, -r * 0.45), r * 0.22, PI * 1.1, PI * 1.6, 6, Color(1, 1, 0.9, 0.85),
 		maxf(1.0, r * 0.08), true)
 	canvas.draw_set_transform(Vector2.ZERO)
+
+
+## A steel ingot (the dwarves' metal): a bevelled bar with a rune stamp.
+static func _ingot(canvas: CanvasItem, center: Vector2, r: float, color: Color) -> void:
+	var top := PackedVector2Array([center + Vector2(-r * 0.7, -r * 0.45), center + Vector2(r * 0.7, -r * 0.45),
+		center + Vector2(r * 1.0, -r * 0.05), center + Vector2(-r * 1.0, -r * 0.05)])
+	var front := PackedVector2Array([center + Vector2(-r * 1.0, -r * 0.05), center + Vector2(r * 1.0, -r * 0.05),
+		center + Vector2(r * 0.9, r * 0.6), center + Vector2(-r * 0.9, r * 0.6)])
+	ArtKit.gradient(canvas, front, color, color.darkened(0.35))
+	ArtKit.gradient(canvas, top, color.lightened(0.45), color.lightened(0.15))
+	canvas.draw_line(center + Vector2(-r * 0.55, -r * 0.33), center + Vector2(r * 0.2, -r * 0.33),
+		Color(1, 1, 1, 0.7), maxf(1.0, r * 0.1), true)
+	# Rune stamp on the front face.
+	var w := maxf(1.0, r * 0.09)
+	canvas.draw_line(center + Vector2(0, r * 0.08), center + Vector2(0, r * 0.48), color.darkened(0.55), w, true)
+	canvas.draw_line(center + Vector2(-r * 0.2, r * 0.14), center + Vector2(r * 0.2, r * 0.42), color.darkened(0.55), w, true)
+	var outline := PackedVector2Array([top[0], top[1], top[2], front[2], front[3], top[3]])
+	ArtKit.outline(canvas, outline, maxf(r / 14.0, 0.6))
