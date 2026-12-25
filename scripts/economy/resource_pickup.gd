@@ -105,12 +105,17 @@ func _kill_tween() -> void:
 
 
 func _draw() -> void:
-	draw_circle(Vector2.ZERO, RADIUS * 1.9, Color(color, 0.18))
-	draw_circle(Vector2.ZERO, RADIUS * 1.35, Color(color, 0.3))
-	draw_circle(Vector2.ZERO, RADIUS, color)
-	# Leaf rune in the middle.
-	var leaf := PackedVector2Array([
-		Vector2(0, -9), Vector2(6, 0), Vector2(0, 9), Vector2(-6, 0)])
-	draw_colored_polygon(leaf, color.lightened(0.55))
-	draw_line(Vector2(0, -7), Vector2(0, 7), color.darkened(0.3), 1.5, true)
-	draw_arc(Vector2.ZERO, RADIUS, 0.0, TAU, 28, color.darkened(0.45), 2.0, true)
+	# Glowing nature gem (same design as the resource icon), with orbiting motes.
+	ArtKit.glow(self, Vector2.ZERO, RADIUS * 2.0, color, 1.0)
+	var r := RADIUS * 0.95
+	var gem := PackedVector2Array([Vector2(0, -r * 1.15), Vector2(r * 0.95, -r * 0.35), Vector2(r * 0.7, r * 0.8),
+		Vector2(-r * 0.7, r * 0.8), Vector2(-r * 0.95, -r * 0.35)])
+	ArtKit.gradient(self, gem, color.lightened(0.35), color.darkened(0.25))
+	draw_colored_polygon(PackedVector2Array([gem[4], gem[0], Vector2(0, -r * 0.1)]), Color(1, 1, 1, 0.45))
+	draw_colored_polygon(PackedVector2Array([gem[2], gem[3], Vector2(0, -r * 0.1)]), Color(0, 0, 0, 0.15))
+	var leaf := PackedVector2Array([Vector2(0, -r * 0.55), Vector2(r * 0.32, -r * 0.05), Vector2(0, r * 0.45),
+		Vector2(-r * 0.32, -r * 0.05)])
+	draw_colored_polygon(leaf, color.lightened(0.6))
+	ArtKit.outline(self, gem, 1.0)
+	for k in 3:
+		ArtKit.sparkle(self, Vector2.from_angle(k * TAU / 3.0 - 0.6) * RADIUS * 1.45, 3.0, Color(1, 1, 1, 0.85), 1.0)

@@ -2,6 +2,8 @@
 
 [ext_resource type="Script" path="res://scripts/ui/unit_select.gd" id="1_select"]
 [ext_resource type="Script" path="res://scripts/ui/menu_background.gd" id="2_background"]
+[ext_resource type="Script" path="res://scripts/ui/fireflies.gd" id="3_fireflies"]
+[ext_resource type="Script" path="res://scripts/ui/ornament_frame.gd" id="orn_frame"]
 
 [sub_resource type="StyleBoxFlat" id="panel"]
 content_margin_left = 24.0
@@ -38,6 +40,16 @@ grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("2_background")
 
+[node name="Fireflies" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("3_fireflies")
+
 [node name="Center" type="CenterContainer" parent="."]
 layout_mode = 1
 anchors_preset = 15
@@ -47,7 +59,7 @@ grow_horizontal = 2
 grow_vertical = 2
 
 [node name="Panel" type="PanelContainer" parent="Center"]
-custom_minimum_size = Vector2(760, 0)
+custom_minimum_size = Vector2(1080, 0)
 layout_mode = 2
 theme_override_styles/panel = SubResource("panel")
 
@@ -80,7 +92,7 @@ horizontal_alignment = 1
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 4
-theme_override_constants/h_separation = 10
+theme_override_constants/h_separation = 12
 theme_override_constants/v_separation = 10
 columns = 8
 
@@ -110,3 +122,9 @@ unique_name_in_owner = true
 custom_minimum_size = Vector2(240, 50)
 layout_mode = 2
 text = "UNIT_SELECT_START"
+
+[node name="Ornaments" type="Control" parent="Center/Panel"]
+layout_mode = 2
+mouse_filter = 2
+script = ExtResource("orn_frame")
+crest = true

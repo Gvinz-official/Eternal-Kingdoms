@@ -21,6 +21,7 @@ const NAME_WIDTH := 80.0
 @onready var _cost_label: Label = %CostLabel
 @onready var _selection_frame: Panel = %SelectionFrame
 @onready var _cooldown_shade: CooldownShade = %CooldownShade
+@onready var _cost_icon: ResourceIcon = %CostIcon
 
 
 func setup(unit_data: UnitData) -> void:
@@ -54,6 +55,11 @@ func is_available() -> bool:
 
 func set_selected(selected: bool) -> void:
 	_selection_frame.visible = selected
+
+
+## Colour of the faction's battle resource, shown next to the cost.
+func set_resource_color(color: Color) -> void:
+	_cost_icon.color = color
 
 
 func is_selected() -> bool:

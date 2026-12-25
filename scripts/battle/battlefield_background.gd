@@ -2,13 +2,18 @@
 class_name BattlefieldBackground
 extends Node2D
 ## Draws the battlefield terrain around and under the grid from a
-## [BattlefieldTheme]: lanes, the defender base on the left, the enemy path on
-## the right and deterministic decorations. Drawn once, not every frame.
+## [BattlefieldTheme]: a layered forest behind the field, textured grass
+## lanes, the elven grove (ancient tree, rune lanterns, living palisade) on
+## the left and the orc warpath (dirt road, banners, torches, bones) on the
+## right. Everything is deterministic and drawn once, not every frame.
 ## Shares its origin with the GridManager (top-left of cell (0, 0)).
+
+const K := preload("res://scripts/utilities/art/art_kit.gd")
 
 const BASE_WIDTH := 150.0
 const PATH_WIDTH := 190.0
 const BACKDROP_EXTENT := 3000.0
+const SIDE_EXTENT := 600.0
 
 @export var battlefield_theme: BattlefieldTheme:
 	set(value):
@@ -30,79 +35,77 @@ func _draw() -> void:
 
 	# Backdrop covering any screen aspect ratio.
 	draw_rect(Rect2(Vector2.ONE * -BACKDROP_EXTENT, Vector2.ONE * BACKDROP_EXTENT * 2.0), t.backdrop)
-	_draw_treeline(field, t)
+	_draw_forest(field, t)
 	_draw_enemy_path(field, t)
 	_draw_lanes(field, t)
-	_draw_base(field, t)
 	_draw_decorations(field, t)
+	_draw_base(field, t)
+	_draw_bottom_edge(field, t)
 
 
-func _draw_treeline(field: Vector2, t: BattlefieldTheme) -> void:
+# --- Forest behind the field --------------------------------------------------
+
+func _draw_forest(field: Vector2, t: BattlefieldTheme) -> void:
+	var left := -BASE_WIDTH - SIDE_EXTENT
+	var right := field.x + PATH_WIDTH + SIDE_EXTENT
+	# Sky glow above the trees: green-blue on the grove side, red on the orc side.
+	var sky := PackedVector2Array([Vector2(left, -260), Vector2(right, -260), Vector2(right, 0), Vector2(left, 0)])
+	draw_polygon(sky, PackedColorArray([t.backdrop, t.backdrop.lerp(t.enemy_glow, 0.35),
+		t.backdrop.lerp(t.enemy_glow, 0.2), t.backdrop.lerp(t.base_glow, 0.12)]))
 	var rng := RandomNumberGenerator.new()
 	rng.seed = t.decoration_seed * 7919
-	var x := -BASE_WIDTH - 200.0
-	while x < field.x + PATH_WIDTH + 200.0:
-		var height := rng.randf_range(70.0, 150.0)
-		var width := rng.randf_range(50.0, 90.0)
-		var color := t.treeline.lightened(rng.randf_range(0.0, 0.08))
-		draw_colored_polygon(PackedVector2Array([
-			Vector2(x - width * 0.5, 6), Vector2(x, -height), Vector2(x + width * 0.5, 6),
-		]), color)
-		x += width * 0.55
-	draw_rect(Rect2(-BASE_WIDTH - 200.0, -4.0, field.x + BASE_WIDTH + PATH_WIDTH + 400.0, 10.0),
-		t.treeline.darkened(0.3))
+	for layer in 3:
+		var color := t.treeline.lightened(0.04 * layer)
+		var base_y := -6.0 + layer * 4.0
+		var x := left
+		while x < right:
+			var height := rng.randf_range(60.0, 130.0) - layer * 18.0
+			var width := rng.randf_range(46.0, 80.0)
+			_conifer(Vector2(x, base_y), width, height, color, color.lightened(0.07))
+			x += width * rng.randf_range(0.45, 0.7)
+	draw_rect(Rect2(left, -8.0, right - left, 12.0), t.treeline.darkened(0.35))
 
 
-func _draw_enemy_path(field: Vector2, t: BattlefieldTheme) -> void:
-	var path_rect := Rect2(field.x, 0.0, PATH_WIDTH + 400.0, field.y)
-	draw_rect(path_rect, t.path_ground)
-	# Ruts along each lane hint where enemies will walk.
-	for row in rows:
-		var y := (row + 0.5) * cell_size.y
-		draw_line(Vector2(field.x, y + 18), Vector2(field.x + PATH_WIDTH + 400.0, y + 18),
-			t.path_ground.darkened(0.25), 6.0)
-	# Ominous glow from the enemy side.
-	var glow_x := field.x + PATH_WIDTH
-	for i in 4:
-		draw_circle(Vector2(glow_x + 60.0, field.y * 0.5), 120.0 + i * 70.0,
-			Color(t.enemy_glow, 0.05))
+func _conifer(foot: Vector2, width: float, height: float, color: Color, light: Color) -> void:
+	for tier in 3:
+		var w := width * (1.0 - tier * 0.25)
+		var bottom := foot.y - height * tier * 0.28
+		var top := bottom - height * 0.5
+		var shape := PackedVector2Array([Vector2(foot.x - w * 0.5, bottom), Vector2(foot.x, top),
+			Vector2(foot.x + w * 0.5, bottom)])
+		draw_colored_polygon(shape, color)
+		draw_colored_polygon(PackedVector2Array([Vector2(foot.x - w * 0.5, bottom), Vector2(foot.x, top),
+			Vector2(foot.x - w * 0.1, bottom)]), light)
 
+
+# --- Grass lanes ------------------------------------------------------------------
 
 func _draw_lanes(field: Vector2, t: BattlefieldTheme) -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = t.decoration_seed * 31
 	for row in rows:
 		for column in columns:
 			var rect := Rect2(Vector2(column, row) * cell_size, cell_size)
-			var color := t.lane_light if (row + column) % 2 == 0 else t.lane_dark
-			draw_rect(rect, color)
-			# Soft top highlight gives each tile a little volume.
-			draw_rect(Rect2(rect.position, Vector2(rect.size.x, 6.0)), Color(1, 1, 1, 0.04))
+			var base := t.lane_light if (row + column) % 2 == 0 else t.lane_dark
+			var tile := PackedVector2Array([rect.position, rect.position + Vector2(rect.size.x, 0),
+				rect.end, rect.position + Vector2(0, rect.size.y)])
+			draw_polygon(tile, PackedColorArray([base.lightened(0.07), base.lightened(0.03),
+				base.darkened(0.06), base.darkened(0.02)]))
+			# Grass texture: short strokes and specks.
+			for i in 14:
+				var p := rect.position + Vector2(rng.randf_range(6, rect.size.x - 6), rng.randf_range(8, rect.size.y - 4))
+				var shade := base.darkened(rng.randf_range(0.08, 0.2)) if rng.randf() < 0.6 \
+					else base.lightened(rng.randf_range(0.06, 0.14))
+				draw_line(p, p + Vector2(rng.randf_range(-2.5, 2.5), -rng.randf_range(3.0, 6.0)), shade, 1.5, true)
+	# Lane edges: a dark crease with a light rim under it.
 	for row in range(1, rows):
 		var y := row * cell_size.y
 		draw_line(Vector2(0, y), Vector2(field.x, y), t.lane_separator, 2.0)
-	draw_rect(Rect2(Vector2.ZERO, field), t.lane_separator, false, 3.0)
-
-
-func _draw_base(field: Vector2, t: BattlefieldTheme) -> void:
-	draw_rect(Rect2(-BASE_WIDTH - 400.0, 0.0, BASE_WIDTH + 400.0, field.y), t.base_ground)
-	# Living-wood palisade guarding the grove.
-	var stake_x := -26.0
-	const STAKE_HEIGHT := 42.0
-	var y := 4.0
-	while y + STAKE_HEIGHT <= field.y:
-		var top := Vector2(stake_x, y - 10.0)
-		draw_colored_polygon(PackedVector2Array([
-			Vector2(stake_x - 8, y + 26), top, Vector2(stake_x + 8, y + 26),
-		]), t.base_structure.lightened(0.1))
-		draw_rect(Rect2(stake_x - 8, y + 24, 16, 18), t.base_structure)
-		y += 38.0
-	# Ancient tree trunk guarding the grove (last defences stand in front of it).
-	var trunk := Rect2(-BASE_WIDTH + 6.0, -40.0, 62.0, field.y + 40.0)
-	draw_rect(trunk, t.base_structure.darkened(0.25))
-	draw_rect(Rect2(trunk.position + Vector2(10, 0), Vector2(10, trunk.size.y)),
-		t.base_structure.darkened(0.1))
-	for row in rows:
-		var knot := Vector2(trunk.get_center().x, (row + 0.5) * cell_size.y + 30.0)
-		draw_circle(knot, 6.0, t.base_structure.darkened(0.4))
+		draw_line(Vector2(0, y + 2), Vector2(field.x, y + 2), Color(1, 1, 1, 0.05), 2.0)
+	draw_rect(Rect2(Vector2.ZERO, field), t.lane_separator.darkened(0.3), false, 3.0)
+	# Soft shade at the top of the field, under the tree line.
+	draw_polygon(PackedVector2Array([Vector2(0, 0), Vector2(field.x, 0), Vector2(field.x, 26), Vector2(0, 26)]),
+		PackedColorArray([Color(0, 0, 0, 0.3), Color(0, 0, 0, 0.3), Color(0, 0, 0, 0), Color(0, 0, 0, 0)]))
 
 
 func _draw_decorations(field: Vector2, t: BattlefieldTheme) -> void:
@@ -113,22 +116,197 @@ func _draw_decorations(field: Vector2, t: BattlefieldTheme) -> void:
 		var column := rng.randi_range(0, columns)
 		var row := rng.randi_range(0, rows - 1)
 		var pos := Vector2(column * cell_size.x + rng.randf_range(-10, 10),
-			row * cell_size.y + rng.randf_range(12, cell_size.y - 12))
-		pos.x = clampf(pos.x, 6.0, field.x - 6.0)
-		if rng.randf() < 0.18:
-			_draw_mushroom(pos, t.accent_decoration_color, rng.randf_range(0.7, 1.1))
+			row * cell_size.y + rng.randf_range(14, cell_size.y - 8))
+		pos.x = clampf(pos.x, 8.0, field.x - 8.0)
+		var roll := rng.randf()
+		if roll < 0.14:
+			_draw_mushroom(pos, t.accent_decoration_color, rng.randf_range(0.7, 1.05))
+		elif roll < 0.3:
+			_draw_flowers(pos, rng)
+		elif roll < 0.4:
+			_draw_stone(pos, rng.randf_range(0.6, 1.0))
 		else:
-			_draw_grass(pos, t.decoration_color.darkened(rng.randf_range(0.0, 0.3)))
+			_draw_grass(pos, t.decoration_color.darkened(rng.randf_range(0.0, 0.25)))
 
 
 func _draw_grass(pos: Vector2, color: Color) -> void:
-	for blade in [-5.0, 0.0, 5.0]:
-		draw_line(pos, pos + Vector2(blade * 0.8, -9.0 - absf(blade)), color, 2.0, true)
+	for blade in [-6.0, -2.0, 2.0, 6.0]:
+		var tip := pos + Vector2(blade * 0.9, -9.0 - (6.0 - absf(blade)) * 0.8)
+		draw_colored_polygon(PackedVector2Array([pos + Vector2(blade * 0.4 - 1.3, 0), tip,
+			pos + Vector2(blade * 0.4 + 1.3, 0)]), color)
+
+
+func _draw_flowers(pos: Vector2, rng: RandomNumberGenerator) -> void:
+	var colors := [Color(1, 0.95, 0.75), Color(0.75, 0.8, 1.0), Color(1, 0.72, 0.85)]
+	var petal: Color = colors[rng.randi_range(0, colors.size() - 1)]
+	for k in 3:
+		var c := pos + Vector2(k * 6 - 6, -absf(k - 1) * 3.0 - 3.0)
+		draw_line(c + Vector2(0, 5), c, Color(0.2, 0.42, 0.18), 1.2)
+		for i in 5:
+			draw_circle(c + Vector2.from_angle(i * TAU / 5.0) * 2.2, 1.8, petal)
+		draw_circle(c, 1.4, Color(1, 0.8, 0.3))
+
+
+func _draw_stone(pos: Vector2, s: float) -> void:
+	var stone := K.ellipse(pos + Vector2(0, -3) * s, Vector2(8, 5) * s, 14)
+	K.body(self, stone, Color(0.52, 0.53, 0.5), 1.0, s * 0.6, pos.x + 2 * s)
+	draw_line(pos + Vector2(-3, -7) * s, pos + Vector2(2, -7.5) * s, Color(0.42, 0.62, 0.28), 2.0 * s)
 
 
 func _draw_mushroom(pos: Vector2, color: Color, s: float) -> void:
-	draw_rect(Rect2(pos + Vector2(-2, -8) * s, Vector2(4, 8) * s), Color(0.9, 0.85, 0.75))
-	draw_colored_polygon(PackedVector2Array([
-		pos + Vector2(-8, -7) * s, pos + Vector2(0, -15) * s, pos + Vector2(8, -7) * s,
-	]), color)
-	draw_circle(pos + Vector2(-2, -10) * s, 1.4 * s, Color(1, 1, 1, 0.8))
+	var stem := K.pts(pos, s, [Vector2(-2.2, 0), Vector2(2.2, 0), Vector2(1.8, -8), Vector2(-1.8, -8)])
+	K.body(self, stem, Color(0.93, 0.88, 0.78), 1.0, s * 0.6)
+	var cap := K.pts(pos, s, [Vector2(-8, -7), Vector2(-5, -13), Vector2(0, -15), Vector2(5, -13), Vector2(8, -7)])
+	K.body(self, cap, color, 1.0, s * 0.6, pos.x + 3 * s)
+	draw_circle(pos + Vector2(-3, -11) * s, 1.3 * s, Color(1, 1, 1, 0.85))
+	draw_circle(pos + Vector2(2.5, -12.5) * s, 1.0 * s, Color(1, 1, 1, 0.85))
+
+
+func _draw_bottom_edge(field: Vector2, t: BattlefieldTheme) -> void:
+	# A hedge of bushes under the last lane frames the field.
+	var rng := RandomNumberGenerator.new()
+	rng.seed = t.decoration_seed * 13
+	var x := -BASE_WIDTH
+	while x < field.x + PATH_WIDTH:
+		var r := rng.randf_range(10.0, 16.0)
+		draw_circle(Vector2(x, field.y + 10 + r * 0.4), r, t.treeline.lightened(0.08))
+		draw_circle(Vector2(x - r * 0.3, field.y + 6 + r * 0.4), r * 0.45, t.treeline.lightened(0.16))
+		x += r * 1.3
+
+
+# --- Orc warpath (right) ----------------------------------------------------------
+
+func _draw_enemy_path(field: Vector2, t: BattlefieldTheme) -> void:
+	var path_rect := Rect2(field.x, 0.0, PATH_WIDTH + SIDE_EXTENT, field.y)
+	draw_polygon(PackedVector2Array([path_rect.position, Vector2(path_rect.end.x, 0), path_rect.end,
+		Vector2(path_rect.position.x, path_rect.end.y)]), PackedColorArray([t.path_ground.lightened(0.05),
+		t.path_ground.darkened(0.3), t.path_ground.darkened(0.35), t.path_ground]))
+	var rng := RandomNumberGenerator.new()
+	rng.seed = t.decoration_seed * 101
+	# Ruts and pebbles along each lane hint where enemies will walk.
+	for row in rows:
+		var y := (row + 0.5) * cell_size.y
+		for rut in [14.0, 26.0]:
+			draw_line(Vector2(field.x, y + rut), Vector2(path_rect.end.x, y + rut), t.path_ground.darkened(0.3), 4.0)
+		for i in 7:
+			var p := Vector2(field.x + rng.randf_range(10, PATH_WIDTH + 200), y + rng.randf_range(-40, 46))
+			draw_circle(p, rng.randf_range(1.5, 3.5), t.path_ground.lightened(rng.randf_range(0.1, 0.25)))
+	# Bones scattered on the road.
+	for i in 5:
+		var p := Vector2(field.x + rng.randf_range(30, PATH_WIDTH - 20), rng.randf_range(20, field.y - 20))
+		var dir := Vector2.from_angle(rng.randf_range(0, PI))
+		draw_line(p - dir * 7, p + dir * 7, Color(0.9, 0.86, 0.75), 2.5, true)
+		draw_circle(p - dir * 7, 2.2, Color(0.9, 0.86, 0.75))
+		draw_circle(p + dir * 7, 2.2, Color(0.9, 0.86, 0.75))
+	# Ominous glow from the enemy side.
+	var glow_x := field.x + PATH_WIDTH
+	for i in 5:
+		draw_circle(Vector2(glow_x + 90.0, field.y * 0.5), 110.0 + i * 70.0, Color(t.enemy_glow, 0.045))
+	# War banners and torches between the lanes.
+	for row in range(0, rows + 1):
+		var y := row * cell_size.y
+		var x := field.x + PATH_WIDTH * 0.62 + (18.0 if row % 2 else -6.0)
+		if row % 2 == 0:
+			_draw_banner(Vector2(x, y + 8), t)
+		else:
+			_draw_torch(Vector2(x, y + 6), t)
+
+
+func _draw_banner(foot: Vector2, t: BattlefieldTheme) -> void:
+	K.stroke(self, foot, foot + Vector2(0, -74), 3.4, Color(0.35, 0.24, 0.15), 1.0, 1.0)
+	var cloth := K.pts(foot, 1.0, [Vector2(1, -72), Vector2(26, -70), Vector2(22, -54), Vector2(27, -36),
+		Vector2(13, -40), Vector2(1, -34)])
+	K.body(self, cloth, t.enemy_glow.darkened(0.3), 1.0, 1.0, foot.x + 16)
+	# Crude tusked-skull emblem.
+	var c := foot + Vector2(13, -54)
+	draw_circle(c, 5.5, Color(0.1, 0.08, 0.08))
+	draw_circle(c + Vector2(-2, -1), 1.4, t.enemy_glow.lightened(0.3))
+	draw_circle(c + Vector2(2, -1), 1.4, t.enemy_glow.lightened(0.3))
+	draw_line(c + Vector2(-3, 4), c + Vector2(-4, 8), Color(0.95, 0.9, 0.8), 1.6)
+	draw_line(c + Vector2(3, 4), c + Vector2(4, 8), Color(0.95, 0.9, 0.8), 1.6)
+	K.ball(self, foot + Vector2(0, -75), 3.5, Color(0.85, 0.82, 0.7), 1.0, 0.8, false)
+
+
+func _draw_torch(foot: Vector2, t: BattlefieldTheme) -> void:
+	K.stroke(self, foot, foot + Vector2(0, -46), 3.6, Color(0.35, 0.24, 0.15), 1.0, 1.0)
+	var bowl := K.pts(foot, 1.0, [Vector2(-7, -50), Vector2(7, -50), Vector2(4, -43), Vector2(-4, -43)])
+	K.body(self, bowl, Color(0.3, 0.3, 0.33), 1.0, 1.0)
+	var flame := foot + Vector2(0, -56)
+	K.glow(self, flame, 34.0, Color(1.0, 0.5, 0.15), 1.0)
+	draw_colored_polygon(PackedVector2Array([flame + Vector2(-7, 6), flame + Vector2(0, -14),
+		flame + Vector2(7, 6)]), Color(1.0, 0.45, 0.1))
+	draw_colored_polygon(PackedVector2Array([flame + Vector2(-3.5, 6), flame + Vector2(0, -6),
+		flame + Vector2(3.5, 6)]), Color(1.0, 0.88, 0.4))
+
+
+# --- Elven grove (left) -----------------------------------------------------------
+
+func _draw_base(field: Vector2, t: BattlefieldTheme) -> void:
+	var ground := Rect2(-BASE_WIDTH - SIDE_EXTENT, 0.0, BASE_WIDTH + SIDE_EXTENT, field.y)
+	draw_polygon(PackedVector2Array([ground.position, Vector2(0, 0), Vector2(0, field.y),
+		Vector2(ground.position.x, field.y)]), PackedColorArray([t.base_ground.darkened(0.3),
+		t.base_ground.lightened(0.05), t.base_ground, t.base_ground.darkened(0.35)]))
+	# Moss path the guardian spirits run along.
+	for row in rows:
+		var y := (row + 0.5) * cell_size.y + 22.0
+		draw_line(Vector2(-BASE_WIDTH + 70, y), Vector2(-8, y), t.base_ground.lightened(0.1), 10.0, true)
+	_draw_ancient_tree(field, t)
+	_draw_palisade(field, t)
+
+
+func _draw_ancient_tree(field: Vector2, t: BattlefieldTheme) -> void:
+	var x0 := -BASE_WIDTH + 4.0
+	var bark := t.base_structure.darkened(0.15)
+	var trunk := PackedVector2Array([Vector2(x0 - 30, -60), Vector2(x0 + 64, -60), Vector2(x0 + 58, field.y * 0.3),
+		Vector2(x0 + 66, field.y * 0.7), Vector2(x0 + 84, field.y + 4), Vector2(x0 - 30, field.y + 4)])
+	K.body(self, trunk, bark, 1.0, 1.0, x0 + 40.0, 0.1, 0.2)
+	var groove := bark.darkened(0.45)
+	for gx in [x0 + 8.0, x0 + 26.0, x0 + 46.0]:
+		var line := PackedVector2Array()
+		for i in 12:
+			var y := -60.0 + i * (field.y + 64.0) / 11.0
+			line.append(Vector2(gx + sin(i * 1.3 + gx) * 4.0 + (y / field.y) * 8.0, y))
+		draw_polyline(line, groove, 2.0, true)
+	# Roots spreading over the ground.
+	for root in [[Vector2(x0 + 60, field.y * 0.8), Vector2(x0 + 110, field.y - 6)],
+			[Vector2(x0 + 70, field.y - 20), Vector2(x0 + 128, field.y + 4)]]:
+		K.stroke(self, root[0], root[1], 9.0, bark, 1.0, 1.0)
+	# A glowing rune for each lane.
+	for row in rows:
+		var y := (row + 0.5) * cell_size.y
+		var rune := Vector2(x0 + 22.0, y + 34.0)
+		K.glow(self, rune, 16.0, t.base_glow, 1.0)
+		# Elven leaf rune: a stem with two pairs of branches.
+		var rune_color := t.base_glow.lightened(0.3)
+		draw_line(rune + Vector2(0, -9), rune + Vector2(0, 9), rune_color, 2.0, true)
+		for branch_y in [-5.0, 1.0]:
+			draw_line(rune + Vector2(0, branch_y + 3), rune + Vector2(-5, branch_y - 1), rune_color, 2.0, true)
+			draw_line(rune + Vector2(0, branch_y + 3), rune + Vector2(5, branch_y - 1), rune_color, 2.0, true)
+		draw_circle(rune + Vector2(0, -10), 1.8, rune_color)
+	# Leafy canopy at the top.
+	for c in [Vector2(x0 - 10, -40), Vector2(x0 + 30, -54), Vector2(x0 + 70, -36)]:
+		draw_circle(c, 30.0, t.treeline.lightened(0.12))
+		draw_circle(c + Vector2(-8, -8), 14.0, t.treeline.lightened(0.2))
+
+
+func _draw_palisade(field: Vector2, t: BattlefieldTheme) -> void:
+	# Living-wood stakes bound with vines guard the edge of the grove.
+	var stake_x := -24.0
+	const STAKE_HEIGHT := 44.0
+	var y := 2.0
+	var wood := t.base_structure.lightened(0.05)
+	while y + STAKE_HEIGHT <= field.y + 4.0:
+		var stake := K.pts(Vector2(stake_x, y), 1.0, [Vector2(-8, 44), Vector2(-8, 10), Vector2(0, -6),
+			Vector2(8, 10), Vector2(8, 44)])
+		K.body(self, stake, wood, 1.0, 0.8, stake_x + 3.0)
+		y += 36.0
+	# Vine with leaves winding down the palisade.
+	var vine := PackedVector2Array()
+	for i in 40:
+		var vy := i * field.y / 39.0
+		vine.append(Vector2(stake_x + sin(i * 0.9) * 7.0, vy))
+	draw_polyline(vine, Color(0.18, 0.4, 0.2), 2.4, true)
+	for i in range(1, 40, 3):
+		var p := vine[i]
+		var leaf := K.pts(p, 1.0, [Vector2(0, 0), Vector2(6, -4), Vector2(9, 1), Vector2(4, 3)])
+		K.fill(self, leaf, Color(0.3, 0.6, 0.3))

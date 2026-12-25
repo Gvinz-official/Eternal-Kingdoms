@@ -4,6 +4,8 @@ extends Control
 ## sees what the campaign will bring.
 
 const CARD_SCENE := preload("res://scenes/ui/unit_card.tscn")
+## Cards are larger here than in battle: there is room, and faces read better.
+const CARD_SIZE := Vector2(118, 150)
 
 var faction: FactionData
 var level: LevelData
@@ -30,6 +32,7 @@ func _ready() -> void:
 		deck = unlocked.slice(0, faction.deck_size)
 	for unit in faction.units:
 		var card := CARD_SCENE.instantiate() as UnitCard
+		card.custom_minimum_size = CARD_SIZE
 		card.setup(unit)
 		_cards.add_child(card)
 		var is_unlocked := unlocked.has(unit)

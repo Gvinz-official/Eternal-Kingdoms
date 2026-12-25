@@ -75,27 +75,34 @@ func _draw() -> void:
 
 
 func _draw_orb() -> void:
-	draw_circle(Vector2(-14, 0), radius * 0.55, Color(color, 0.25))
-	draw_circle(Vector2(-7, 0), radius * 0.8, Color(color, 0.45))
-	draw_circle(Vector2.ZERO, radius * 1.7, Color(color, 0.25))
+	# Comet: fading trail, soft halo, bright core with a white heart.
+	for i in 5:
+		var t := i / 5.0
+		draw_circle(Vector2(-6.0 - i * 5.0, 0), radius * (0.85 - t * 0.6), Color(color, 0.4 - t * 0.32))
+	ArtKit.glow(self, Vector2.ZERO, radius * 2.2, color, 1.0)
 	draw_circle(Vector2.ZERO, radius, color)
-	draw_circle(Vector2(-2, -2), radius * 0.4, Color(1, 1, 1, 0.9))
+	draw_circle(Vector2.ZERO, radius * 0.6, color.lightened(0.45))
+	draw_circle(Vector2(-radius * 0.25, -radius * 0.3), radius * 0.3, Color(1, 1, 1, 0.95))
+	draw_arc(Vector2.ZERO, radius, 0.0, TAU, 20, Color(color.darkened(0.4), 0.8), 1.2, true)
 
 
 func _draw_shard() -> void:
-	draw_circle(Vector2(-10, 0), radius * 0.7, Color(color, 0.3))
-	draw_colored_polygon(PackedVector2Array([
-		Vector2(radius * 1.6, 0), Vector2(0, -radius * 0.7),
-		Vector2(-radius * 1.2, 0), Vector2(0, radius * 0.7),
-	]), color)
-	draw_line(Vector2(-radius, 0), Vector2(radius * 1.3, 0), Color(1, 1, 1, 0.85), 1.5)
+	for i in 4:
+		draw_circle(Vector2(-8.0 - i * 5.0, 0), radius * (0.6 - i * 0.12), Color(color, 0.35 - i * 0.07))
+	ArtKit.glow(self, Vector2.ZERO, radius * 1.8, color, 0.8)
+	var shard := PackedVector2Array([Vector2(radius * 1.7, 0), Vector2(radius * 0.2, -radius * 0.75),
+		Vector2(-radius * 1.2, 0), Vector2(radius * 0.2, radius * 0.75)])
+	ArtKit.gradient(self, shard, Color.WHITE, color)
+	draw_colored_polygon(PackedVector2Array([Vector2(radius * 1.7, 0), Vector2(radius * 0.2, -radius * 0.75),
+		Vector2(radius * 0.2, 0)]), Color(1, 1, 1, 0.6))
+	ArtKit.outline(self, shard, 0.7, 0.8)
 
 
 func _draw_axe() -> void:
-	draw_line(Vector2(0, radius), Vector2(0, -radius), PlaceholderArt.WOOD, 3.0)
+	ArtKit.stroke(self, Vector2(0, radius), Vector2(0, -radius), 3.0, PlaceholderArt.WOOD, 1.0, 1.0)
 	var blade := PackedVector2Array([
 		Vector2(0, -radius), Vector2(-radius, -radius * 1.4),
-		Vector2(-radius * 1.3, -radius * 0.4), Vector2(0, -radius * 0.3),
+		Vector2(-radius * 1.35, -radius * 0.4), Vector2(0, -radius * 0.3),
 	])
-	draw_colored_polygon(blade, PlaceholderArt.STEEL)
-	draw_polyline(blade + PackedVector2Array([blade[0]]), PlaceholderArt.OUTLINE, 1.2)
+	ArtKit.body(self, blade, PlaceholderArt.STEEL, 1.0, 0.8, INF, 0.3, 0.15)
+	draw_line(Vector2(-radius * 0.95, -radius * 1.3), Vector2(-radius * 1.25, -radius * 0.45), Color(1, 1, 1, 0.8), 1.2)

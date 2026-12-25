@@ -3,18 +3,22 @@
 [ext_resource type="Script" path="res://scripts/ui/unit_card.gd" id="1_card"]
 [ext_resource type="Script" path="res://scripts/ui/unit_portrait.gd" id="2_portrait"]
 [ext_resource type="Script" path="res://scripts/ui/cooldown_shade.gd" id="3_shade"]
+[ext_resource type="Script" path="res://scripts/ui/resource_icon.gd" id="4_icon"]
 
 [sub_resource type="StyleBoxFlat" id="card_normal"]
 content_margin_left = 4.0
 content_margin_top = 4.0
 content_margin_right = 4.0
 content_margin_bottom = 4.0
-bg_color = Color(0.2, 0.17, 0.12, 0.96)
+bg_color = Color(0.17, 0.12, 0.1, 0.97)
+shadow_color = Color(0, 0, 0, 0.4)
+shadow_size = 3
+shadow_offset = Vector2(0, 2)
 border_width_left = 2
 border_width_top = 2
 border_width_right = 2
 border_width_bottom = 3
-border_color = Color(0.55, 0.43, 0.22, 1)
+border_color = Color(0.72, 0.56, 0.28, 1)
 corner_radius_top_left = 8
 corner_radius_top_right = 8
 corner_radius_bottom_right = 8
@@ -25,7 +29,9 @@ content_margin_left = 4.0
 content_margin_top = 4.0
 content_margin_right = 4.0
 content_margin_bottom = 4.0
-bg_color = Color(0.27, 0.23, 0.16, 0.98)
+bg_color = Color(0.26, 0.19, 0.14, 0.98)
+shadow_color = Color(0.95, 0.78, 0.4, 0.35)
+shadow_size = 5
 border_width_left = 2
 border_width_top = 2
 border_width_right = 2
@@ -82,6 +88,7 @@ theme_override_constants/separation = 1
 
 [node name="Portrait" type="Control" parent="Margin/Content"]
 unique_name_in_owner = true
+clip_contents = true
 layout_mode = 2
 size_flags_vertical = 3
 mouse_filter = 2
@@ -98,7 +105,21 @@ vertical_alignment = 1
 autowrap_mode = 3
 max_lines_visible = 2
 
-[node name="CostLabel" type="Label" parent="Margin/Content"]
+[node name="CostRow" type="HBoxContainer" parent="Margin/Content"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 2
+alignment = 1
+
+[node name="CostIcon" type="Control" parent="Margin/Content/CostRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(16, 16)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+script = ExtResource("4_icon")
+
+[node name="CostLabel" type="Label" parent="Margin/Content/CostRow"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_colors/font_color = Color(0.55, 0.95, 0.75, 1)

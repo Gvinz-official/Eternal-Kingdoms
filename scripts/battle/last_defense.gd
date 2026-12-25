@@ -77,15 +77,20 @@ func _physics_process(delta: float) -> void:
 
 
 func _draw() -> void:
-	# A small guardian spirit: glowing wisp body with a flame tail and eyes.
-	draw_circle(Vector2(0, -6), 26.0, Color(color, 0.12))
-	var body := PackedVector2Array([
-		Vector2(0, -30), Vector2(13, -14), Vector2(14, 4), Vector2(6, 14),
-		Vector2(-2, 8), Vector2(-8, 16), Vector2(-14, 2), Vector2(-13, -14),
-	])
-	draw_colored_polygon(body, Color(color, 0.85))
-	draw_colored_polygon(PackedVector2Array([
-		Vector2(0, -22), Vector2(8, -10), Vector2(7, 2), Vector2(-7, 2), Vector2(-8, -10),
-	]), Color(1, 1, 1, 0.55))
-	draw_circle(Vector2(-4, -10), 2.2, Color(0.05, 0.1, 0.12))
-	draw_circle(Vector2(4, -10), 2.2, Color(0.05, 0.1, 0.12))
+	# A guardian spirit of the grove: a glowing wisp with leaf ears, big
+	# friendly eyes and a flame tail.
+	ArtKit.glow(self, Vector2(0, -6), 34.0, color, 1.0)
+	for side in [-1.0, 1.0]:
+		var ear := ArtKit.pts(Vector2.ZERO, 1.0, [Vector2(side * 6, -24), Vector2(side * 18, -38), Vector2(side * 14, -20)])
+		ArtKit.body(self, ear, Color(0.45, 0.85, 0.55), 1.0, 0.8)
+	var body := ArtKit.pts(Vector2.ZERO, 1.0, [Vector2(0, -30), Vector2(10, -27), Vector2(15, -14), Vector2(15, 2),
+		Vector2(9, 12), Vector2(4, 8), Vector2(0, 18), Vector2(-5, 9), Vector2(-11, 15), Vector2(-15, 2),
+		Vector2(-15, -14), Vector2(-10, -27)])
+	ArtKit.gradient(self, body, Color(color.lightened(0.45), 0.95), Color(color, 0.65))
+	ArtKit.outline(self, body, 0.8, 0.7)
+	ArtKit.eye(self, Vector2(-5, -12), 4.6, Color(0.1, 0.55, 0.5), Vector2(0.5, 0.1), 1.0, 0.8)
+	ArtKit.eye(self, Vector2(6, -12), 4.6, Color(0.1, 0.55, 0.5), Vector2(0.5, 0.1), 1.0, 0.8)
+	ArtKit.mouth(self, Vector2(1, -3), 5.0, 1.6, 1.0, 0.8)
+	draw_circle(Vector2(-10, -5), 2.2, Color(1, 0.6, 0.7, 0.4))
+	draw_circle(Vector2(12, -5), 2.2, Color(1, 0.6, 0.7, 0.4))
+	ArtKit.sparkle(self, Vector2(17, -26), 3.5, Color(1, 1, 1, 0.9), 1.0)

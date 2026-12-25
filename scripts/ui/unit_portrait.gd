@@ -1,8 +1,12 @@
 @tool
 class_name UnitPortrait
 extends Control
-## Card portrait: shows the unit icon, or original placeholder art if the
-## unit has no icon yet.
+## Card portrait: shows the unit icon, or a close-up of the original
+## placeholder art (upper body, face visible) on a backdrop lit in the
+## unit's colours.
+
+## How much bigger than the portrait the figure is drawn (crops the legs).
+const ZOOM := 1.5
 
 var unit: UnitData:
 	set(value):
@@ -12,14 +16,23 @@ var unit: UnitData:
 
 func _draw() -> void:
 	var rect := Rect2(Vector2.ZERO, size)
-	draw_rect(rect, Color(0.08, 0.1, 0.09, 0.85))
 	if unit == null:
+		draw_rect(rect, Color(0.08, 0.1, 0.09, 0.85))
 		return
+	# Backdrop: vertical gradient from the unit's accent to a dark base, with a soft light behind the head.
+	var top := unit.placeholder_accent.darkened(0.55)
+	var bottom := unit.placeholder_tint.darkened(0.75)
+	draw_polygon(PackedVector2Array([rect.position, Vector2(rect.end.x, 0), rect.end, Vector2(0, rect.end.y)]),
+		PackedColorArray([top, top, bottom, bottom]))
+	ArtKit.glow(self, Vector2(size.x * 0.48, size.y * 0.42), size.y * 0.7, unit.placeholder_accent, 0.6)
 	if unit.icon != null:
 		draw_texture_rect(unit.icon, rect, false)
 		return
-	var figure_scale := size.y / (PlaceholderArt.FIGURE_HEIGHT + 14.0)
-	var feet := Vector2(size.x * 0.45, size.y - 6.0)
-	PlaceholderArt.draw_shadow(self, feet, PlaceholderArt.shadow_radius(unit.placeholder_style) * 0.85 * figure_scale)
+	var figure_scale := size.y * ZOOM / (PlaceholderArt.FIGURE_HEIGHT + 10.0)
+	var feet := Vector2(size.x * 0.44, size.y + PlaceholderArt.FIGURE_HEIGHT * figure_scale * 0.3)
 	PlaceholderArt.draw_figure(self, unit.placeholder_style, feet, figure_scale,
 		unit.placeholder_tint, unit.placeholder_accent)
+	# Inner vignette at the bottom so the name below reads cleanly.
+	draw_polygon(PackedVector2Array([Vector2(0, size.y * 0.7), Vector2(size.x, size.y * 0.7), rect.end,
+		Vector2(0, size.y)]), PackedColorArray([Color(0, 0, 0, 0), Color(0, 0, 0, 0), Color(0, 0, 0, 0.45),
+		Color(0, 0, 0, 0.45)]))

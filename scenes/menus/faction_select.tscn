@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://scripts/ui/faction_select.gd" id="1_select"]
 [ext_resource type="Script" path="res://scripts/ui/menu_background.gd" id="2_background"]
+[ext_resource type="Script" path="res://scripts/ui/fireflies.gd" id="3_fireflies"]
 
 [node name="FactionSelect" type="Control"]
 layout_mode = 3
@@ -21,6 +22,16 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("2_background")
+
+[node name="Fireflies" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("3_fireflies")
 
 [node name="Center" type="CenterContainer" parent="."]
 layout_mode = 1

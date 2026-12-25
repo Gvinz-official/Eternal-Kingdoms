@@ -2,6 +2,9 @@
 
 [ext_resource type="Script" path="res://scripts/ui/main_menu.gd" id="1_menu"]
 [ext_resource type="Script" path="res://scripts/ui/menu_background.gd" id="2_background"]
+[ext_resource type="Script" path="res://scripts/ui/fireflies.gd" id="3_fireflies"]
+[ext_resource type="Script" path="res://scripts/ui/title_emblem.gd" id="4_emblem"]
+[ext_resource type="Script" path="res://scripts/ui/ornament_frame.gd" id="5_ornament"]
 
 [node name="MainMenu" type="Control"]
 layout_mode = 3
@@ -22,6 +25,16 @@ grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("2_background")
 
+[node name="Fireflies" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("3_fireflies")
+
 [node name="Center" type="CenterContainer" parent="."]
 layout_mode = 1
 anchors_preset = 15
@@ -35,13 +48,21 @@ custom_minimum_size = Vector2(420, 0)
 layout_mode = 2
 theme_override_constants/separation = 16
 
+[node name="Emblem" type="Control" parent="Center/Items"]
+custom_minimum_size = Vector2(0, 132)
+layout_mode = 2
+mouse_filter = 2
+script = ExtResource("4_emblem")
+
 [node name="Title" type="Label" parent="Center/Items"]
 layout_mode = 2
 auto_translate_mode = 2
 theme_override_colors/font_color = Color(0.96, 0.82, 0.45, 1)
-theme_override_colors/font_outline_color = Color(0.12, 0.05, 0.02, 1)
-theme_override_constants/outline_size = 12
-theme_override_font_sizes/font_size = 64
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.6)
+theme_override_colors/font_outline_color = Color(0.25, 0.1, 0.03, 1)
+theme_override_constants/shadow_offset_y = 5
+theme_override_constants/outline_size = 14
+theme_override_font_sizes/font_size = 66
 text = "ETERNAL KINGDOMS"
 horizontal_alignment = 1
 
@@ -53,25 +74,38 @@ text = "GAME_SUBTITLE"
 horizontal_alignment = 1
 
 [node name="Spacer" type="Control" parent="Center/Items"]
-custom_minimum_size = Vector2(0, 24)
+custom_minimum_size = Vector2(0, 8)
 layout_mode = 2
 mouse_filter = 2
 
-[node name="PlayButton" type="Button" parent="Center/Items"]
+[node name="ButtonPanel" type="PanelContainer" parent="Center/Items"]
+layout_mode = 2
+
+[node name="Buttons" type="VBoxContainer" parent="Center/Items/ButtonPanel"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="PlayButton" type="Button" parent="Center/Items/ButtonPanel/Buttons"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 64)
 layout_mode = 2
 theme_override_font_sizes/font_size = 30
 text = "MENU_PLAY"
 
-[node name="LanguageButton" type="Button" parent="Center/Items"]
+[node name="LanguageButton" type="Button" parent="Center/Items/ButtonPanel/Buttons"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 54)
 layout_mode = 2
 auto_translate_mode = 2
 
-[node name="QuitButton" type="Button" parent="Center/Items"]
+[node name="QuitButton" type="Button" parent="Center/Items/ButtonPanel/Buttons"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 54)
 layout_mode = 2
 text = "MENU_QUIT"
+
+[node name="Ornaments" type="Control" parent="Center/Items/ButtonPanel"]
+layout_mode = 2
+mouse_filter = 2
+script = ExtResource("5_ornament")
+crest = true

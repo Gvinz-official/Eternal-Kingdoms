@@ -3,7 +3,7 @@
 [ext_resource type="Script" path="res://scripts/ui/faction_card.gd" id="1_card"]
 
 [node name="FactionCard" type="Button"]
-custom_minimum_size = Vector2(300, 330)
+custom_minimum_size = Vector2(320, 390)
 focus_mode = 2
 script = ExtResource("1_card")
 
@@ -16,7 +16,7 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 theme_override_constants/margin_left = 16
-theme_override_constants/margin_top = 118
+theme_override_constants/margin_top = 172
 theme_override_constants/margin_right = 16
 theme_override_constants/margin_bottom = 14
 

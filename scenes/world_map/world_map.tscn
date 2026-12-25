@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://scripts/ui/world_map_screen.gd" id="1_map"]
 [ext_resource type="Script" path="res://scripts/ui/map_background.gd" id="2_background"]
+[ext_resource type="Script" path="res://scripts/ui/ornament_frame.gd" id="orn_frame"]
 
 [sub_resource type="StyleBoxFlat" id="bar"]
 content_margin_left = 14.0
@@ -164,3 +165,9 @@ unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 40)
 layout_mode = 2
 text = "CLOSE"
+
+[node name="Ornaments" type="Control" parent="TerritoryPanel"]
+layout_mode = 2
+mouse_filter = 2
+script = ExtResource("orn_frame")
+crest = true

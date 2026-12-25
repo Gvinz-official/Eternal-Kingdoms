@@ -81,6 +81,7 @@ func setup(units: Array[UnitData], deployment: Deployment = null,
 		card.setup(unit)
 		card.card_pressed.connect(card_pressed.emit)
 		_card_bar.add_child(card)
+		card.set_resource_color(_resource_icon.color)
 		_cards.append(card)
 
 

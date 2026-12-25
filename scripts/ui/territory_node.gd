@@ -41,34 +41,66 @@ func _draw() -> void:
 		return
 	var center := Vector2(size.x * 0.5, 46)
 	var ring: Color = STATUS_COLORS[status]
+	var locked := status == TerritoryData.Status.LOCKED
 	if has_focus() or is_hovered():
-		draw_circle(center, 50.0, Color(ring, 0.25))
-	draw_circle(center + Vector2(0, 4), 40.0, Color(0, 0, 0, 0.45))
-	draw_circle(center, 38.0, owner_color.darkened(0.2) if status != TerritoryData.Status.LOCKED else owner_color.darkened(0.6))
-	draw_arc(center, 38.0, 0.0, TAU, 40, ring, 5.0, true)
+		ArtKit.glow(self, center, 56.0, ring, 1.0)
+	elif status == TerritoryData.Status.AVAILABLE or status == TerritoryData.Status.IN_PROGRESS:
+		ArtKit.glow(self, center, 48.0, ring, 0.6)
+	# Heraldic shield in the owner's colours.
+	var shield := ArtKit.pts(center, 1.0, [Vector2(-30, -32), Vector2(30, -32), Vector2(32, 0), Vector2(18, 26),
+		Vector2(0, 36), Vector2(-18, 26), Vector2(-32, 0)])
+	draw_set_transform(Vector2(0, 4))
+	ArtKit.fill(self, shield, Color(0, 0, 0, 0.45))
+	draw_set_transform(Vector2.ZERO)
+	var base := owner_color.darkened(0.6) if locked else owner_color.darkened(0.15)
+	ArtKit.gradient(self, shield, base.lightened(0.2), base.darkened(0.25))
 	_draw_terrain_icon(center)
-	if status == TerritoryData.Status.LOCKED:
-		draw_rect(Rect2(center + Vector2(-9, -2), Vector2(18, 14)), Color(0.85, 0.82, 0.75))
-		draw_arc(center + Vector2(0, -2), 6.0, PI, TAU, 10, Color(0.85, 0.82, 0.75), 3.0, true)
+	ArtKit.outline(self, shield, 1.0)
+	var rim := PackedVector2Array(shield)
+	rim.append(shield[0])
+	draw_polyline(rim, ring, 3.0, true)
+	if locked:
+		ArtKit.fill(self, shield, Color(0, 0, 0, 0.35))
+		var lock := ArtKit.pts(center, 1.0, [Vector2(-9, -2), Vector2(9, -2), Vector2(9, 12), Vector2(-9, 12)])
+		ArtKit.body(self, lock, Color(0.85, 0.8, 0.7), 1.0, 1.0)
+		draw_arc(center + Vector2(0, -3), 6.0, PI, TAU, 10, ArtKit.INK, 5.0, true)
+		draw_arc(center + Vector2(0, -3), 6.0, PI, TAU, 10, Color(0.85, 0.8, 0.7), 2.6, true)
+	if status == TerritoryData.Status.CAPTURED:
+		# Victory pennant on top.
+		draw_line(center + Vector2(0, -32), center + Vector2(0, -50), ArtKit.INK, 2.0)
+		var flag := ArtKit.pts(center, 1.0, [Vector2(0, -50), Vector2(16, -46), Vector2(0, -41)])
+		ArtKit.body(self, flag, Color(0.4, 0.95, 0.75), 1.0, 0.8)
+	# Name on a ribbon.
 	var font := get_theme_default_font()
 	var name_text := tr(territory.display_name)
-	draw_string_outline(font, Vector2(0, 104), name_text, HORIZONTAL_ALIGNMENT_CENTER, size.x, 16, 6, Color(0, 0, 0, 0.9))
-	draw_string(font, Vector2(0, 104), name_text, HORIZONTAL_ALIGNMENT_CENTER, size.x, 16, Color.WHITE)
+	var text_width := font.get_string_size(name_text, HORIZONTAL_ALIGNMENT_LEFT, -1, 16).x
+	var half := clampf(text_width * 0.5 + 14.0, 40.0, size.x * 0.5)
+	var ribbon := ArtKit.pts(Vector2(size.x * 0.5, 0), 1.0, [Vector2(-half, 88), Vector2(half, 88), Vector2(half + 8, 98),
+		Vector2(half, 108), Vector2(-half, 108), Vector2(-half - 8, 98)])
+	ArtKit.body(self, ribbon, Color(0.25, 0.17, 0.12), 1.0, 1.0)
+	draw_string(font, Vector2(0, 104), name_text, HORIZONTAL_ALIGNMENT_CENTER, size.x, 16, Color(1, 0.94, 0.8))
 	if not progress_text.is_empty():
-		draw_string_outline(font, Vector2(0, 124), progress_text, HORIZONTAL_ALIGNMENT_CENTER, size.x, 13, 5, Color(0, 0, 0, 0.9))
-		draw_string(font, Vector2(0, 124), progress_text, HORIZONTAL_ALIGNMENT_CENTER, size.x, 13, ring)
+		draw_string_outline(font, Vector2(0, 126), progress_text, HORIZONTAL_ALIGNMENT_CENTER, size.x, 13, 5, Color(0, 0, 0, 0.9))
+		draw_string(font, Vector2(0, 126), progress_text, HORIZONTAL_ALIGNMENT_CENTER, size.x, 13, ring)
 
 
 func _draw_terrain_icon(center: Vector2) -> void:
-	var light := Color(1, 1, 1, 0.85)
 	match territory.terrain:
 		&"hills":
-			draw_circle(center + Vector2(-10, 8), 13.0, Color(0.55, 0.32, 0.2))
-			draw_circle(center + Vector2(10, 10), 11.0, Color(0.45, 0.26, 0.16))
+			for h in [[Vector2(-9, 10), 13.0], [Vector2(9, 12), 11.0]]:
+				var c: Vector2 = center + (h[0] as Vector2)
+				var r: float = h[1]
+				var hill := PackedVector2Array()
+				for i in 9:
+					var angle := PI + i * PI / 8.0
+					hill.append(c + Vector2(cos(angle) * r, sin(angle) * r))
+				ArtKit.body(self, hill, Color(0.6, 0.35, 0.22), 1.0, 0.8, c.x + 3)
+			draw_line(center + Vector2(0, -2), center + Vector2(0, -18), ArtKit.INK, 2.0)
+			ArtKit.ball(self, center + Vector2(0, -20), 4.0, Color(0.95, 0.9, 0.8), 1.0, 0.7, false)
 		_:
-			for offset in [Vector2(-12, 10), Vector2(0, 4), Vector2(12, 10)]:
+			for offset in [Vector2(-12, 8), Vector2(12, 8), Vector2(0, 2)]:
 				var base: Vector2 = center + offset
-				draw_colored_polygon(PackedVector2Array([
-					base + Vector2(-9, 8), base + Vector2(0, -16), base + Vector2(9, 8)]), Color(0.2, 0.55, 0.3))
+				var tree := ArtKit.pts(base, 1.0, [Vector2(-9, 10), Vector2(0, -16), Vector2(9, 10)])
+				ArtKit.body(self, tree, Color(0.25, 0.62, 0.35), 1.0, 0.8, base.x + 2)
 	if territory.starts_captured:
-		draw_circle(center + Vector2(0, -20), 5.0, light)
+		ArtKit.sparkle(self, center + Vector2(0, -20), 6.0, Color(1, 1, 0.85), 1.0)
