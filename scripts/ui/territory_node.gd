@@ -97,6 +97,17 @@ func _draw_terrain_icon(center: Vector2) -> void:
 				ArtKit.body(self, hill, Color(0.6, 0.35, 0.22), 1.0, 0.8, c.x + 3)
 			draw_line(center + Vector2(0, -2), center + Vector2(0, -18), ArtKit.INK, 2.0)
 			ArtKit.ball(self, center + Vector2(0, -20), 4.0, Color(0.95, 0.9, 0.8), 1.0, 0.7, false)
+		&"wasteland":
+			# Cracked ash ground with a smoking forge chimney and an ember.
+			var ground := ArtKit.pts(center, 1.0, [Vector2(-20, 6), Vector2(20, 6), Vector2(17, 16), Vector2(-17, 16)])
+			ArtKit.body(self, ground, Color(0.42, 0.38, 0.36), 1.0, 0.8, center.x + 4)
+			draw_polyline(ArtKit.pts(center, 1.0, [Vector2(-12, 8), Vector2(-6, 12), Vector2(-9, 15)]), ArtKit.INK, 1.4)
+			draw_polyline(ArtKit.pts(center, 1.0, [Vector2(6, 7), Vector2(10, 11), Vector2(15, 12)]), ArtKit.INK, 1.4)
+			var chimney := ArtKit.pts(center, 1.0, [Vector2(-5, 6), Vector2(5, 6), Vector2(4, -10), Vector2(-4, -10)])
+			ArtKit.body(self, chimney, Color(0.3, 0.26, 0.26), 1.0, 0.8, center.x + 2)
+			for k in 3:
+				draw_circle(center + Vector2(2 + k * 3, -15 - k * 6), 3.5 + k * 1.5, Color(0.55, 0.52, 0.5, 0.7 - k * 0.15))
+			ArtKit.glow(self, center + Vector2(0, -2), 6.0, Color(1.0, 0.45, 0.15), 1.0)
 		_:
 			for offset in [Vector2(-12, 8), Vector2(12, 8), Vector2(0, 2)]:
 				var base: Vector2 = center + offset

@@ -2,11 +2,16 @@ class_name BossController
 extends Enemy
 ## Boss fight logic on top of the shared enemy system: walking, blocking and
 ## melee come from [Enemy] and its behaviours; the controller adds stages
-## (reinforcements, rage, war cry), the ground slam and the way a boss
-## survives a last defence. All numbers come from [BossData].
+## (reinforcements, rage, war cry), two signature attacks (the ground slam
+## up close and the telegraphed blood rain from afar) and the way a boss
+## survives a last defence. All numbers come from [BossData], so each boss
+## picks its own mix of stages and attacks.
 
 signal phase_changed(phase_index: int, phase: BossPhaseData)
 signal slammed(hit: Array[Combatant])
+## A rune mark appeared where the blood rain will land.
+signal rain_marked(center: Vector2)
+signal rained(hit: Array[Combatant])
 
 ## Number of stages entered so far (0 = opening stage).
 var phase: int = 0
@@ -14,6 +19,13 @@ var phase: int = 0
 var _slam_enabled := false
 var _slam_timer: float = 0.0
 var _slam_payload: AttackPayload
+var _rain_enabled := false
+var _rain_timer: float = 0.0
+## Seconds until a marked strike lands (< 0 = no strike pending).
+var _rain_pending: float = -1.0
+var _rain_lane: int = 0
+var _rain_x: float = 0.0
+var _rain_payload: AttackPayload
 
 
 func get_boss_data() -> BossData:
@@ -33,11 +45,25 @@ func _ready() -> void:
 	_slam_payload._source = weakref(self)
 	if get_boss_data().slam_effect != null:
 		_slam_payload.add_on_hit_effect(get_boss_data().slam_effect)
+	_rain_payload = AttackPayload.new()
+	_rain_payload.damage = get_boss_data().rain_damage
+	_rain_payload.damage_type = &"magic"
+	_rain_payload._source = weakref(self)
+	if get_boss_data().rain_effect != null:
+		_rain_payload.add_on_hit_effect(get_boss_data().rain_effect)
 	health.health_changed.connect(_on_health_changed)
 
 
 func is_slam_enabled() -> bool:
 	return _slam_enabled
+
+
+func is_rain_enabled() -> bool:
+	return _rain_enabled
+
+
+func is_rain_pending() -> bool:
+	return _rain_pending >= 0.0
 
 
 ## Reaction to a last defence: heavy damage and a throw back instead of death.
@@ -55,14 +81,25 @@ func take_last_defense_hit() -> void:
 
 func _physics_process(delta: float) -> void:
 	super(delta)
-	if not _slam_enabled or not is_alive() or not can_act() or combat == null:
+	if not is_alive() or combat == null:
 		return
-	if get_stat_multiplier(&"attack_speed") <= 0.0:
+	# A marked strike always lands, even if the boss is stunned meanwhile:
+	# the player saw the warning and had the chance to react.
+	if _rain_pending >= 0.0:
+		_rain_pending -= delta
+		if _rain_pending < 0.0:
+			_rain_strike()
+	if not can_act() or get_stat_multiplier(&"attack_speed") <= 0.0:
 		return
-	_slam_timer -= delta
-	if _slam_timer <= 0.0 and not _slam_targets().is_empty():
-		_slam_timer = get_boss_data().slam_interval
-		_slam()
+	if _slam_enabled:
+		_slam_timer -= delta
+		if _slam_timer <= 0.0 and not _slam_targets().is_empty():
+			_slam_timer = get_boss_data().slam_interval
+			_slam()
+	if _rain_enabled and _rain_pending < 0.0:
+		_rain_timer -= delta
+		if _rain_timer <= 0.0 and _mark_rain():
+			_rain_timer = get_boss_data().rain_interval
 
 
 func _on_health_changed(current: float, maximum: float) -> void:
@@ -94,6 +131,9 @@ func _enter_phase(stage: BossPhaseData) -> void:
 	if stage.enables_slam and not _slam_enabled:
 		_slam_enabled = true
 		_slam_timer = 1.0
+	if stage.enables_rain and not _rain_enabled:
+		_rain_enabled = true
+		_rain_timer = 1.5
 
 
 # Neighbouring lanes first, then the boss's own lane.
@@ -125,3 +165,78 @@ func _slam() -> void:
 	for defender in hit:
 		combat.deal_damage(defender, _slam_payload)
 	slammed.emit(hit)
+
+
+# --- Blood rain ------------------------------------------------------------------
+
+## Marks the spot with the most defenders (ties: the most total health) ahead
+## of the boss. Returns false when there is nothing to strike.
+func _mark_rain() -> bool:
+	var boss := get_boss_data()
+	var my_x := combat.lane_x(self)
+	var best_count := 0
+	var best_health := 0.0
+	for row in GridManager.ROWS:
+		for defender in combat.get_combatants(Team.DEFENDERS, row):
+			var x := combat.lane_x(defender)
+			if x >= my_x:
+				continue
+			var hit := _rain_targets(row, x)
+			var total := 0.0
+			for target in hit:
+				total += target.health.current_health
+			if hit.size() > best_count or (hit.size() == best_count and total > best_health):
+				best_count = hit.size()
+				best_health = total
+				_rain_lane = row
+				_rain_x = x
+	if best_count == 0:
+		return false
+	visual.play_attack()
+	_rain_pending = boss.rain_warning
+	# One rune circle on every lane the strike will reach.
+	for row in _rain_rows():
+		combat.spawn_effect(VisualEffect.Kind.BLOOD_MARK, _rain_center(row), data.placeholder_accent,
+			combat.cells_to_pixels(boss.rain_cell_radius), boss.rain_warning)
+	rain_marked.emit(_rain_center(_rain_lane))
+	return true
+
+
+func _rain_rows() -> Array[int]:
+	var rows: Array[int] = []
+	var radius := get_boss_data().rain_lane_radius
+	for row in range(maxi(_rain_lane - radius, 0), mini(_rain_lane + radius, GridManager.ROWS - 1) + 1):
+		rows.append(row)
+	return rows
+
+
+func _rain_targets(row: int, x: float) -> Array[Combatant]:
+	var boss := get_boss_data()
+	var result: Array[Combatant] = []
+	for defender in combat.find_in_area(Team.DEFENDERS, row, boss.rain_lane_radius, x,
+			combat.cells_to_pixels(boss.rain_cell_radius)):
+		result.append(defender)
+	return result
+
+
+## Global position of the marked spot on a lane (on the ground).
+func _rain_center(row: int) -> Vector2:
+	var size := combat.grid.cell_size
+	return combat.grid.to_global(Vector2(_rain_x, (row + 0.8) * size.y))
+
+
+func _rain_strike() -> void:
+	_rain_pending = -1.0
+	var boss := get_boss_data()
+	var hit := _rain_targets(_rain_lane, _rain_x)
+	for row in _rain_rows():
+		combat.spawn_effect(VisualEffect.Kind.BLOOD_RAIN, _rain_center(row), data.placeholder_accent,
+			combat.cells_to_pixels(boss.rain_cell_radius))
+	var drained := 0.0
+	for defender in hit:
+		var info := combat.deal_damage(defender, _rain_payload)
+		if info != null:
+			drained += info.applied
+	if boss.rain_lifesteal > 0.0 and drained > 0.0:
+		combat.heal(self, drained * boss.rain_lifesteal, self)
+	rained.emit(hit)

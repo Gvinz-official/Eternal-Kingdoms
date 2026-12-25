@@ -66,6 +66,9 @@ func _ready() -> void:
 		economy = ProgressionManager.get_upgraded_economy(faction)
 	background.cell_size = grid.cell_size
 	background.battlefield_theme = level.battlefield_theme
+	background.blocked_cells = level.blocked_cells
+	for cell in level.blocked_cells:
+		grid.set_blocked(cell, true)
 
 	resources.amount_changed.connect(hud.set_resource_amount)
 	resources.setup(economy)

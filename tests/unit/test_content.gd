@@ -79,7 +79,7 @@ func test_eight_elves_with_distinct_mechanics() -> void:
 	assert_null(elves.get_unit(&"spirit_wolf"), "summons are not cards")
 
 
-func test_eight_orc_types_and_a_boss() -> void:
+func test_eight_orc_types_and_two_bosses() -> void:
 	var regular := 0
 	var abilities := {}
 	var bosses := 0
@@ -91,7 +91,7 @@ func test_eight_orc_types_and_a_boss() -> void:
 			regular += 1
 			abilities[enemy.special_ability] = true
 	assert_eq(regular, 8, "eight orc types")
-	assert_eq(bosses, 1, "the Orc Chieftain")
+	assert_eq(bosses, 2, "the Orc Chieftain and the Blood Moon Warlock")
 	assert_true(abilities.size() >= 8, "each orc type plays differently: %s" % [abilities.keys()])
 
 
@@ -458,15 +458,20 @@ func test_five_levels_with_the_boss_only_at_the_end() -> void:
 	assert_true(has_boss, "level 5 ends with the Orc Chieftain")
 
 
-func test_every_orc_type_appears_in_the_territory() -> void:
+func test_every_orc_type_appears_in_the_campaign() -> void:
 	var seen := {}
-	for n in range(1, 6):
-		var level: LevelData = load(LEVEL_DIR + "forest_edge_%d.tres" % n)
-		for wave in level.waves:
-			for entry in wave.entries:
-				seen[entry.enemy.enemy_id] = true
+	var forest_edge := {}
+	for territory in WorldMapManager.campaign.territories:
+		for level in territory.levels:
+			for wave in level.waves:
+				for entry in wave.entries:
+					seen[entry.enemy.enemy_id] = true
+					if territory.territory_id == &"forest_edge":
+						forest_edge[entry.enemy.enemy_id] = true
 	for enemy in orcs.enemies:
 		assert_true(seen.has(enemy.enemy_id), "%s is used by a level" % enemy.enemy_id)
+		if not enemy is BossData:
+			assert_true(forest_edge.has(enemy.enemy_id), "%s is met in the first territory" % enemy.enemy_id)
 
 
 func test_boss_level_can_be_won_by_a_full_defence() -> void:

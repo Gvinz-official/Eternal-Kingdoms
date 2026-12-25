@@ -110,7 +110,9 @@ func test_last_level_captures_the_territory_and_opens_the_way() -> void:
 	assert_eq(world.get_status(_territory(&"forest_edge")), TerritoryData.Status.CAPTURED)
 	assert_eq(result.opened_territories, [_territory(&"blood_hills")])
 	assert_eq(world.get_status(_territory(&"blood_hills")), TerritoryData.Status.AVAILABLE)
-	assert_false(world.can_enter(_territory(&"blood_hills")), "its battles are not out yet")
+	assert_true(world.can_enter(_territory(&"blood_hills")), "the next territory can be played")
+	assert_eq(world.get_status(_territory(&"ashen_wastes")), TerritoryData.Status.LOCKED,
+		"lands beyond the next territory stay closed")
 	assert_null(_win(4).captured_territory, "captured only once")
 
 
@@ -284,7 +286,7 @@ func test_world_map_shows_territories_and_level_order() -> void:
 	var screen: Control = load("res://scenes/world_map/world_map.tscn").instantiate()
 	add_child(screen)
 	await wait_frames(2)
-	for id in [&"heartwood", &"forest_edge", &"blood_hills"]:
+	for id in [&"heartwood", &"forest_edge", &"blood_hills", &"ashen_wastes"]:
 		assert_not_null(screen.get_territory_node(id), String(id))
 	assert_eq(screen.get_territory_node(&"blood_hills").status, TerritoryData.Status.LOCKED)
 	assert_true(screen.is_panel_open(), "opens on the territory to capture")
@@ -295,6 +297,10 @@ func test_world_map_shows_territories_and_level_order() -> void:
 	for i in range(1, 5):
 		assert_true(buttons[i].disabled, "level %d is locked" % (i + 1))
 	screen.select_territory(WorldMapManager.get_territory(&"blood_hills"))
+	await wait_frames(1)
+	for button: Button in screen.get_level_buttons():
+		assert_true(button.disabled, "a locked territory cannot be played yet")
+	screen.select_territory(WorldMapManager.get_territory(&"ashen_wastes"))
 	await wait_frames(1)
 	assert_eq(screen.get_level_buttons().size(), 0, "nothing to play there yet")
 	screen.free()

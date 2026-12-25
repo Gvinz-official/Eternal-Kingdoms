@@ -8,6 +8,8 @@ extends Resource
 @export var display_name: String
 @export var battlefield_theme: BattlefieldTheme
 @export var waves: Array[WaveData] = []
+## Rocky cells where nothing can be placed (enemies walk past them).
+@export var blocked_cells: Array[Vector2i] = []
 
 @export_group("Campaign")
 ## Kind of stage within a territory (shown on the territory map).
@@ -48,6 +50,18 @@ func validate() -> PackedStringArray:
 		errors.append("%s: unknown level_type '%s'" % [label, level_type])
 	if reward_gold < 0 or reward_marks < 0:
 		errors.append("%s: rewards must not be negative" % label)
+	var seen := {}
+	var per_column := {}
+	for cell in blocked_cells:
+		if cell.x < 0 or cell.y < 0 or cell.x >= GridManager.COLUMNS or cell.y >= GridManager.ROWS:
+			errors.append("%s: blocked cell %s is outside the field" % [label, cell])
+		elif seen.has(cell):
+			errors.append("%s: blocked cell %s is listed twice" % [label, cell])
+		seen[cell] = true
+		per_column[cell.x] = int(per_column.get(cell.x, 0)) + 1
+	for column: int in per_column:
+		if per_column[column] >= GridManager.ROWS:
+			errors.append("%s: column %d is fully blocked" % [label, column])
 	for unit in unlock_units:
 		if unit == null:
 			errors.append("%s: empty unlock slot" % label)

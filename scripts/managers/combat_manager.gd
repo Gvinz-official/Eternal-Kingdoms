@@ -276,19 +276,24 @@ func summon_enemy(data: EnemyData, lane: int, x: float) -> Enemy:
 # --- Visual effects ----------------------------------------------------------
 
 func get_effect_limit() -> int:
-	return MAX_ACTIVE_EFFECTS_LOW if ProgressionManager.is_low_quality() else MAX_ACTIVE_EFFECTS
+	# Looked up by path: CombatManager is a class that tools compile before
+	# autoloads exist, so it must not name an autoload directly.
+	var progression := get_node_or_null(^"/root/ProgressionManager")
+	if progression != null and progression.is_low_quality():
+		return MAX_ACTIVE_EFFECTS_LOW
+	return MAX_ACTIVE_EFFECTS
 
 
 ## Plays a pooled visual effect. Skipped when too many are already playing.
 func spawn_effect(kind: VisualEffect.Kind, global_pos: Vector2, color: Color,
-		size: float = 40.0) -> VisualEffect:
+		size: float = 40.0, duration := -1.0) -> VisualEffect:
 	if effect_layer == null:
 		return null
 	var pool := _get_pool(EFFECT_SCENE, effect_layer)
 	if pool.get_active_count() >= get_effect_limit():
 		return null
 	var effect := pool.acquire() as VisualEffect
-	effect.play(kind, global_pos, color, size)
+	effect.play(kind, global_pos, color, size, duration)
 	effect_spawned.emit(kind, global_pos)
 	return effect
 

@@ -26,7 +26,7 @@ const ELF_VARIANTS := {
 const ORC_VARIANTS := {
 	&"orc_warrior": &"warrior", &"orc_shieldbearer": &"shieldbearer", &"orc_berserker": &"berserker",
 	&"orc_shaman": &"shaman", &"orc_axe_thrower": &"axe_thrower", &"orc_drummer": &"drummer",
-	&"orc_brute": &"brute", &"orc_chieftain": &"chieftain",
+	&"orc_brute": &"brute", &"orc_chieftain": &"chieftain", &"orc_blood_warlock": &"warlock",
 }
 
 
@@ -55,7 +55,7 @@ static func shadow_radius(style: StringName) -> float:
 	match style:
 		&"orc_wolf_rider":
 			return 44.0
-		&"elf_grove_guardian", &"orc_brute", &"orc_chieftain":
+		&"elf_grove_guardian", &"orc_brute", &"orc_chieftain", &"orc_blood_warlock":
 			return 38.0
 		&"spirit_wolf":
 			return 32.0

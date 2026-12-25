@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="StatusEffectData" format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/effects/status_effect_data.gd" id="1_status_effec"]
+
+[resource]
+script = ExtResource("1_status_effec")
+effect_id = &"blood_curse"
+duration = 5.0
+damage_mult = 0.75
+tint = Color(1.0, 0.72, 0.72, 1.0)
+tint_priority = 2

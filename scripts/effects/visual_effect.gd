@@ -6,11 +6,11 @@ extends Node2D
 
 signal finished(effect: VisualEffect)
 
-enum Kind { BURST, HEAL, SPLASH, PILLAR, SUMMON, SLAM, ROAR }
+enum Kind { BURST, HEAL, SPLASH, PILLAR, SUMMON, SLAM, ROAR, BLOOD_MARK, BLOOD_RAIN }
 
 const DURATIONS := {
 	Kind.BURST: 0.35, Kind.HEAL: 0.7, Kind.SPLASH: 0.35, Kind.PILLAR: 0.45,
-	Kind.SUMMON: 0.55, Kind.SLAM: 0.5, Kind.ROAR: 0.8,
+	Kind.SUMMON: 0.55, Kind.SLAM: 0.5, Kind.ROAR: 0.8, Kind.BLOOD_MARK: 1.0, Kind.BLOOD_RAIN: 0.5,
 }
 
 var kind: Kind = Kind.BURST
@@ -20,14 +20,17 @@ var _time: float = 0.0
 var _duration: float = 0.4
 
 
-func play(effect_kind: Kind, global_pos: Vector2, effect_color: Color, effect_size: float) -> void:
+## [param duration] overrides the kind's usual length (used by telegraphs
+## that must last exactly as long as the attack's warning).
+func play(effect_kind: Kind, global_pos: Vector2, effect_color: Color, effect_size: float,
+		duration := -1.0) -> void:
 	kind = effect_kind
 	color = effect_color
 	size = effect_size
 	global_position = global_pos
 	_time = 0.0
-	_duration = DURATIONS[kind]
-	z_index = 2 if kind == Kind.SLAM else 0
+	_duration = duration if duration > 0.0 else DURATIONS[kind]
+	z_index = 2 if kind == Kind.SLAM or kind == Kind.BLOOD_RAIN else 0
 	set_process(true)
 	queue_redraw()
 
@@ -90,3 +93,28 @@ func _draw() -> void:
 			for i in 3:
 				var r := size * (0.3 + t + i * 0.25)
 				draw_arc(Vector2.ZERO, r, -PI * 0.85, -PI * 0.15, 20, Color(color, fade * (1.0 - i * 0.25)), 4.0)
+		Kind.BLOOD_MARK:
+			# A rune circle that tightens and brightens until the strike lands.
+			var pulse := 0.5 + 0.5 * sin(_time * 18.0)
+			draw_set_transform(Vector2.ZERO, 0.0, Vector2(1.0, 0.42))
+			draw_circle(Vector2.ZERO, size, Color(color, 0.12 + 0.18 * t))
+			draw_arc(Vector2.ZERO, size, 0.0, TAU, 40, Color(color, 0.5 + 0.4 * t), 3.0)
+			draw_arc(Vector2.ZERO, size * (1.0 - 0.55 * t), 0.0, TAU, 32, Color(color.lightened(0.3), 0.4 + 0.5 * pulse), 2.0)
+			for i in 6:
+				var angle := i * TAU / 6.0 + _time * 1.5
+				var p := Vector2.from_angle(angle) * size * 0.78
+				draw_line(p + Vector2(-4, 0), p + Vector2(4, 0), Color(color, 0.7), 2.0)
+			draw_set_transform(Vector2.ZERO)
+		Kind.BLOOD_RAIN:
+			# Crimson bolts hammering down, then a splash on the ground.
+			for i in 7:
+				var x := (i - 3) * size * 0.26 + sin(i * 2.3) * 6.0
+				var drop := minf(t * 2.2 - i * 0.05, 1.0)
+				if drop > 0.0:
+					var y := -160.0 + drop * 160.0
+					draw_line(Vector2(x + 10, y - 34), Vector2(x, y), Color(color, fade), 4.0)
+					draw_line(Vector2(x + 10, y - 34), Vector2(x, y), Color(1, 0.85, 0.8, 0.6 * fade), 1.5)
+			draw_set_transform(Vector2.ZERO, 0.0, Vector2(1.0, 0.4))
+			draw_circle(Vector2.ZERO, size * (0.5 + t * 0.6), Color(color, 0.35 * fade))
+			draw_arc(Vector2.ZERO, size * (0.5 + t * 0.6), 0.0, TAU, 36, Color(color, fade), 4.0)
+			draw_set_transform(Vector2.ZERO)

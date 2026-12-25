@@ -3,7 +3,8 @@ extends SceneTree
 ## xvfb-run godot --path . -s res://tests/tools/capture_screenshots.gd).
 ## Optional: -- --size=WxH to test other aspect ratios (also pass --resolution);
 ## -- --scenario=content renders only the Stage 5 content screens;
-## -- --scenario=campaign renders the Stage 6 campaign screens.
+## -- --scenario=campaign renders the Stage 6 campaign screens;
+## -- --scenario=hills renders the Blood Hills territory (field, boss, map).
 ## Output: res://tests/output/screenshots/ (git-ignored).
 ## Autoloads are reached through the tree: their global names are not yet
 ## available when a -s script is compiled, so game classes stay untyped here.
@@ -22,11 +23,14 @@ func _run() -> void:
 	var suffix := ""
 	var content_only := false
 	var campaign_only := false
+	var hills_only := false
 	for arg in OS.get_cmdline_user_args():
 		if arg == "--scenario=campaign":
 			campaign_only = true
 		if arg == "--scenario=content":
 			content_only = true
+		if arg == "--scenario=hills":
+			hills_only = true
 		if arg.begins_with("--size="):
 			var parts := arg.trim_prefix("--size=").split("x")
 			size = Vector2i(int(parts[0]), int(parts[1]))
@@ -35,6 +39,11 @@ func _run() -> void:
 	# Screens are captured against a throwaway save, never the player's own.
 	root.get_node("ProgressionManager").configure("user://screenshot_progress.cfg")
 	root.get_node("ProgressionManager").reset_progress()
+	if hills_only:
+		await _hills(suffix)
+		await root.get_node("AudioManager").shutdown()
+		quit()
+		return
 	if campaign_only:
 		await _campaign(suffix)
 		await root.get_node("AudioManager").shutdown()
@@ -267,6 +276,78 @@ func _campaign(suffix: String) -> void:
 	root.add_child(screen)
 	screen.open_settings()
 	await _save("settings_menu%s.png" % suffix)
+	screen.free()
+
+
+func _hills(suffix: String) -> void:
+	var progression := root.get_node("ProgressionManager")
+	var world := root.get_node("WorldMapManager")
+	root.get_node("GameManager").set_locale("ru")
+	progression.set_faction(&"elves")
+	root.get_node("FactionManager").select_faction(&"elves")
+	var hills = world.get_territory(&"blood_hills")
+
+	# Rocky field of level 3 with a defence built around the boulders.
+	var battle = load("res://scenes/battle/battle.tscn").instantiate()
+	battle.level = hills.levels[2]
+	battle.auto_start_waves = false
+	root.add_child(battle)
+	await process_frame
+	var f = battle.faction
+	var layout := {
+		Vector2i(0, 0): &"forest_novice", Vector2i(1, 0): &"rune_sorcerer", Vector2i(3, 0): &"grove_guardian",
+		Vector2i(0, 1): &"forest_novice", Vector2i(1, 1): &"frost_seer", Vector2i(2, 1): &"rune_sorcerer",
+		Vector2i(0, 2): &"sun_priestess", Vector2i(1, 2): &"moon_seer", Vector2i(3, 2): &"grove_guardian",
+		Vector2i(0, 3): &"forest_novice", Vector2i(1, 3): &"high_archmage",
+		Vector2i(0, 4): &"spirit_summoner", Vector2i(1, 4): &"rune_sorcerer",
+	}
+	for cell in layout:
+		battle.units.place_unit(f.get_unit(layout[cell]), cell)
+	var o = load("res://resources/factions/orcs.tres")
+	for pair in [[&"orc_brute", 0, 7.2], [&"orc_drummer", 1, 7.8], [&"orc_warrior", 2, 6.0],
+			[&"orc_berserker", 3, 7.0], [&"orc_warrior", 4, 5.6]]:
+		var e = battle.enemies.spawn_enemy(o.get_enemy(pair[0]), pair[1])
+		e.global_position.x = battle.grid.to_global(Vector2((pair[2] + 0.5) * battle.grid.cell_size.x, 0)).x
+	battle.combat.process_mode = Node.PROCESS_MODE_DISABLED
+	battle.enemies.process_mode = Node.PROCESS_MODE_DISABLED
+	battle.units.process_mode = Node.PROCESS_MODE_DISABLED
+	battle.grid.hovered_cell = Vector2i(6, 1)
+	await _save("hills_field%s.png" % suffix)
+	battle.free()
+
+	# Boss: the Blood Moon Warlock marks the defence and the rain falls.
+	battle = load("res://scenes/battle/battle.tscn").instantiate()
+	battle.level = hills.levels[4]
+	battle.auto_start_waves = false
+	root.add_child(battle)
+	await process_frame
+	f = battle.faction
+	for cell in [Vector2i(0, 1), Vector2i(0, 2), Vector2i(0, 3), Vector2i(1, 1), Vector2i(1, 2), Vector2i(1, 3)]:
+		battle.units.place_unit(f.get_unit(&"rune_sorcerer"), cell)
+	for cell in [Vector2i(3, 1), Vector2i(3, 2), Vector2i(3, 3)]:
+		battle.units.place_unit(f.get_unit(&"grove_guardian"), cell)
+	var boss = battle.enemies.spawn_enemy(o.get_enemy(&"orc_blood_warlock"), 2)
+	boss.global_position.x = battle.grid.to_global(Vector2(7.4 * battle.grid.cell_size.x, 0)).x
+	await create_timer(0.2).timeout
+	boss.health.take_damage(boss.health.max_health * 0.3)
+	while not boss.is_rain_pending():
+		await process_frame
+	await _save("hills_boss_mark%s.png" % suffix)
+	while boss.is_rain_pending():
+		await process_frame
+	await _save("hills_boss_rain%s.png" % suffix)
+	battle.free()
+
+	# Campaign map with the Forest Edge captured and the hills under way.
+	for level in world.get_territory(&"forest_edge").levels:
+		progression.complete_level(level, world.campaign)
+	progression.complete_level(hills.levels[0], world.campaign)
+	var screen: Control = load("res://scenes/world_map/world_map.tscn").instantiate()
+	root.add_child(screen)
+	screen.select_territory(hills)
+	await _save("hills_map%s.png" % suffix)
+	screen.close_panel()
+	await _save("hills_map_overview%s.png" % suffix)
 	screen.free()
 
 

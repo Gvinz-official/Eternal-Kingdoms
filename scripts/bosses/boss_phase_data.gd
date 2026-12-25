@@ -21,6 +21,8 @@ extends Resource
 @export_group("Attacks")
 ## From this stage on, the boss also uses its ground slam.
 @export var enables_slam: bool = false
+## From this stage on, the boss also calls down its blood rain.
+@export var enables_rain: bool = false
 
 
 func validate(label: String) -> PackedStringArray:

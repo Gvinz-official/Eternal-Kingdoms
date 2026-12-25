@@ -16,6 +16,23 @@ extends EnemyData
 ## Applied to every defender hit (stun).
 @export var slam_effect: StatusEffectData
 
+@export_group("Blood rain")
+## A telegraphed strike from afar on the densest group of defenders
+## (0 damage = the boss has no rain).
+@export var rain_damage: float = 0.0
+@export var rain_interval: float = 9.0
+## Seconds between the rune mark appearing and the strike landing: the
+## player's window to see it coming.
+@export var rain_warning: float = 1.2
+## Lanes above and below the marked lane that the strike also hits.
+@export_range(0, 2) var rain_lane_radius: int = 1
+## Half-width of the struck area along the lane, in cells.
+@export var rain_cell_radius: float = 1.0
+## Applied to every defender hit (for example a curse that weakens).
+@export var rain_effect: StatusEffectData
+## Share of the damage dealt that heals the boss.
+@export_range(0.0, 1.0) var rain_lifesteal: float = 0.0
+
 @export_group("Last defence")
 ## Share of maximum health a last defence takes away (instead of a kill).
 @export_range(0.0, 1.0) var last_defense_damage_ratio: float = 0.3
@@ -45,4 +62,17 @@ func validate() -> PackedStringArray:
 		errors.append("%s: slam values are invalid" % label)
 	if slam_effect != null:
 		errors.append_array(slam_effect.validate(label))
+	var uses_rain := false
+	var uses_slam := false
+	for phase in phases:
+		if phase != null:
+			uses_rain = uses_rain or phase.enables_rain
+			uses_slam = uses_slam or phase.enables_slam
+	if uses_rain and (rain_damage <= 0.0 or rain_interval <= rain_warning or rain_warning <= 0.0
+			or rain_cell_radius <= 0.0):
+		errors.append("%s: blood rain values are invalid" % label)
+	if uses_slam and slam_damage <= 0.0:
+		errors.append("%s: a phase enables the slam but slam_damage is 0" % label)
+	if rain_effect != null:
+		errors.append_array(rain_effect.validate(label))
 	return errors

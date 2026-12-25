@@ -1,10 +1,9 @@
 extends SceneTree
 ## Plays every campaign level with the AutoPlayer (real economy, deck from
 ## the units unlocked by then) and prints a balance report:
-## godot --headless --path . -s res://tests/tools/balance_report.gd [-- --level=3 --runs=3]
+## godot --headless --path . -s res://tests/tools/balance_report.gd [-- --territory=blood_hills --level=3 --runs=3]
 ## Uses its own save file; never touches the player's progress.
 
-const LEVELS := "res://resources/levels/forest_edge/forest_edge_%d.tres"
 const BATTLE := "res://scenes/battle/battle.tscn"
 const BOT := "res://tests/tools/auto_player.gd"
 const TIME_SCALE := 8.0
@@ -20,9 +19,12 @@ func _run() -> void:
 	root.get_node("ProgressionManager").configure("user://balance_progress.cfg")
 	root.get_node("ProgressionManager").reset_progress()
 	var only := 0
+	var only_territory := ""
 	var runs := 1
 	var reaction := 1.2
 	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--territory="):
+			only_territory = arg.trim_prefix("--territory=")
 		if arg.begins_with("--level="):
 			only = int(arg.trim_prefix("--level="))
 		if arg.begins_with("--runs="):
@@ -34,16 +36,20 @@ func _run() -> void:
 	var faction = root.get_node("FactionManager").get_faction(&"elves")
 	root.get_node("FactionManager").select_faction(&"elves")
 	var unlocked: Array = faction.starting_units.duplicate()
-	for index in range(1, 6):
-		var level = load(LEVELS % index)
-		var deck := _deck(faction, unlocked)
-		if only == 0 or only == index:
-			for run in runs:
-				var result := await _play(level, deck, reaction, run)
-				print("L%d run%d: %s" % [index, run + 1, result])
-		for unit in level.unlock_units:
-			if not unlocked.has(unit):
-				unlocked.append(unit)
+	# Territories in campaign order; the deck grows with the units unlocked.
+	for territory in root.get_node("WorldMapManager").campaign.territories:
+		for index in territory.levels.size():
+			var level = territory.levels[index]
+			var deck := _deck(faction, unlocked)
+			var wanted: bool = (only_territory.is_empty() or only_territory == String(territory.territory_id)) \
+				and (only == 0 or only == index + 1)
+			if wanted:
+				for run in runs:
+					var result := await _play(level, deck, reaction, run)
+					print("%s %d run%d: %s" % [territory.territory_id, index + 1, run + 1, result])
+			for unit in level.unlock_units:
+				if not unlocked.has(unit):
+					unlocked.append(unit)
 	await root.get_node("AudioManager").shutdown()
 	quit()
 
@@ -101,6 +107,10 @@ func _play(level, deck: Array[UnitData], reaction: float, seed_offset: int) -> S
 	Engine.time_scale = 1.0
 	paused = false
 	var outcome: String = ["TIMEOUT", "VICTORY", "DEFEAT"][battle.outcome]
+	if battle.outcome == 0:
+		for orc in battle.enemies.get_enemies():
+			log.append("  left: %s lane %d x=%.0f hp=%.0f/%.0f" % [orc.data.enemy_id, orc.lane,
+				battle.combat.lane_x(orc), orc.health.current_health, orc.health.max_health])
 	var defenses_used: int = 5 - battle.base.get_ready_count()
 	var line := "%s t=%ds defenses_used=%d energy_left=%d collected=%d placed=%s" % [outcome, int(elapsed),
 		defenses_used, battle.resources.get_amount(), bot.collected, bot.placed]

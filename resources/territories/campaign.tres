@@ -8,6 +8,11 @@
 [ext_resource type="Resource" path="res://resources/levels/forest_edge/forest_edge_3.tres" id="l3"]
 [ext_resource type="Resource" path="res://resources/levels/forest_edge/forest_edge_4.tres" id="l4"]
 [ext_resource type="Resource" path="res://resources/levels/forest_edge/forest_edge_5.tres" id="l5"]
+[ext_resource type="Resource" path="res://resources/levels/blood_hills/blood_hills_1.tres" id="h1"]
+[ext_resource type="Resource" path="res://resources/levels/blood_hills/blood_hills_2.tres" id="h2"]
+[ext_resource type="Resource" path="res://resources/levels/blood_hills/blood_hills_3.tres" id="h3"]
+[ext_resource type="Resource" path="res://resources/levels/blood_hills/blood_hills_4.tres" id="h4"]
+[ext_resource type="Resource" path="res://resources/levels/blood_hills/blood_hills_5.tres" id="h5"]
 
 [sub_resource type="Resource" id="heartwood"]
 script = ExtResource("2_territory")
@@ -45,10 +50,24 @@ description = "TERRITORY_BLOOD_HILLS_DESC"
 owner_faction = &"orcs"
 terrain = &"hills"
 difficulty = 2
-linked_territories = Array[StringName]([&"forest_edge"])
-coming_soon = true
+levels = Array[ExtResource("3_level")]([ExtResource("h1"), ExtResource("h2"), ExtResource("h3"), ExtResource("h4"), ExtResource("h5")])
+linked_territories = Array[StringName]([&"forest_edge", &"ashen_wastes"])
+capture_reward_gold = 300
+capture_reward_marks = 4
 map_position = Vector2(700, 250)
+
+[sub_resource type="Resource" id="ashen_wastes"]
+script = ExtResource("2_territory")
+territory_id = &"ashen_wastes"
+display_name = "TERRITORY_ASHEN_WASTES_NAME"
+description = "TERRITORY_ASHEN_WASTES_DESC"
+owner_faction = &"orcs"
+terrain = &"wasteland"
+difficulty = 3
+linked_territories = Array[StringName]([&"blood_hills"])
+coming_soon = true
+map_position = Vector2(960, 330)
 
 [resource]
 script = ExtResource("1_campaign")
-territories = Array[ExtResource("2_territory")]([SubResource("heartwood"), SubResource("forest_edge"), SubResource("blood_hills")])
+territories = Array[ExtResource("2_territory")]([SubResource("heartwood"), SubResource("forest_edge"), SubResource("blood_hills"), SubResource("ashen_wastes")])

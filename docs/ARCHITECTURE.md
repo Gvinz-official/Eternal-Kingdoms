@@ -197,10 +197,10 @@ StatusEffects: множители move_speed / attack_speed / damage, бонус
 | `EconomyConfig` | `scripts/economy/economy_config.gd` | `resources/factions/<faction>_economy.tres` |
 | `WaveSpawnEntry` | `scripts/core/wave_spawn_entry.gd` | группа одинаковых врагов: count, start_delay, spawn_interval, lanes |
 | `WaveData` | `scripts/core/wave_data.gd` | delay_before, is_big_wave, entries |
-| `LevelData` | `scripts/core/level_data.gd` | `resources/levels/forest_edge/forest_edge_1..5.tres` |
+| `LevelData` | `scripts/core/level_data.gd` | `resources/levels/forest_edge/`, `resources/levels/blood_hills/` (по 5 уровней) |
 | `StatusEffectData` | `scripts/combat/effects/status_effect_data.gd` | `resources/effects/*.tres` |
 | `AbilityData` и наследники | `scripts/combat/abilities/*_data.gd` | вложены в ресурсы юнитов и врагов |
-| `BossData` ← EnemyData, `BossPhaseData` | `scripts/bosses/` | `resources/enemies/orcs/bosses/orc_chieftain.tres` |
+| `BossData` ← EnemyData, `BossPhaseData` | `scripts/bosses/` | `resources/enemies/orcs/bosses/` (вождь, чернокнижник) |
 
 | `TerritoryData` | `scripts/progression/territory_data.gd` | вложены в `CampaignData` |
 | `CampaignData` | `scripts/progression/campaign_data.gd` | `resources/territories/campaign.tres` |
@@ -213,6 +213,22 @@ StatusEffects: множители move_speed / attack_speed / damage, бонус
 территории (`Locked`/`Available`/`InProgress`/`Captured`) не хранится, а
 вычисляется `WorldMapManager` из прогресса: доступна территория, соседняя с
 захваченной (связи двусторонние).
+
+**Каменистые клетки.** `LevelData.blocked_cells` — клетки, где нельзя
+ставить юнитов (проверка: внутри поля, без повторов, столбец не закрыт
+целиком). `Battle` при старте отмечает их в `GridManager.set_blocked()` —
+размещение уже умело отказывать на таких клетках; фон рисует на них валуны
+(они входят в кэш фона). Враги камни не замечают. `BattlefieldTheme.terrain_style`
+(`forest` / `hills`) выбирает окружение: хвойный лес или красные холмы.
+
+**Сигнатурные атаки боссов.** `BossController` умеет две атаки, обе
+описаны данными `BossData` и включаются флагами стадии `BossPhaseData`:
+удар по земле (`enables_slam`, вблизи) и кровавый дождь (`enables_rain`):
+выбор столбца с наибольшим числом защитников впереди босса → руны на всех
+задетых линиях (`VisualEffect.BLOOD_MARK` длиной ровно `rain_warning`) →
+удар (`BLOOD_RAIN`), урон, эффект на попавших и вампиризм. Таймер удара
+идёт и при оглушении босса: отмеченный удар всегда падает. Сигналы
+`rain_marked` / `rained` нужны тестам и звукам.
 
 `UpgradeData` пока не создан: тратить золото и знаки не на что, это задача
 следующего этапа (улучшения подразделений и базы).

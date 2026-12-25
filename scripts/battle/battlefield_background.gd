@@ -31,6 +31,12 @@ const CACHE_BOTTOM := 90.0
 		cell_size = value
 		_invalidate_cache()
 
+## Rocky cells of the level (boulders are drawn there).
+var blocked_cells: Array[Vector2i] = []:
+	set(value):
+		blocked_cells = value
+		_invalidate_cache()
+
 ## Off for the painter that renders the cache itself.
 var cache_enabled := true
 var _cache_texture: Texture2D
@@ -62,6 +68,8 @@ func _draw() -> void:
 	_draw_enemy_path(field, t)
 	_draw_lanes(field, t)
 	_draw_decorations(field, t)
+	for cell in blocked_cells:
+		_draw_boulder(cell, t)
 	_draw_base(field, t)
 	_draw_bottom_edge(field, t)
 
@@ -87,6 +95,7 @@ func _request_cache(field: Vector2) -> void:
 	painter.rows = rows
 	painter.cell_size = cell_size
 	painter.battlefield_theme = battlefield_theme
+	painter.blocked_cells = blocked_cells
 	painter.scale = Vector2.ONE * supersample
 	painter.position = -rect.position * supersample
 	var version := _cache_version
@@ -109,6 +118,9 @@ func _draw_forest(field: Vector2, t: BattlefieldTheme) -> void:
 		t.backdrop.lerp(t.enemy_glow, 0.2), t.backdrop.lerp(t.base_glow, 0.12)]))
 	var rng := RandomNumberGenerator.new()
 	rng.seed = t.decoration_seed * 7919
+	if t.terrain_style == "hills":
+		_draw_hills_backdrop(left, right, t, rng)
+		return
 	for layer in 3:
 		var color := t.treeline.lightened(0.04 * layer)
 		var base_y := -6.0 + layer * 4.0
@@ -119,6 +131,69 @@ func _draw_forest(field: Vector2, t: BattlefieldTheme) -> void:
 			_conifer(Vector2(x, base_y), width, height, color, color.lightened(0.07))
 			x += width * rng.randf_range(0.45, 0.7)
 	draw_rect(Rect2(left, -8.0, right - left, 12.0), t.treeline.darkened(0.35))
+
+
+## Rolling red hills with dead trees, war totems and camp smoke.
+func _draw_hills_backdrop(left: float, right: float, t: BattlefieldTheme, rng: RandomNumberGenerator) -> void:
+	for layer in 3:
+		var color := t.treeline.lightened(0.05 * layer)
+		var base_y := -4.0 + layer * 3.0
+		var ridge := PackedVector2Array([Vector2(left, base_y + 4.0)])
+		var x := left
+		var phase := rng.randf() * TAU
+		while x <= right + 40.0:
+			ridge.append(Vector2(x, base_y - _hill_height(x, layer, phase)))
+			x += 40.0
+		ridge.append(Vector2(right + 40.0, base_y + 4.0))
+		draw_colored_polygon(ridge, color)
+		# Light rim along the ridge.
+		var rim := ridge.slice(1, ridge.size() - 1)
+		draw_polyline(rim, color.lightened(0.12), 2.0, true)
+		# Silhouettes on the nearest hills.
+		if layer == 2:
+			x = left + rng.randf_range(20.0, 80.0)
+			while x < right:
+				var ground := base_y - _hill_height(x, layer, phase) + 4.0
+				var roll := rng.randf()
+				if roll < 0.45:
+					_dead_tree(Vector2(x, ground), rng.randf_range(34.0, 58.0), color.darkened(0.3), rng)
+				elif roll < 0.7:
+					_totem(Vector2(x, ground), rng.randf_range(26.0, 40.0), color.darkened(0.35), t.enemy_glow)
+				x += rng.randf_range(70.0, 150.0)
+	# Smoke columns from distant war camps on the orc side.
+	for i in 4:
+		var foot := Vector2(lerpf(left + (right - left) * 0.55, right, i / 3.5) + rng.randf_range(-30, 30),
+			-40.0 - rng.randf_range(0, 20))
+		for k in 5:
+			var p := foot + Vector2(sin(k * 1.3 + i) * 8.0 + k * 6.0, -k * 26.0)
+			draw_circle(p, 10.0 + k * 4.0, Color(t.treeline.lightened(0.25), 0.18 - k * 0.03))
+		draw_circle(foot + Vector2(0, 6), 6.0, Color(t.enemy_glow, 0.55))
+	draw_rect(Rect2(left, -8.0, right - left, 12.0), t.treeline.darkened(0.35))
+
+
+## Height of a hill ridge above its base; never below the base line, so the
+## ridge polygon cannot fold over itself.
+func _hill_height(x: float, layer: int, phase: float) -> float:
+	return maxf(70.0 - layer * 20.0 + sin(x * 0.006 + phase) * 26.0 + sin(x * 0.017 + phase * 2.0) * 12.0, 10.0)
+
+
+func _dead_tree(foot: Vector2, height: float, color: Color, rng: RandomNumberGenerator) -> void:
+	var top := foot + Vector2(rng.randf_range(-4, 4), -height)
+	draw_line(foot, top, color, 4.0, true)
+	for b in 3:
+		var at := foot.lerp(top, 0.45 + b * 0.18)
+		var dir := -1.0 if b % 2 == 0 else 1.0
+		var tip := at + Vector2(dir * rng.randf_range(10, 18), -rng.randf_range(8, 16))
+		draw_line(at, tip, color, 2.5 - b * 0.5, true)
+		draw_line(tip, tip + Vector2(dir * 5, -6), color, 1.5, true)
+
+
+func _totem(foot: Vector2, height: float, color: Color, glow: Color) -> void:
+	draw_rect(Rect2(foot.x - 3.5, foot.y - height, 7, height), color)
+	draw_colored_polygon(PackedVector2Array([Vector2(foot.x - 10, foot.y - height + 6),
+		Vector2(foot.x, foot.y - height - 6), Vector2(foot.x + 10, foot.y - height + 6)]), color)
+	draw_circle(Vector2(foot.x - 3, foot.y - height + 2), 1.6, Color(glow, 0.9))
+	draw_circle(Vector2(foot.x + 3, foot.y - height + 2), 1.6, Color(glow, 0.9))
 
 
 func _conifer(foot: Vector2, width: float, height: float, color: Color, light: Color) -> void:
@@ -174,6 +249,16 @@ func _draw_decorations(field: Vector2, t: BattlefieldTheme) -> void:
 			row * cell_size.y + rng.randf_range(14, cell_size.y - 8))
 		pos.x = clampf(pos.x, 8.0, field.x - 8.0)
 		var roll := rng.randf()
+		if t.terrain_style == "hills":
+			if roll < 0.12:
+				_draw_bones(pos, rng.randf_range(0.8, 1.1), rng)
+			elif roll < 0.3:
+				_draw_stone(pos, rng.randf_range(0.6, 1.1), Color(0.5, 0.36, 0.3), t.decoration_color)
+			elif roll < 0.42:
+				_draw_thorns(pos, t.accent_decoration_color, rng)
+			else:
+				_draw_grass(pos, t.decoration_color.darkened(rng.randf_range(0.0, 0.25)))
+			continue
 		if roll < 0.14:
 			_draw_mushroom(pos, t.accent_decoration_color, rng.randf_range(0.7, 1.05))
 		elif roll < 0.3:
@@ -202,10 +287,66 @@ func _draw_flowers(pos: Vector2, rng: RandomNumberGenerator) -> void:
 		draw_circle(c, 1.4, Color(1, 0.8, 0.3))
 
 
-func _draw_stone(pos: Vector2, s: float) -> void:
+func _draw_stone(pos: Vector2, s: float, color := Color(0.52, 0.53, 0.5), moss := Color(0.42, 0.62, 0.28)) -> void:
 	var stone := K.ellipse(pos + Vector2(0, -3) * s, Vector2(8, 5) * s, 14)
-	K.body(self, stone, Color(0.52, 0.53, 0.5), 1.0, s * 0.6, pos.x + 2 * s)
-	draw_line(pos + Vector2(-3, -7) * s, pos + Vector2(2, -7.5) * s, Color(0.42, 0.62, 0.28), 2.0 * s)
+	K.body(self, stone, color, 1.0, s * 0.6, pos.x + 2 * s)
+	draw_line(pos + Vector2(-3, -7) * s, pos + Vector2(2, -7.5) * s, moss, 2.0 * s)
+
+
+func _draw_bones(pos: Vector2, s: float, rng: RandomNumberGenerator) -> void:
+	var bone := Color(0.9, 0.86, 0.74)
+	var angle := rng.randf_range(-0.5, 0.5)
+	var half := Vector2.from_angle(angle) * 7.0 * s
+	var c := pos + Vector2(0, -3) * s
+	draw_line(c - half, c + half, PlaceholderArt.OUTLINE, 4.0 * s, true)
+	draw_line(c - half, c + half, bone, 2.4 * s, true)
+	for end in [c - half, c + half]:
+		draw_circle(end, 2.4 * s, PlaceholderArt.OUTLINE)
+		draw_circle(end, 1.7 * s, bone)
+	if rng.randf() < 0.4:  # a small skull
+		var skull := pos + Vector2(9, -5) * s
+		draw_circle(skull, 4.2 * s, PlaceholderArt.OUTLINE)
+		draw_circle(skull, 3.4 * s, bone)
+		draw_circle(skull + Vector2(-1.3, -0.3) * s, 0.9 * s, PlaceholderArt.OUTLINE)
+		draw_circle(skull + Vector2(1.3, -0.3) * s, 0.9 * s, PlaceholderArt.OUTLINE)
+
+
+func _draw_thorns(pos: Vector2, berry: Color, rng: RandomNumberGenerator) -> void:
+	var stem := Color(0.28, 0.16, 0.12)
+	for k in 3:
+		var dir := Vector2.from_angle(-PI * 0.5 + (k - 1) * 0.6)
+		var tip := pos + dir * rng.randf_range(9.0, 13.0)
+		draw_line(pos, tip, stem, 1.6, true)
+		draw_line(pos.lerp(tip, 0.5), pos.lerp(tip, 0.5) + dir.rotated(0.9) * 3.0, stem, 1.0, true)
+		draw_circle(tip, 1.8, berry)
+
+
+## A big rocky outcrop filling a blocked cell: nothing can be placed there.
+func _draw_boulder(cell: Vector2i, t: BattlefieldTheme) -> void:
+	var center := (Vector2(cell) + Vector2(0.5, 0.62)) * cell_size
+	var rock := t.path_ground.lightened(0.18) if t.terrain_style == "hills" else Color(0.48, 0.49, 0.47)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = cell.x * 97 + cell.y * 13 + t.decoration_seed
+	draw_colored_polygon(K.ellipse(center + Vector2(4, 14), Vector2(44, 12), 20), Color(0, 0, 0, 0.3))
+	# Back stone, big front stone, small stone at the side.
+	var pieces := [[Vector2(-14, -8), Vector2(22, 24), 0.9], [Vector2(6, 2), Vector2(30, 26), 1.0],
+		[Vector2(-26, 10), Vector2(14, 10), 0.85]]
+	for piece: Array in pieces:
+		var size: Vector2 = piece[1]
+		var points := PackedVector2Array()
+		for i in 9:
+			var a := i * TAU / 9.0
+			var r := 1.0 + rng.randf_range(-0.12, 0.12)
+			points.append(center + piece[0] + Vector2(cos(a) * size.x, sin(a) * size.y * (0.8 if sin(a) > 0 else 1.0)) * r)
+		K.body(self, points, rock.darkened(0.1 * (1.0 - piece[2])), 1.0, 1.6, center.x + piece[0].x + size.x * 0.4)
+	# Cracks and a highlight.
+	draw_line(center + Vector2(0, -14), center + Vector2(6, 0), rock.darkened(0.45), 1.6, true)
+	draw_line(center + Vector2(6, 0), center + Vector2(2, 10), rock.darkened(0.45), 1.6, true)
+	draw_line(center + Vector2(-8, -18), center + Vector2(10, -21), Color(1, 1, 1, 0.25), 2.5, true)
+	if t.terrain_style == "hills":
+		draw_circle(center + Vector2(-20, -20), 2.0, t.accent_decoration_color)
+	else:
+		draw_line(center + Vector2(-16, -20), center + Vector2(-2, -24), t.decoration_color, 3.0, true)
 
 
 func _draw_mushroom(pos: Vector2, color: Color, s: float) -> void:

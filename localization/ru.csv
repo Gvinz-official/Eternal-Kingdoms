@@ -115,7 +115,7 @@ TERRITORY_HEARTWOOD_DESC,Древнее сердце Лесного Короле
 TERRITORY_FOREST_EDGE_NAME,Опушка леса
 TERRITORY_FOREST_EDGE_DESC,Кровавые Племена ворвались на опушку. Изгоните их и сразитесь с их вождём.
 TERRITORY_BLOOD_HILLS_NAME,Кровавые холмы
-TERRITORY_BLOOD_HILLS_DESC,Военные лагеря орочьих племён.
+TERRITORY_BLOOD_HILLS_DESC,"Военные лагеря орочьих племён. На каменистых склонах меньше места для армии, а правит здесь Чернокнижник Кровавой Луны."
 UNIT_SELECT_TITLE,Выберите армию
 UNIT_SELECT_HINT,Выбрано: %d из %d
 UNIT_SELECT_START,В бой!
@@ -164,3 +164,14 @@ SETTINGS_QUALITY,Графика
 SETTINGS_QUALITY_HIGH,Высокое качество
 SETTINGS_QUALITY_LOW,Низкое (слабые устройства)
 SETTINGS_FULLSCREEN,Полный экран
+ENEMY_ORC_BLOOD_WARLOCK_NAME,Чернокнижник Кровавой Луны
+ENEMY_ORC_BLOOD_WARLOCK_DESC,"Владыка Кровавых холмов. Бьёт издалека, отмечает ваши ряды руной и обрушивает на них кровавый дождь, выпивая пролитую жизнь."
+BOSS_PHASE_BLOOD_RAIN,Чернокнижник призывает кровавый дождь!
+BOSS_PHASE_BLOOD_FRENZY,Чернокнижник впадает в кровавое неистовство!
+LEVEL_BLOOD_HILLS_1,Красный гребень
+LEVEL_BLOOD_HILLS_2,Перевал костей
+LEVEL_BLOOD_HILLS_3,Долина барабанов
+LEVEL_BLOOD_HILLS_4,Буря племён
+LEVEL_BLOOD_HILLS_5,Под Кровавой Луной
+TERRITORY_ASHEN_WASTES_NAME,Пепельные пустоши
+TERRITORY_ASHEN_WASTES_DESC,"Выжженные земли за холмами, где горят военные кузни орков."

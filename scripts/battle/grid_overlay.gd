@@ -1,13 +1,12 @@
 class_name GridOverlay
 extends Node2D
-## Draws grid feedback on top of the field: cell hover highlight, blocked
-## cells and a ghost preview of the selected unit. Pure presentation:
+## Draws grid feedback on top of the field: cell hover highlight (red over
+## occupied or rocky cells) and a ghost preview of the selected unit. Pure presentation:
 ## it reads state from the parent GridManager and never changes it.
 
 const VALID_COLOR := Color(0.55, 1.0, 0.6, 0.22)
 const INVALID_COLOR := Color(1.0, 0.3, 0.25, 0.28)
 const HOVER_COLOR := Color(1.0, 1.0, 1.0, 0.08)
-const BLOCKED_COLOR := Color(0.0, 0.0, 0.0, 0.3)
 const GHOST_OPACITY := 0.5
 
 ## Unit whose ghost is shown under the pointer (null = no card selected).
@@ -25,10 +24,7 @@ func _ready() -> void:
 
 
 func _draw() -> void:
-	for cell in grid.get_all_cells():
-		if grid.is_blocked(cell):
-			draw_rect(_cell_rect(cell), BLOCKED_COLOR)
-
+	# Blocked cells show their boulders in the battlefield background.
 	var cell := grid.hovered_cell
 	if cell == GridManager.INVALID_CELL:
 		return

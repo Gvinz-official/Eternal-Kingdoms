@@ -23,8 +23,9 @@ const EYE := Color(1.0, 0.86, 0.25)
 
 static func draw(ci: CanvasItem, o: Vector2, s: float, tint: Color, accent: Color,
 		alpha: float, variant: StringName, broken := false) -> void:
-	var hunch := 6.0 if variant == &"shaman" else 0.0
-	var bulk := 6.0 if variant == &"brute" or variant == &"chieftain" else 0.0
+	var robed := variant == &"shaman" or variant == &"warlock"
+	var hunch := 6.0 if robed else 0.0
+	var bulk := 6.0 if variant in [&"brute", &"chieftain"] else (3.0 if variant == &"warlock" else 0.0)
 	var skin := SKIN.darkened(0.12) if variant == &"brute" else SKIN
 
 	if variant == &"chieftain":
@@ -34,6 +35,13 @@ static func draw(ci: CanvasItem, o: Vector2, s: float, tint: Color, accent: Colo
 	if variant == &"shaman":
 		var mantle := K.pts(o, s, [Vector2(-22, -60), Vector2(26, -58), Vector2(30, -24), Vector2(-4, -20)])
 		K.body(ci, mantle, FUR, alpha, s)
+	if variant == &"warlock":
+		# Ragged blood-red cloak reaching the ground, with a dark lining.
+		var cloak := K.pts(o, s, [Vector2(-18, -64), Vector2(26, -62), Vector2(38, -26), Vector2(42, 1),
+			Vector2(32, -4), Vector2(24, 2), Vector2(14, -3), Vector2(2, 1)])
+		K.body(ci, cloak, tint.darkened(0.15), alpha, s, o.x + 24 * s)
+		ci.draw_polyline(K.pts(o, s, [Vector2(42, 1), Vector2(32, -4), Vector2(24, 2), Vector2(14, -3)]),
+			K.a(tint.darkened(0.5), alpha), 2.0 * s, true)
 
 	_draw_legs(ci, o, s, bulk, alpha)
 	# Back arm.
@@ -61,7 +69,7 @@ static func draw(ci: CanvasItem, o: Vector2, s: float, tint: Color, accent: Colo
 	var belt := K.pts(o, s, [Vector2(-22 - bulk, -29), Vector2(20 + bulk, -29), Vector2(19 + bulk, -22),
 		Vector2(-21 - bulk, -22)])
 	K.body(ci, belt, LEATHER, alpha, s)
-	var cloth_bottom := -1.0 if variant == &"shaman" else -8.0
+	var cloth_bottom := -1.0 if robed else -8.0
 	var cloth := K.pts(o, s, [Vector2(-13, -23), Vector2(9, -23), Vector2(11, cloth_bottom),
 		Vector2(1, cloth_bottom + 2), Vector2(-15, cloth_bottom)])
 	K.body(ci, cloth, tint, alpha, s, o.x + 2 * s)
@@ -69,6 +77,15 @@ static func draw(ci: CanvasItem, o: Vector2, s: float, tint: Color, accent: Colo
 		Vector2(-4, cloth_bottom - 3), Vector2(0, cloth_bottom - 6), Vector2(4, cloth_bottom - 3),
 		Vector2(8, cloth_bottom - 6)]), K.a(accent, alpha), 1.6 * s, true)
 	_skull(ci, o + Vector2(-2, -25.5) * s, 4.2 * s, accent, alpha, s)
+	if variant == &"warlock":
+		# Robe front panel with glowing runes.
+		var panel := K.pts(o, s, [Vector2(-16, -22), Vector2(12, -22), Vector2(15, 0), Vector2(-19, 0)])
+		K.body(ci, panel, tint.darkened(0.35), alpha, s, o.x + 4 * s)
+		for i in 3:
+			var c := o + Vector2(-3, -17 + i * 6) * s
+			K.glow(ci, c, 5.0 * s, accent, alpha * 0.6)
+			ci.draw_line(c + Vector2(-2.5, -1.5) * s, c + Vector2(2.5, 1.5) * s, K.a(accent, alpha), 1.4 * s, true)
+			ci.draw_line(c + Vector2(-2.5, 1.5) * s, c + Vector2(2.5, -1.5) * s, K.a(accent, alpha), 1.4 * s, true)
 
 	if variant in [&"warrior", &"shieldbearer", &"axe_thrower", &"chieftain", &"brute"]:
 		_pauldron(ci, o + Vector2(-22 - bulk, -60 + hunch) * s, s * (1.0 + bulk * 0.05),
@@ -111,6 +128,18 @@ static func _draw_chest_gear(ci: CanvasItem, o: Vector2, s: float, tint: Color, 
 			ci.draw_polyline(K.pts(o, s, [Vector2(-20 - bulk, -60), Vector2(0, -56), Vector2(22 + bulk, -58)]),
 				K.a(GOLD, alpha), 3.0 * s, true)
 			_skull(ci, o + Vector2(0, -46) * s, 6.5 * s, accent, alpha, s)
+		&"warlock":
+			# Necklace of fangs around a blood crystal.
+			ci.draw_polyline(K.pts(o, s, [Vector2(-18, -56 + hunch), Vector2(0, -48 + hunch), Vector2(18, -55 + hunch)]),
+				K.a(LEATHER, alpha), 1.6 * s, true)
+			for i in 6:
+				var p := o + Vector2(-15 + i * 6, -54 + hunch + 4.0 - absf(i - 2.5) * 1.2) * s
+				var tooth := K.pts(p, s, [Vector2(-1.8, -1), Vector2(1.8, -1), Vector2(0, 5)])
+				K.body(ci, tooth, BONE, alpha, s)
+			var gem := o + Vector2(0, -45 + hunch) * s
+			K.glow(ci, gem, 9.0 * s, accent, alpha)
+			var crystal := K.pts(gem, s, [Vector2(0, -5), Vector2(4, 0), Vector2(0, 6), Vector2(-4, 0)])
+			K.body(ci, crystal, accent, alpha, s)
 		&"drummer":
 			var drum := o + Vector2(-6, -38) * s
 			var shell := K.pts(drum, s, [Vector2(-16, -10), Vector2(16, -10), Vector2(14, 12), Vector2(-14, 12)])
@@ -151,7 +180,11 @@ static func _draw_head(ci: CanvasItem, head: Vector2, s: float, skin: Color, tin
 	ci.draw_line(head + Vector2(-4, -10) * s, head + Vector2(-6, 4) * s, K.a(accent, alpha), 2.6 * s, true)
 	ci.draw_line(head + Vector2(2, -9) * s, head + Vector2(0, 3) * s, K.a(accent, alpha), 2.2 * s, true)
 	# Angry eyes under a heavy brow.
-	var eye_color := Color(0.7, 1.0, 0.45) if variant == &"shaman" else EYE
+	var eye_color := EYE
+	if variant == &"shaman":
+		eye_color = Color(0.7, 1.0, 0.45)
+	elif variant == &"warlock":
+		eye_color = Color(1.0, 0.45, 0.35)
 	K.eye(ci, head + Vector2(-9, -2.5) * s, 3.4 * s, Color(0.85, 0.12, 0.08), Vector2(-0.8, 0.2), alpha, s, 0.45, eye_color)
 	K.eye(ci, head + Vector2(0.5, -2.5) * s, 3.0 * s, Color(0.85, 0.12, 0.08), Vector2(-0.8, 0.2), alpha, s, 0.45, eye_color)
 	var brow := K.pts(head, s, [Vector2(-16, -9), Vector2(-4, -5), Vector2(5, -8), Vector2(5, -5.5),
@@ -196,6 +229,21 @@ static func _draw_headgear(ci: CanvasItem, head: Vector2, s: float, tint: Color,
 				K.body(ci, feather, colors[i], alpha, s)
 			var band := K.pts(head, s, [Vector2(-13, -8), Vector2(12, -9), Vector2(11, -12), Vector2(-12, -11.5)])
 			K.body(ci, band, LEATHER, alpha, s)
+		&"warlock":
+			# Deep hood with curved horns and a crescent of bone over the brow.
+			var hood := K.pts(head, s, [Vector2(-17, 2), Vector2(-15, -12), Vector2(-4, -19), Vector2(9, -17),
+				Vector2(17, -6), Vector2(19, 10), Vector2(10, 4), Vector2(9, -6), Vector2(-6, -9), Vector2(-14, -2)])
+			K.body(ci, hood, tint.darkened(0.25), alpha, s, head.x + 6 * s)
+			for side in [-1.0, 1.0]:
+				var horn := K.pts(head, s, [Vector2(side * 6 + 1, -15), Vector2(side * 14 + 1, -24),
+					Vector2(side * 12 + 1, -36), Vector2(side * 18 + 1, -26), Vector2(side * 11 + 1, -12)])
+				K.body(ci, horn, Color(0.22, 0.16, 0.14), alpha, s, INF, 0.15, 0.1)
+			var crescent := PackedVector2Array()
+			for i in 9:
+				crescent.append(head + Vector2.from_angle(PI + i * PI / 8.0) * Vector2(6, 5) * s + Vector2(-2, -15) * s)
+			for i in 9:
+				crescent.append(head + Vector2.from_angle(TAU - i * PI / 8.0) * Vector2(4.5, 2.6) * s + Vector2(-2, -15) * s)
+			K.body(ci, crescent, BONE, alpha, s)
 		&"axe_thrower":
 			var bandana := K.pts(head, s, [Vector2(-14, -5), Vector2(-10, -13), Vector2(6, -14), Vector2(13, -6),
 				Vector2(12, -2), Vector2(0, -6), Vector2(-12, -2)])
@@ -255,6 +303,25 @@ static func _draw_front_arm(ci: CanvasItem, o: Vector2, s: float, skin: Color, t
 			for f in [Vector2(-6, -40), Vector2(5, -41)]:
 				ci.draw_line(hand + (f as Vector2) * s, hand + (f as Vector2) * s + Vector2(0, 9) * s, K.a(tint.lightened(0.3), alpha), 2.0 * s, true)
 			K.ball(ci, hand, 5.0 * s, skin, alpha, s, false)
+		&"warlock":
+			# Raised gnarled staff crowned by a blood moon in a ring of bone.
+			var raised := o + Vector2(-30, -64) * s
+			K.stroke(ci, shoulder, raised, 8.5, skin, alpha, s)
+			var foot := raised + Vector2(4, 64) * s
+			var top := raised + Vector2(-4, -46) * s
+			K.stroke(ci, foot, top, 3.8, WOOD.darkened(0.2), alpha, s)
+			for k in [0.35, 0.7]:
+				var knot: Vector2 = foot.lerp(top, float(k))
+				K.ball(ci, knot, 2.6 * s, WOOD.darkened(0.35), alpha, s, false)
+			var moon := top + Vector2(0, -12) * s
+			K.glow(ci, moon, 24.0 * s, accent, alpha)
+			ci.draw_arc(moon, 13.0 * s, PI * 0.6, PI * 2.4, 20, K.a(BONE, alpha), 3.0 * s, true)
+			K.ball(ci, moon, 8.5 * s, accent, alpha, s)
+			ci.draw_circle(moon + Vector2(-2.5, -2.5) * s, 2.4 * s, K.a(Color(1, 0.85, 0.8), 0.8 * alpha))
+			for side in [-1.0, 1.0]:
+				var spike := K.pts(moon, s, [Vector2(side * 10, -6), Vector2(side * 18, -16), Vector2(side * 13, -2)])
+				K.body(ci, spike, BONE, alpha, s)
+			K.ball(ci, raised, 5.5 * s, skin, alpha, s, false)
 		&"brute":
 			K.stroke(ci, shoulder, hand, 11.0, skin, alpha, s)
 			var club_top := hand + Vector2(-12, -42) * s

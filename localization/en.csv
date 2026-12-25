@@ -115,7 +115,7 @@ TERRITORY_HEARTWOOD_DESC,The ancient heart of the Forest Kingdom.
 TERRITORY_FOREST_EDGE_NAME,Forest Edge
 TERRITORY_FOREST_EDGE_DESC,The Blood Tribes have broken into the forest edge. Drive them out and face their Chieftain.
 TERRITORY_BLOOD_HILLS_NAME,Blood Hills
-TERRITORY_BLOOD_HILLS_DESC,The war camps of the orc tribes.
+TERRITORY_BLOOD_HILLS_DESC,"The war camps of the orc tribes. Rocky slopes leave less room for your army, and the Blood Moon Warlock rules here."
 UNIT_SELECT_TITLE,Choose your army
 UNIT_SELECT_HINT,Selected: %d of %d
 UNIT_SELECT_START,To battle!
@@ -164,3 +164,14 @@ SETTINGS_QUALITY,Graphics
 SETTINGS_QUALITY_HIGH,High
 SETTINGS_QUALITY_LOW,Low (weak devices)
 SETTINGS_FULLSCREEN,Fullscreen
+ENEMY_ORC_BLOOD_WARLOCK_NAME,Blood Moon Warlock
+ENEMY_ORC_BLOOD_WARLOCK_DESC,"Master of the Blood Hills. Strikes from afar, marks your ranks with a rune and calls blood rain on them, drinking the life it spills."
+BOSS_PHASE_BLOOD_RAIN,The Warlock calls the blood rain!
+BOSS_PHASE_BLOOD_FRENZY,The Warlock falls into a blood frenzy!
+LEVEL_BLOOD_HILLS_1,Red Ridge
+LEVEL_BLOOD_HILLS_2,Pass of Bones
+LEVEL_BLOOD_HILLS_3,Valley of Drums
+LEVEL_BLOOD_HILLS_4,Storm of the Tribes
+LEVEL_BLOOD_HILLS_5,Under the Blood Moon
+TERRITORY_ASHEN_WASTES_NAME,Ashen Wastes
+TERRITORY_ASHEN_WASTES_DESC,"Scorched lands beyond the hills, where the orc war forges burn."
