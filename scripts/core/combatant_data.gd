@@ -9,7 +9,7 @@ const PLACEHOLDER_STYLES: Array[StringName] = [
 	&"elf_caster", &"elf_rune_mage", &"elf_frost_seer", &"elf_sun_priestess",
 	&"elf_grove_guardian", &"elf_summoner", &"elf_moon_seer", &"elf_archmage", &"spirit_wolf",
 	&"orc_warrior", &"orc_shieldbearer", &"orc_wolf_rider", &"orc_berserker",
-	&"orc_shaman", &"orc_axe_thrower", &"orc_drummer", &"orc_brute", &"orc_chieftain", &"orc_blood_warlock",
+	&"orc_shaman", &"orc_axe_thrower", &"orc_drummer", &"orc_brute", &"orc_chieftain", &"orc_blood_warlock", &"orc_forge_lord",
 ]
 
 ## Localization key of the name.

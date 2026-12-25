@@ -35,6 +35,7 @@ var outcome: Outcome = Outcome.PLAYING
 @onready var background: BattlefieldBackground = $Field/Background
 @onready var grid: GridManager = $Field/Grid
 @onready var overlay: GridOverlay = $Field/Grid/Overlay
+@onready var fissures: LavaFissures = $Field/Fissures
 @onready var units: UnitManager = $Field/Units
 @onready var enemies: EnemyManager = $Field/Enemies
 @onready var combat: CombatManager = $Combat
@@ -69,6 +70,7 @@ func _ready() -> void:
 	background.blocked_cells = level.blocked_cells
 	for cell in level.blocked_cells:
 		grid.set_blocked(cell, true)
+	fissures.setup(level)
 
 	resources.amount_changed.connect(hud.set_resource_amount)
 	resources.setup(economy)

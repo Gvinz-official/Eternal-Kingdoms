@@ -13,6 +13,11 @@
 [ext_resource type="Resource" path="res://resources/levels/blood_hills/blood_hills_3.tres" id="h3"]
 [ext_resource type="Resource" path="res://resources/levels/blood_hills/blood_hills_4.tres" id="h4"]
 [ext_resource type="Resource" path="res://resources/levels/blood_hills/blood_hills_5.tres" id="h5"]
+[ext_resource type="Resource" path="res://resources/levels/ashen_wastes/ashen_wastes_1.tres" id="a1"]
+[ext_resource type="Resource" path="res://resources/levels/ashen_wastes/ashen_wastes_2.tres" id="a2"]
+[ext_resource type="Resource" path="res://resources/levels/ashen_wastes/ashen_wastes_3.tres" id="a3"]
+[ext_resource type="Resource" path="res://resources/levels/ashen_wastes/ashen_wastes_4.tres" id="a4"]
+[ext_resource type="Resource" path="res://resources/levels/ashen_wastes/ashen_wastes_5.tres" id="a5"]
 
 [sub_resource type="Resource" id="heartwood"]
 script = ExtResource("2_territory")
@@ -64,8 +69,10 @@ description = "TERRITORY_ASHEN_WASTES_DESC"
 owner_faction = &"orcs"
 terrain = &"wasteland"
 difficulty = 3
+levels = Array[ExtResource("3_level")]([ExtResource("a1"), ExtResource("a2"), ExtResource("a3"), ExtResource("a4"), ExtResource("a5")])
 linked_territories = Array[StringName]([&"blood_hills"])
-coming_soon = true
+capture_reward_gold = 400
+capture_reward_marks = 5
 map_position = Vector2(960, 330)
 
 [resource]

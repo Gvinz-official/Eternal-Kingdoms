@@ -174,4 +174,13 @@ LEVEL_BLOOD_HILLS_3,Долина барабанов
 LEVEL_BLOOD_HILLS_4,Буря племён
 LEVEL_BLOOD_HILLS_5,Под Кровавой Луной
 TERRITORY_ASHEN_WASTES_NAME,Пепельные пустоши
-TERRITORY_ASHEN_WASTES_DESC,"Выжженные земли за холмами, где горят военные кузни орков."
+TERRITORY_ASHEN_WASTES_DESC,"Выжженные земли за холмами, где горят военные кузни орков. Под ногами извергаются лавовые трещины, обжигая и орков, и эльфов, а правит здесь Владыка Пепельной кузни."
+ENEMY_ORC_FORGE_LORD_NAME,Владыка Пепельной кузни
+ENEMY_ORC_FORGE_LORD_DESC,"Хозяин военных кузниц орков. Сокрушает защитников раскалённым молотом, облачается в кузнечную броню и выдыхает огонь вдоль линии, поджигая ваши ряды."
+BOSS_PHASE_FORGE_ARMOR,Владыка облачается в кузнечную броню!
+BOSS_PHASE_MOLTEN_RAGE,Владыка пылает огненной яростью!
+LEVEL_ASHEN_WASTES_1,Дорога углей
+LEVEL_ASHEN_WASTES_2,Поле трещин
+LEVEL_ASHEN_WASTES_3,Испытание огнём
+LEVEL_ASHEN_WASTES_4,Поход кузниц
+LEVEL_ASHEN_WASTES_5,Пепельная кузня

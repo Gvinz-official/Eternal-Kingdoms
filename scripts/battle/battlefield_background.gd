@@ -121,6 +121,9 @@ func _draw_forest(field: Vector2, t: BattlefieldTheme) -> void:
 	if t.terrain_style == "hills":
 		_draw_hills_backdrop(left, right, t, rng)
 		return
+	if t.terrain_style == "wasteland":
+		_draw_wasteland_backdrop(left, right, t, rng)
+		return
 	for layer in 3:
 		var color := t.treeline.lightened(0.04 * layer)
 		var base_y := -6.0 + layer * 4.0
@@ -175,6 +178,54 @@ func _draw_hills_backdrop(left: float, right: float, t: BattlefieldTheme, rng: R
 ## ridge polygon cannot fold over itself.
 func _hill_height(x: float, layer: int, phase: float) -> float:
 	return maxf(70.0 - layer * 20.0 + sin(x * 0.006 + phase) * 26.0 + sin(x * 0.017 + phase * 2.0) * 12.0, 10.0)
+
+
+## Ash plains under a smoking volcano, with war forges glowing on the orc side.
+func _draw_wasteland_backdrop(left: float, right: float, t: BattlefieldTheme, rng: RandomNumberGenerator) -> void:
+	# Volcano on the orc side with a lava glow and a smoke plume.
+	var peak := Vector2(lerpf(left, right, 0.72), -200.0)
+	var cone := PackedVector2Array([Vector2(peak.x - 260, 0), Vector2(peak.x - 34, peak.y),
+		Vector2(peak.x + 34, peak.y), Vector2(peak.x + 280, 0)])
+	draw_colored_polygon(cone, t.treeline.lightened(0.02))
+	draw_colored_polygon(PackedVector2Array([Vector2(peak.x - 34, peak.y), Vector2(peak.x + 34, peak.y),
+		Vector2(peak.x + 8, peak.y + 60), Vector2(peak.x - 14, peak.y + 90)]), Color(t.enemy_glow, 0.75))
+	for k in 6:
+		var p := peak + Vector2(k * 14.0 + sin(k * 1.7) * 10.0, -20.0 - k * 22.0)
+		draw_circle(p, 16.0 + k * 6.0, Color(t.treeline.lightened(0.2), 0.32 - k * 0.04))
+	draw_circle(peak + Vector2(0, -6), 22.0, Color(t.enemy_glow, 0.35))
+	# Two layers of low ash dunes.
+	for layer in 2:
+		var color := t.treeline.lightened(0.06 + 0.05 * layer)
+		var base_y := -4.0 + layer * 3.0
+		var ridge := PackedVector2Array([Vector2(left, base_y + 4.0)])
+		var x := left
+		var phase := rng.randf() * TAU
+		while x <= right + 40.0:
+			ridge.append(Vector2(x, base_y - maxf(28.0 - layer * 10.0 + sin(x * 0.009 + phase) * 12.0, 6.0)))
+			x += 40.0
+		ridge.append(Vector2(right + 40.0, base_y + 4.0))
+		draw_colored_polygon(ridge, color)
+	# Charred stumps, and war forges with fire on the orc side.
+	var x2 := left + 40.0
+	while x2 < right:
+		if x2 > lerpf(left, right, 0.62) and rng.randf() < 0.5:
+			_forge(Vector2(x2, -6.0), t)
+			x2 += rng.randf_range(120.0, 180.0)
+		else:
+			_dead_tree(Vector2(x2, -6.0), rng.randf_range(18.0, 34.0), t.treeline.darkened(0.45), rng)
+			x2 += rng.randf_range(70.0, 140.0)
+	draw_rect(Rect2(left, -8.0, right - left, 12.0), t.treeline.darkened(0.35))
+
+
+func _forge(foot: Vector2, t: BattlefieldTheme) -> void:
+	var body := t.treeline.darkened(0.4)
+	draw_colored_polygon(PackedVector2Array([foot + Vector2(-26, 0), foot + Vector2(-22, -34),
+		foot + Vector2(22, -34), foot + Vector2(26, 0)]), body)
+	draw_rect(Rect2(foot + Vector2(6, -64), Vector2(12, 30)), body)
+	draw_circle(foot + Vector2(0, -14), 10.0, Color(t.enemy_glow, 0.9))
+	draw_circle(foot + Vector2(0, -14), 5.0, Color(1.0, 0.85, 0.45, 0.9))
+	for k in 3:
+		draw_circle(foot + Vector2(12 + k * 5, -72 - k * 12), 6.0 + k * 3.0, Color(t.treeline.lightened(0.2), 0.3 - k * 0.07))
 
 
 func _dead_tree(foot: Vector2, height: float, color: Color, rng: RandomNumberGenerator) -> void:
@@ -249,6 +300,16 @@ func _draw_decorations(field: Vector2, t: BattlefieldTheme) -> void:
 			row * cell_size.y + rng.randf_range(14, cell_size.y - 8))
 		pos.x = clampf(pos.x, 8.0, field.x - 8.0)
 		var roll := rng.randf()
+		if t.terrain_style == "wasteland":
+			if roll < 0.1:
+				_draw_bones(pos, rng.randf_range(0.8, 1.1), rng)
+			elif roll < 0.3:
+				_draw_stone(pos, rng.randf_range(0.6, 1.0), Color(0.3, 0.29, 0.3), Color(0.42, 0.4, 0.4))
+			elif roll < 0.45:
+				_draw_ember_crack(pos, t.accent_decoration_color, rng)
+			else:
+				_draw_ash(pos, t.decoration_color, rng)
+			continue
 		if t.terrain_style == "hills":
 			if roll < 0.12:
 				_draw_bones(pos, rng.randf_range(0.8, 1.1), rng)
@@ -321,10 +382,30 @@ func _draw_thorns(pos: Vector2, berry: Color, rng: RandomNumberGenerator) -> voi
 		draw_circle(tip, 1.8, berry)
 
 
+func _draw_ember_crack(pos: Vector2, glow: Color, rng: RandomNumberGenerator) -> void:
+	var a := pos + Vector2(-8, rng.randf_range(-2, 2))
+	var b := pos + Vector2(0, rng.randf_range(-4, 1))
+	var c := pos + Vector2(8, rng.randf_range(-2, 2))
+	draw_polyline(PackedVector2Array([a, b, c]), Color(0.1, 0.06, 0.05), 3.0, true)
+	draw_polyline(PackedVector2Array([a, b, c]), Color(glow, 0.8), 1.2, true)
+
+
+func _draw_ash(pos: Vector2, color: Color, rng: RandomNumberGenerator) -> void:
+	for k in 3:
+		var p := pos + Vector2(rng.randf_range(-7, 7), rng.randf_range(-3, 2))
+		draw_set_transform(p, 0.0, Vector2(1.0, 0.45))
+		draw_circle(Vector2.ZERO, rng.randf_range(3.0, 6.0), Color(color, 0.55))
+		draw_set_transform(Vector2.ZERO)
+
+
 ## A big rocky outcrop filling a blocked cell: nothing can be placed there.
 func _draw_boulder(cell: Vector2i, t: BattlefieldTheme) -> void:
 	var center := (Vector2(cell) + Vector2(0.5, 0.62)) * cell_size
-	var rock := t.path_ground.lightened(0.18) if t.terrain_style == "hills" else Color(0.48, 0.49, 0.47)
+	var rock := Color(0.48, 0.49, 0.47)
+	if t.terrain_style == "hills":
+		rock = t.path_ground.lightened(0.18)
+	elif t.terrain_style == "wasteland":
+		rock = Color(0.27, 0.26, 0.28)  # basalt
 	var rng := RandomNumberGenerator.new()
 	rng.seed = cell.x * 97 + cell.y * 13 + t.decoration_seed
 	draw_colored_polygon(K.ellipse(center + Vector2(4, 14), Vector2(44, 12), 20), Color(0, 0, 0, 0.3))
@@ -343,7 +424,9 @@ func _draw_boulder(cell: Vector2i, t: BattlefieldTheme) -> void:
 	draw_line(center + Vector2(0, -14), center + Vector2(6, 0), rock.darkened(0.45), 1.6, true)
 	draw_line(center + Vector2(6, 0), center + Vector2(2, 10), rock.darkened(0.45), 1.6, true)
 	draw_line(center + Vector2(-8, -18), center + Vector2(10, -21), Color(1, 1, 1, 0.25), 2.5, true)
-	if t.terrain_style == "hills":
+	if t.terrain_style == "wasteland":
+		draw_line(center + Vector2(-4, 6), center + Vector2(10, 12), Color(t.accent_decoration_color, 0.9), 1.6, true)
+	elif t.terrain_style == "hills":
 		draw_circle(center + Vector2(-20, -20), 2.0, t.accent_decoration_color)
 	else:
 		draw_line(center + Vector2(-16, -20), center + Vector2(-2, -24), t.decoration_color, 3.0, true)

@@ -79,7 +79,7 @@ func test_eight_elves_with_distinct_mechanics() -> void:
 	assert_null(elves.get_unit(&"spirit_wolf"), "summons are not cards")
 
 
-func test_eight_orc_types_and_two_bosses() -> void:
+func test_eight_orc_types_and_three_bosses() -> void:
 	var regular := 0
 	var abilities := {}
 	var bosses := 0
@@ -91,7 +91,7 @@ func test_eight_orc_types_and_two_bosses() -> void:
 			regular += 1
 			abilities[enemy.special_ability] = true
 	assert_eq(regular, 8, "eight orc types")
-	assert_eq(bosses, 2, "the Orc Chieftain and the Blood Moon Warlock")
+	assert_eq(bosses, 3, "a boss for every orc territory")
 	assert_true(abilities.size() >= 8, "each orc type plays differently: %s" % [abilities.keys()])
 
 

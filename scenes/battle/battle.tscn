@@ -20,6 +20,7 @@
 [ext_resource type="Script" path="res://scripts/managers/wave_manager.gd" id="18_waves"]
 [ext_resource type="Script" path="res://scripts/managers/base_manager.gd" id="19_base"]
 [ext_resource type="Script" path="res://scripts/battle/battle_audio.gd" id="20_audio"]
+[ext_resource type="Script" path="res://scripts/battle/lava_fissures.gd" id="21_fissures"]
 
 [node name="Battle" type="Node2D"]
 process_mode = 3
@@ -41,6 +42,12 @@ script = ExtResource("4_grid")
 
 [node name="Overlay" type="Node2D" parent="Field/Grid"]
 script = ExtResource("5_overlay")
+
+[node name="Fissures" type="Node2D" parent="Field" node_paths=PackedStringArray("grid", "combat")]
+z_index = -7
+script = ExtResource("21_fissures")
+grid = NodePath("../Grid")
+combat = NodePath("../../Combat")
 
 [node name="Units" type="Node2D" parent="Field" node_paths=PackedStringArray("grid", "combat")]
 y_sort_enabled = true

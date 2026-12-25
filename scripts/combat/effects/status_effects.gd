@@ -1,7 +1,8 @@
 class_name StatusEffects
 extends CombatantComponent
 ## Holds the active [StatusEffect]s of a combatant, ticks their durations,
-## ends them when their source dies and combines their stat modifiers.
+## ends them when their source dies, combines their stat modifiers and
+## deals their damage over time (once a second, through CombatManager).
 ## Every combatant gets one automatically.
 
 signal effect_applied(effect_id: StringName)
@@ -79,10 +80,33 @@ func _physics_process(delta: float) -> void:
 	if _effects.is_empty():
 		return
 	for id in get_effect_ids():
+		if not _effects.has(id):
+			continue  # removed while an earlier tick killed the owner
 		var effect: StatusEffect = _effects[id]
+		var step := minf(delta, effect.remaining)
 		effect.remaining -= delta
+		if effect.data.damage_per_second > 0.0:
+			effect.dot_timer += step
+			while effect.dot_timer >= 1.0 and _active:
+				effect.dot_timer -= 1.0
+				_burn(effect)
+		if not _active:
+			return
 		if effect.remaining <= 0.0 or effect.is_source_lost():
 			remove(id)
+
+
+func _burn(effect: StatusEffect) -> void:
+	var unit := get_combatant()
+	if unit == null or unit.combat == null or not unit.is_alive():
+		return
+	var payload := AttackPayload.new()
+	payload.damage = effect.data.damage_per_second
+	payload.damage_type = effect.data.dot_damage_type
+	var source := effect.get_source()
+	if source != null:
+		payload._source = weakref(source)
+	unit.combat.deal_damage(unit, payload)
 
 
 func _update_tint() -> void:

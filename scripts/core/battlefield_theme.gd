@@ -6,9 +6,10 @@ extends Resource
 ## supports forests, mountains, swamps and so on.
 
 @export var theme_id: StringName
-## Look of the surroundings: "forest" (conifers, mushrooms, flowers) or
-## "hills" (red hills, dead trees, bones and thorns).
-@export_enum("forest", "hills") var terrain_style: String = "forest"
+## Look of the surroundings: "forest" (conifers, mushrooms, flowers),
+## "hills" (red hills, dead trees, bones and thorns) or "wasteland" (ash
+## plains, a volcano, war forges, charred stumps).
+@export_enum("forest", "hills", "wasteland") var terrain_style: String = "forest"
 
 @export_group("Field")
 @export var lane_light: Color = Color(0.29, 0.47, 0.24)

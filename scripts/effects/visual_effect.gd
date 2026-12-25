@@ -6,11 +6,11 @@ extends Node2D
 
 signal finished(effect: VisualEffect)
 
-enum Kind { BURST, HEAL, SPLASH, PILLAR, SUMMON, SLAM, ROAR, BLOOD_MARK, BLOOD_RAIN }
+enum Kind { BURST, HEAL, SPLASH, PILLAR, SUMMON, SLAM, ROAR, BLOOD_MARK, BLOOD_RAIN, ERUPTION, FLAME }
 
 const DURATIONS := {
 	Kind.BURST: 0.35, Kind.HEAL: 0.7, Kind.SPLASH: 0.35, Kind.PILLAR: 0.45,
-	Kind.SUMMON: 0.55, Kind.SLAM: 0.5, Kind.ROAR: 0.8, Kind.BLOOD_MARK: 1.0, Kind.BLOOD_RAIN: 0.5,
+	Kind.SUMMON: 0.55, Kind.SLAM: 0.5, Kind.ROAR: 0.8, Kind.BLOOD_MARK: 1.0, Kind.BLOOD_RAIN: 0.5, Kind.ERUPTION: 0.6, Kind.FLAME: 0.55,
 }
 
 var kind: Kind = Kind.BURST
@@ -30,7 +30,7 @@ func play(effect_kind: Kind, global_pos: Vector2, effect_color: Color, effect_si
 	global_position = global_pos
 	_time = 0.0
 	_duration = duration if duration > 0.0 else DURATIONS[kind]
-	z_index = 2 if kind == Kind.SLAM or kind == Kind.BLOOD_RAIN else 0
+	z_index = 2 if kind in [Kind.SLAM, Kind.BLOOD_RAIN, Kind.ERUPTION, Kind.FLAME] else 0
 	set_process(true)
 	queue_redraw()
 
@@ -118,3 +118,29 @@ func _draw() -> void:
 			draw_circle(Vector2.ZERO, size * (0.5 + t * 0.6), Color(color, 0.35 * fade))
 			draw_arc(Vector2.ZERO, size * (0.5 + t * 0.6), 0.0, TAU, 36, Color(color, fade), 4.0)
 			draw_set_transform(Vector2.ZERO)
+		Kind.ERUPTION:
+			# A fountain of lava from the ground, then falling embers.
+			var height := 120.0 * sin(minf(t * 1.6, 1.0) * PI * 0.5)
+			var width := size * (0.5 + 0.3 * t)
+			draw_colored_polygon(PackedVector2Array([Vector2(-width, 0), Vector2(-width * 0.25, -height),
+				Vector2(width * 0.25, -height), Vector2(width, 0)]), Color(color, 0.55 * fade))
+			draw_colored_polygon(PackedVector2Array([Vector2(-width * 0.45, 0), Vector2(0, -height * 0.85),
+				Vector2(width * 0.45, 0)]), Color(1.0, 0.85, 0.45, 0.7 * fade))
+			for i in 6:
+				var angle := -PI * 0.5 + (i - 2.5) * 0.35
+				var p := Vector2.from_angle(angle) * (40.0 + t * 70.0) + Vector2(0, t * t * 90.0)
+				draw_circle(p + Vector2(0, -height * 0.5), 3.5 * fade + 1.0, Color(color.lightened(0.3), fade))
+			draw_set_transform(Vector2.ZERO, 0.0, Vector2(1.0, 0.35))
+			draw_circle(Vector2.ZERO, size * (0.6 + t * 0.5), Color(color, 0.3 * fade))
+			draw_set_transform(Vector2.ZERO)
+		Kind.FLAME:
+			# Flame breath rolling left from the origin along the lane: size = reach.
+			var reach := size * minf(t * 2.5, 1.0)
+			for i in 9:
+				var k := i / 8.0
+				var x := -reach * k
+				var r := 14.0 + 22.0 * k
+				var wobble := sin(_time * 30.0 + i * 1.3) * 6.0
+				draw_circle(Vector2(x, wobble - 10.0), r * (0.5 + 0.5 * fade) + 4.0, Color(color.darkened(0.15), 0.45 * fade))
+				draw_circle(Vector2(x, wobble - 10.0), r * 0.7 * (0.5 + 0.5 * fade) + 3.0, Color(color, 0.7 * fade))
+				draw_circle(Vector2(x, wobble - 12.0), r * 0.35 * (0.5 + 0.5 * fade) + 2.0, Color(1.0, 0.9, 0.55, 0.8 * fade))

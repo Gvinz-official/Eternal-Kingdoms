@@ -197,10 +197,10 @@ StatusEffects: множители move_speed / attack_speed / damage, бонус
 | `EconomyConfig` | `scripts/economy/economy_config.gd` | `resources/factions/<faction>_economy.tres` |
 | `WaveSpawnEntry` | `scripts/core/wave_spawn_entry.gd` | группа одинаковых врагов: count, start_delay, spawn_interval, lanes |
 | `WaveData` | `scripts/core/wave_data.gd` | delay_before, is_big_wave, entries |
-| `LevelData` | `scripts/core/level_data.gd` | `resources/levels/forest_edge/`, `resources/levels/blood_hills/` (по 5 уровней) |
+| `LevelData` | `scripts/core/level_data.gd` | `resources/levels/forest_edge/`, `blood_hills/`, `ashen_wastes/` (по 5 уровней; холмы и пустоши собирает `tests/tools/generate_levels.py`) |
 | `StatusEffectData` | `scripts/combat/effects/status_effect_data.gd` | `resources/effects/*.tres` |
 | `AbilityData` и наследники | `scripts/combat/abilities/*_data.gd` | вложены в ресурсы юнитов и врагов |
-| `BossData` ← EnemyData, `BossPhaseData` | `scripts/bosses/` | `resources/enemies/orcs/bosses/` (вождь, чернокнижник) |
+| `BossData` ← EnemyData, `BossPhaseData` | `scripts/bosses/` | `resources/enemies/orcs/bosses/` (вождь, чернокнижник, владыка кузни) |
 
 | `TerritoryData` | `scripts/progression/territory_data.gd` | вложены в `CampaignData` |
 | `CampaignData` | `scripts/progression/campaign_data.gd` | `resources/territories/campaign.tres` |
@@ -229,6 +229,21 @@ StatusEffects: множители move_speed / attack_speed / damage, бонус
 удар (`BLOOD_RAIN`), урон, эффект на попавших и вампиризм. Таймер удара
 идёт и при оглушении босса: отмеченный удар всегда падает. Сигналы
 `rain_marked` / `rained` нужны тестам и звукам.
+Третья атака — огненное дыхание (`enables_breath`): урон и эффект всем
+защитникам своей линии в пределах `breath_reach_cells` впереди.
+
+**Лавовые трещины.** `LevelData.fissure_cells` и настройки трещин
+(интервал, предупреждение, урон, эффект). Узел `Field/Fissures`
+(`scripts/battle/lava_fissures.gd`, `LavaFissures`) получает уровень в
+`setup()`, раздаёт трещинам сдвинутые таймеры, рисует трещины (анимация —
+поэтому не в кэше фона) и при извержении бьёт через `CombatManager` всех на
+клетке, обе стороны. Сигналы `warned` / `erupted`. Узел внутри `Field`, так
+что пауза его останавливает.
+
+**Урон со временем.** `StatusEffectData.damage_per_second` и
+`dot_damage_type`; `StatusEffects` раз в секунду наносит урон через
+`CombatManager.deal_damage` (броня и смерть обрабатываются как обычно, а
+источник эффекта — автор урона).
 
 `UpgradeData` пока не создан: тратить золото и знаки не на что, это задача
 следующего этапа (улучшения подразделений и базы).

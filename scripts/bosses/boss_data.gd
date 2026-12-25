@@ -33,6 +33,15 @@ extends EnemyData
 ## Share of the damage dealt that heals the boss.
 @export_range(0.0, 1.0) var rain_lifesteal: float = 0.0
 
+@export_group("Flame breath")
+## Fire rolling down the boss's own lane, hitting every defender within
+## reach in front of it (0 damage = the boss does not breathe fire).
+@export var breath_damage: float = 0.0
+@export var breath_interval: float = 10.0
+@export var breath_reach_cells: float = 3.0
+## Applied to every defender hit (burning).
+@export var breath_effect: StatusEffectData
+
 @export_group("Last defence")
 ## Share of maximum health a last defence takes away (instead of a kill).
 @export_range(0.0, 1.0) var last_defense_damage_ratio: float = 0.3
@@ -64,10 +73,16 @@ func validate() -> PackedStringArray:
 		errors.append_array(slam_effect.validate(label))
 	var uses_rain := false
 	var uses_slam := false
+	var uses_breath := false
 	for phase in phases:
 		if phase != null:
 			uses_rain = uses_rain or phase.enables_rain
 			uses_slam = uses_slam or phase.enables_slam
+			uses_breath = uses_breath or phase.enables_breath
+	if uses_breath and (breath_damage <= 0.0 or breath_interval <= 0.0 or breath_reach_cells <= 0.0):
+		errors.append("%s: flame breath values are invalid" % label)
+	if breath_effect != null:
+		errors.append_array(breath_effect.validate(label))
 	if uses_rain and (rain_damage <= 0.0 or rain_interval <= rain_warning or rain_warning <= 0.0
 			or rain_cell_radius <= 0.0):
 		errors.append("%s: blood rain values are invalid" % label)

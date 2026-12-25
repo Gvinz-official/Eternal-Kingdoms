@@ -2,8 +2,9 @@ class_name BossController
 extends Enemy
 ## Boss fight logic on top of the shared enemy system: walking, blocking and
 ## melee come from [Enemy] and its behaviours; the controller adds stages
-## (reinforcements, rage, war cry), two signature attacks (the ground slam
-## up close and the telegraphed blood rain from afar) and the way a boss
+## (reinforcements, rage, war cry), three signature attacks (the ground slam
+## up close, the telegraphed blood rain from afar and the flame breath down
+## its lane) and the way a boss
 ## survives a last defence. All numbers come from [BossData], so each boss
 ## picks its own mix of stages and attacks.
 
@@ -12,6 +13,7 @@ signal slammed(hit: Array[Combatant])
 ## A rune mark appeared where the blood rain will land.
 signal rain_marked(center: Vector2)
 signal rained(hit: Array[Combatant])
+signal breathed(hit: Array[Combatant])
 
 ## Number of stages entered so far (0 = opening stage).
 var phase: int = 0
@@ -26,6 +28,9 @@ var _rain_pending: float = -1.0
 var _rain_lane: int = 0
 var _rain_x: float = 0.0
 var _rain_payload: AttackPayload
+var _breath_enabled := false
+var _breath_timer: float = 0.0
+var _breath_payload: AttackPayload
 
 
 func get_boss_data() -> BossData:
@@ -51,6 +56,12 @@ func _ready() -> void:
 	_rain_payload._source = weakref(self)
 	if get_boss_data().rain_effect != null:
 		_rain_payload.add_on_hit_effect(get_boss_data().rain_effect)
+	_breath_payload = AttackPayload.new()
+	_breath_payload.damage = get_boss_data().breath_damage
+	_breath_payload.damage_type = &"magic"
+	_breath_payload._source = weakref(self)
+	if get_boss_data().breath_effect != null:
+		_breath_payload.add_on_hit_effect(get_boss_data().breath_effect)
 	health.health_changed.connect(_on_health_changed)
 
 
@@ -60,6 +71,10 @@ func is_slam_enabled() -> bool:
 
 func is_rain_enabled() -> bool:
 	return _rain_enabled
+
+
+func is_breath_enabled() -> bool:
+	return _breath_enabled
 
 
 func is_rain_pending() -> bool:
@@ -96,6 +111,11 @@ func _physics_process(delta: float) -> void:
 		if _slam_timer <= 0.0 and not _slam_targets().is_empty():
 			_slam_timer = get_boss_data().slam_interval
 			_slam()
+	if _breath_enabled:
+		_breath_timer -= delta
+		if _breath_timer <= 0.0 and not _breath_targets().is_empty():
+			_breath_timer = get_boss_data().breath_interval
+			_breathe()
 	if _rain_enabled and _rain_pending < 0.0:
 		_rain_timer -= delta
 		if _rain_timer <= 0.0 and _mark_rain():
@@ -131,6 +151,9 @@ func _enter_phase(stage: BossPhaseData) -> void:
 	if stage.enables_slam and not _slam_enabled:
 		_slam_enabled = true
 		_slam_timer = 1.0
+	if stage.enables_breath and not _breath_enabled:
+		_breath_enabled = true
+		_breath_timer = 1.0
 	if stage.enables_rain and not _rain_enabled:
 		_rain_enabled = true
 		_rain_timer = 1.5
@@ -240,3 +263,27 @@ func _rain_strike() -> void:
 	if boss.rain_lifesteal > 0.0 and drained > 0.0:
 		combat.heal(self, drained * boss.rain_lifesteal, self)
 	rained.emit(hit)
+
+
+# --- Flame breath ------------------------------------------------------------------
+
+## Defenders in the boss's lane within reach in front of it.
+func _breath_targets() -> Array[Combatant]:
+	var reach := combat.cells_to_pixels(get_boss_data().breath_reach_cells)
+	var x := combat.lane_x(self)
+	var result: Array[Combatant] = []
+	for defender in combat.find_in_area(Team.DEFENDERS, lane, 0, x - reach * 0.5,
+			reach * 0.5 + CombatManager.BODY_RADIUS):
+		result.append(defender)
+	return result
+
+
+func _breathe() -> void:
+	var hit := _breath_targets()
+	visual.play_attack()
+	var reach := combat.cells_to_pixels(get_boss_data().breath_reach_cells)
+	combat.spawn_effect(VisualEffect.Kind.FLAME, global_position + Vector2(-40, -28),
+		data.placeholder_accent, reach)
+	for defender in hit:
+		combat.deal_damage(defender, _breath_payload)
+	breathed.emit(hit)

@@ -4,7 +4,8 @@ extends SceneTree
 ## Optional: -- --size=WxH to test other aspect ratios (also pass --resolution);
 ## -- --scenario=content renders only the Stage 5 content screens;
 ## -- --scenario=campaign renders the Stage 6 campaign screens;
-## -- --scenario=hills renders the Blood Hills territory (field, boss, map).
+## -- --scenario=hills renders the Blood Hills territory (field, boss, map);
+## -- --scenario=wastes renders the Ashen Wastes territory.
 ## Output: res://tests/output/screenshots/ (git-ignored).
 ## Autoloads are reached through the tree: their global names are not yet
 ## available when a -s script is compiled, so game classes stay untyped here.
@@ -24,6 +25,7 @@ func _run() -> void:
 	var content_only := false
 	var campaign_only := false
 	var hills_only := false
+	var wastes_only := false
 	for arg in OS.get_cmdline_user_args():
 		if arg == "--scenario=campaign":
 			campaign_only = true
@@ -31,6 +33,8 @@ func _run() -> void:
 			content_only = true
 		if arg == "--scenario=hills":
 			hills_only = true
+		if arg == "--scenario=wastes":
+			wastes_only = true
 		if arg.begins_with("--size="):
 			var parts := arg.trim_prefix("--size=").split("x")
 			size = Vector2i(int(parts[0]), int(parts[1]))
@@ -39,6 +43,11 @@ func _run() -> void:
 	# Screens are captured against a throwaway save, never the player's own.
 	root.get_node("ProgressionManager").configure("user://screenshot_progress.cfg")
 	root.get_node("ProgressionManager").reset_progress()
+	if wastes_only:
+		await _wastes(suffix)
+		await root.get_node("AudioManager").shutdown()
+		quit()
+		return
 	if hills_only:
 		await _hills(suffix)
 		await root.get_node("AudioManager").shutdown()
@@ -351,8 +360,89 @@ func _hills(suffix: String) -> void:
 	screen.free()
 
 
-func _save(file_name: String) -> void:
-	for i in 20:
+func _wastes(suffix: String) -> void:
+	var progression := root.get_node("ProgressionManager")
+	var world := root.get_node("WorldMapManager")
+	root.get_node("GameManager").set_locale("ru")
+	progression.set_faction(&"elves")
+	root.get_node("FactionManager").select_faction(&"elves")
+	var wastes = world.get_territory(&"ashen_wastes")
+	var o = load("res://resources/factions/orcs.tres")
+
+	# Level 2: five fissures; one glowing, one erupting under an orc.
+	var battle = load("res://scenes/battle/battle.tscn").instantiate()
+	battle.level = wastes.levels[1]
+	battle.auto_start_waves = false
+	root.add_child(battle)
+	await process_frame
+	var f = battle.faction
+	var layout := {
+		Vector2i(0, 0): &"forest_novice", Vector2i(1, 0): &"rune_sorcerer",
+		Vector2i(0, 1): &"forest_novice", Vector2i(1, 1): &"frost_seer", Vector2i(3, 1): &"grove_guardian",
+		Vector2i(0, 2): &"sun_priestess", Vector2i(1, 2): &"moon_seer", Vector2i(2, 2): &"rune_sorcerer",
+		Vector2i(0, 3): &"forest_novice", Vector2i(1, 3): &"high_archmage", Vector2i(3, 3): &"grove_guardian",
+		Vector2i(0, 4): &"spirit_summoner", Vector2i(1, 4): &"rune_sorcerer",
+	}
+	for cell in layout:
+		battle.units.place_unit(f.get_unit(layout[cell]), cell)
+	for pair in [[&"orc_wolf_rider", 0, 6.6], [&"orc_warrior", 1, 6.0], [&"orc_brute", 2, 4.0],
+			[&"orc_shieldbearer", 3, 7.2], [&"orc_berserker", 4, 5.5]]:
+		var e = battle.enemies.spawn_enemy(o.get_enemy(pair[0]), pair[1])
+		e.global_position.x = battle.grid.to_global(Vector2((pair[2] + 0.5) * battle.grid.cell_size.x, 0)).x
+		e.process_mode = Node.PROCESS_MODE_DISABLED
+	battle.units.process_mode = Node.PROCESS_MODE_DISABLED
+	var fissures = battle.fissures
+	fissures._timers[fissures.cells.find(Vector2i(2, 0))] = 1.0  # glowing warning
+	fissures._timers[fissures.cells.find(Vector2i(4, 2))] = 0.5  # erupting under the brute
+	var erupted := [false]
+	fissures.erupted.connect(func(_c, _h) -> void: erupted[0] = true)
+	while not erupted[0]:
+		await process_frame
+	await create_timer(0.12).timeout
+	await _save("wastes_field%s.png" % suffix, 2)
+	battle.free()
+
+	# Boss: forge armour on, flame breath down the middle lane.
+	battle = load("res://scenes/battle/battle.tscn").instantiate()
+	battle.level = wastes.levels[4]
+	battle.auto_start_waves = false
+	root.add_child(battle)
+	await process_frame
+	f = battle.faction
+	for cell in [Vector2i(0, 1), Vector2i(0, 2), Vector2i(0, 3), Vector2i(1, 2), Vector2i(4, 2), Vector2i(2, 1), Vector2i(2, 3)]:
+		battle.units.place_unit(f.get_unit(&"rune_sorcerer" if cell.x != 4 else &"grove_guardian"), cell)
+	var boss = battle.enemies.spawn_enemy(o.get_enemy(&"orc_forge_lord"), 2)
+	boss.global_position.x = battle.grid.to_global(Vector2(6.4 * battle.grid.cell_size.x, 0)).x
+	await create_timer(0.2).timeout
+	boss.health.take_damage(boss.health.max_health * 0.4)
+	var breathed := [0]
+	boss.breathed.connect(func(_hit) -> void: breathed[0] += 1)
+	Engine.time_scale = 3.0
+	while breathed[0] < 1:
+		await process_frame
+	Engine.time_scale = 1.0
+	breathed[0] = 0
+	while breathed[0] < 1:
+		await process_frame
+	await create_timer(0.15).timeout
+	await _save("wastes_boss%s.png" % suffix, 2)
+	battle.free()
+
+	# Campaign map with both earlier territories captured.
+	for id in [&"forest_edge", &"blood_hills"]:
+		for level in world.get_territory(id).levels:
+			progression.complete_level(level, world.campaign)
+	var screen: Control = load("res://scenes/world_map/world_map.tscn").instantiate()
+	root.add_child(screen)
+	screen.select_territory(wastes)
+	await _save("wastes_map%s.png" % suffix)
+	screen.close_panel()
+	await _save("wastes_map_overview%s.png" % suffix)
+	screen.free()
+
+
+func _save(file_name: String, frames := 20) -> void:
+	for i in frames:
 		await process_frame
 	await RenderingServer.frame_post_draw
 	var image := root.get_texture().get_image()

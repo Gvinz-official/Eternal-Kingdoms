@@ -302,7 +302,9 @@ func test_world_map_shows_territories_and_level_order() -> void:
 		assert_true(button.disabled, "a locked territory cannot be played yet")
 	screen.select_territory(WorldMapManager.get_territory(&"ashen_wastes"))
 	await wait_frames(1)
-	assert_eq(screen.get_level_buttons().size(), 0, "nothing to play there yet")
+	assert_eq(screen.get_level_buttons().size(), 5)
+	for button: Button in screen.get_level_buttons():
+		assert_true(button.disabled, "the far territory opens only after the hills")
 	screen.free()
 
 

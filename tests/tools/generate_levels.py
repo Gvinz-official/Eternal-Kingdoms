@@ -1,0 +1,152 @@
+# Generates resources/levels/<territory>/<territory>_N.tres from compact tables
+# (Blood Hills and Ashen Wastes; the Forest Edge levels are edited by hand).
+# Run from anywhere: python3 tests/tools/generate_levels.py
+# Edit a table (waves, rocks, fissures, rewards), regenerate, then run the
+# tests and tests/tools/balance_report.gd -- --territory=<territory>.
+import os
+LEVEL_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "resources", "levels")
+ENEMIES = {
+    "warrior": "orc_warrior", "shield": "orc_shieldbearer", "wolf": "orc_wolf_rider",
+    "axe": "orc_axe_thrower", "berserker": "orc_berserker", "shaman": "orc_shaman",
+    "drummer": "orc_drummer", "brute": "orc_brute", "warlock": "bosses/orc_blood_warlock",
+    "forge_lord": "bosses/orc_forge_lord",
+}
+# wave = (delay_before, big, [(enemy, count, start, interval, lanes?)])
+BLOOD_HILLS = {
+    1: dict(type="normal", gold=90, marks=1, rocks=[(4, 1), (6, 3)], waves=[
+        (25, False, [("warrior", 3, 0, 7), ("axe", 1, 12, 1)]),
+        (12, False, [("berserker", 2, 0, 6), ("warrior", 2, 4, 5), ("axe", 1, 8, 1)]),
+        (12, False, [("shield", 2, 0, 5), ("berserker", 2, 3, 5), ("shaman", 1, 8, 1)]),
+        (15, True, [("warrior", 6, 0, 2), ("berserker", 3, 3, 3), ("axe", 2, 6, 4), ("shield", 2, 2, 5)]),
+        (15, True, [("warrior", 7, 0, 1.6), ("berserker", 4, 3, 3), ("axe", 3, 6, 3), ("shaman", 2, 8, 5), ("brute", 1, 10, 1)]),
+    ]),
+    2: dict(type="normal", gold=100, marks=1, rocks=[(3, 0), (5, 2), (3, 4)], waves=[
+        (25, False, [("warrior", 3, 0, 7), ("wolf", 1, 14, 1)]),
+        (12, False, [("wolf", 2, 0, 6), ("shield", 2, 4, 5)]),
+        (12, False, [("shield", 3, 0, 4), ("shaman", 2, 4, 6), ("axe", 2, 6, 5)]),
+        (15, True, [("wolf", 4, 0, 3), ("warrior", 5, 2, 2), ("shaman", 2, 6, 5), ("axe", 2, 8, 4)]),
+        (15, True, [("shield", 4, 0, 3), ("wolf", 4, 4, 3), ("warrior", 6, 2, 1.8), ("shaman", 2, 8, 5), ("brute", 1, 12, 1)]),
+    ]),
+    3: dict(type="challenge", gold=130, marks=2, rocks=[(2, 2), (6, 1), (6, 3), (4, 0)], waves=[
+        (25, False, [("warrior", 3, 0, 6), ("drummer", 1, 10, 1)]),
+        (12, False, [("brute", 1, 0, 1), ("warrior", 3, 3, 4), ("drummer", 1, 6, 1)]),
+        (12, False, [("berserker", 3, 0, 4), ("drummer", 1, 2, 1), ("brute", 1, 8, 1), ("axe", 2, 6, 5)]),
+        (15, True, [("brute", 2, 0, 7), ("warrior", 6, 2, 2), ("drummer", 2, 3, 6), ("shaman", 2, 6, 5)]),
+        (15, True, [("brute", 3, 0, 6), ("berserker", 4, 3, 3), ("drummer", 2, 4, 6), ("warrior", 6, 1, 1.8), ("axe", 3, 8, 3)]),
+    ]),
+    4: dict(type="assault", gold=140, marks=2, rocks=[(4, 0), (4, 4), (7, 2)], waves=[
+        (25, False, [("warrior", 4, 0, 6), ("shield", 1, 14, 1)]),
+        (12, False, [("wolf", 3, 0, 4), ("berserker", 2, 6, 5)]),
+        (12, True, [("warrior", 6, 0, 2), ("shield", 2, 2, 5), ("drummer", 1, 4, 1), ("axe", 2, 6, 4)]),
+        (15, True, [("berserker", 5, 0, 2.5), ("wolf", 3, 4, 3), ("shaman", 2, 6, 5), ("brute", 2, 8, 7)]),
+        (15, True, [("warrior", 9, 0, 1.4), ("shield", 4, 2, 3), ("berserker", 4, 5, 3), ("drummer", 2, 4, 6), ("axe", 3, 8, 3), ("brute", 2, 10, 7)]),
+    ]),
+    5: dict(type="boss", gold=200, marks=3, rocks=[(5, 1), (5, 3)], waves=[
+        (25, False, [("warrior", 3, 0, 7), ("axe", 1, 16, 1)]),
+        (15, False, [("shield", 2, 0, 6), ("shaman", 1, 6, 1), ("wolf", 2, 8, 5)]),
+        (12, False, [("berserker", 3, 0, 4), ("drummer", 1, 4, 1), ("axe", 2, 6, 5)]),
+        (15, True, [("brute", 2, 0, 8), ("warrior", 6, 2, 2), ("shaman", 2, 6, 5), ("wolf", 2, 9, 3)]),
+        (18, True, [("warrior", 6, 0, 2.5), ("warlock", 1, 6, 1, [2]), ("shield", 3, 10, 4), ("drummer", 1, 8, 1), ("axe", 2, 14, 4)]),
+    ]),
+}
+
+# Ashen Wastes: lava fissures erupt every FISSURE_INTERVAL s (burning both sides).
+ASHEN_WASTES = {
+    1: dict(type="normal", gold=110, marks=1, rocks=[(6, 0)], fissures=[(3, 1), (5, 3)], waves=[
+        (25, False, [("warrior", 3, 0, 6), ("berserker", 1, 12, 1)]),
+        (12, False, [("shield", 2, 0, 5), ("axe", 2, 3, 5), ("warrior", 2, 6, 4)]),
+        (12, False, [("berserker", 3, 0, 4), ("shaman", 1, 5, 1), ("wolf", 2, 7, 4)]),
+        (15, True, [("warrior", 7, 0, 1.8), ("brute", 1, 4, 1), ("axe", 3, 5, 3), ("shield", 2, 2, 5)]),
+        (15, True, [("warrior", 8, 0, 1.5), ("berserker", 4, 3, 3), ("brute", 2, 6, 6), ("shaman", 2, 8, 5), ("drummer", 1, 10, 1)]),
+    ]),
+    2: dict(type="normal", gold=120, marks=1, rocks=[], fissures=[(2, 0), (4, 2), (2, 4), (6, 1), (6, 3)], waves=[
+        (25, False, [("warrior", 4, 0, 6), ("wolf", 1, 14, 1)]),
+        (12, False, [("wolf", 3, 0, 4), ("shield", 2, 4, 5)]),
+        (12, False, [("shield", 3, 0, 4), ("shaman", 2, 4, 6), ("axe", 2, 6, 5), ("berserker", 2, 8, 4)]),
+        (15, True, [("wolf", 4, 0, 3), ("warrior", 6, 2, 2), ("shaman", 2, 6, 5), ("brute", 1, 8, 1)]),
+        (15, True, [("shield", 4, 0, 3), ("wolf", 4, 4, 3), ("warrior", 7, 2, 1.6), ("drummer", 2, 6, 6), ("brute", 2, 10, 6)]),
+    ]),
+    3: dict(type="challenge", gold=150, marks=2, rocks=[(7, 1), (7, 3)], fissures=[(1, 2), (3, 0), (3, 4), (5, 2)], waves=[
+        (25, False, [("warrior", 3, 0, 6), ("drummer", 1, 10, 1), ("berserker", 1, 14, 1)]),
+        (12, False, [("brute", 1, 0, 1), ("berserker", 3, 3, 4), ("drummer", 1, 6, 1)]),
+        (12, False, [("berserker", 4, 0, 3), ("brute", 2, 4, 6), ("axe", 2, 6, 5), ("shaman", 1, 8, 1)]),
+        (15, True, [("brute", 3, 0, 6), ("warrior", 6, 2, 2), ("drummer", 2, 3, 6), ("shaman", 2, 6, 5)]),
+        (15, True, [("brute", 3, 0, 5), ("berserker", 5, 3, 2.5), ("drummer", 2, 4, 6), ("warrior", 7, 1, 1.6), ("axe", 3, 8, 3)]),
+    ]),
+    4: dict(type="assault", gold=160, marks=2, rocks=[(2, 2)], fissures=[(4, 1), (4, 3), (6, 2)], waves=[
+        (25, False, [("warrior", 4, 0, 5), ("shield", 2, 12, 4)]),
+        (12, False, [("wolf", 3, 0, 4), ("berserker", 3, 5, 4)]),
+        (12, True, [("warrior", 7, 0, 1.8), ("shield", 3, 2, 4), ("drummer", 1, 4, 1), ("axe", 3, 6, 4)]),
+        (15, True, [("berserker", 5, 0, 2.5), ("wolf", 4, 4, 3), ("shaman", 2, 6, 5), ("brute", 2, 8, 6)]),
+        (15, True, [("warrior", 10, 0, 1.3), ("shield", 4, 2, 3), ("berserker", 5, 5, 2.5), ("drummer", 2, 4, 6), ("axe", 3, 8, 3), ("brute", 3, 10, 6)]),
+    ]),
+    5: dict(type="boss", gold=250, marks=4, rocks=[(6, 1), (6, 3)], fissures=[(3, 2), (5, 0), (5, 4)], waves=[
+        (25, False, [("warrior", 4, 0, 6), ("axe", 1, 16, 1)]),
+        (15, False, [("shield", 3, 0, 5), ("shaman", 1, 6, 1), ("wolf", 2, 8, 5)]),
+        (12, False, [("berserker", 4, 0, 3.5), ("drummer", 1, 4, 1), ("brute", 1, 8, 1)]),
+        (15, True, [("brute", 2, 0, 7), ("warrior", 7, 2, 1.8), ("shaman", 2, 6, 5), ("wolf", 3, 9, 3)]),
+        (18, True, [("warrior", 6, 0, 2.5), ("forge_lord", 1, 6, 1, [2]), ("shield", 3, 10, 4), ("drummer", 1, 8, 1), ("axe", 2, 14, 4)]),
+    ]),
+}
+TERRITORIES = {
+    "blood_hills": dict(levels=BLOOD_HILLS, theme="blood_hills"),
+    "ashen_wastes": dict(levels=ASHEN_WASTES, theme="ashen_wastes", fissure_interval=14.0,
+        fissure_warning=1.5, fissure_damage=60.0, fissure_effect="burning"),
+}
+
+
+def write(territory, n, spec):
+    info = TERRITORIES[territory]
+    used = []
+    for _, _, entries in spec["waves"]:
+        for e in entries:
+            if e[0] not in used:
+                used.append(e[0])
+    out = ['[gd_resource type="Resource" script_class="LevelData" format=3]', "",
+        '[ext_resource type="Script" path="res://scripts/core/level_data.gd" id="1_level"]',
+        '[ext_resource type="Script" path="res://scripts/core/wave_data.gd" id="2_wave"]',
+        '[ext_resource type="Script" path="res://scripts/core/wave_spawn_entry.gd" id="3_entry"]',
+        '[ext_resource type="Resource" path="res://resources/battlefields/%s.tres" id="4_theme"]' % info["theme"],
+        '[ext_resource type="Script" path="res://scripts/core/unit_data.gd" id="u_script"]']
+    if spec.get("fissures"):
+        out.append('[ext_resource type="Resource" path="res://resources/effects/%s.tres" id="5_fissure_effect"]' % info["fissure_effect"])
+    for key in used:
+        out.append('[ext_resource type="Resource" path="res://resources/enemies/orcs/%s.tres" id="e_%s"]' % (ENEMIES[key], key))
+    out.append("")
+    wave_ids = []
+    for w, (delay, big, entries) in enumerate(spec["waves"], 1):
+        ids = []
+        for i, e in enumerate(entries, 1):
+            sid = "w%d_e%d" % (w, i)
+            ids.append(sid)
+            out += ['[sub_resource type="Resource" id="%s"]' % sid, 'script = ExtResource("3_entry")',
+                'enemy = ExtResource("e_%s")' % e[0], "count = %d" % e[1], "start_delay = %s" % float(e[2]),
+                "spawn_interval = %s" % float(e[3])]
+            if len(e) > 4:
+                out.append("lanes = PackedInt32Array(%s)" % ", ".join(str(x) for x in e[4]))
+            out.append("")
+        wid = "wave_%d" % w
+        wave_ids.append(wid)
+        out += ['[sub_resource type="Resource" id="%s"]' % wid, 'script = ExtResource("2_wave")',
+            "delay_before = %s" % float(delay), "is_big_wave = %s" % ("true" if big else "false"),
+            'entries = Array[ExtResource("3_entry")]([%s])' % ", ".join('SubResource("%s")' % x for x in ids), ""]
+    out += ["[resource]", 'script = ExtResource("1_level")', 'level_id = &"%s_%d"' % (territory, n),
+        'display_name = "LEVEL_%s_%d"' % (territory.upper(), n), 'battlefield_theme = ExtResource("4_theme")',
+        'waves = Array[ExtResource("2_wave")]([%s])' % ", ".join('SubResource("%s")' % x for x in wave_ids),
+        "blocked_cells = Array[Vector2i]([%s])" % ", ".join("Vector2i(%d, %d)" % c for c in spec["rocks"])]
+    if spec.get("fissures"):
+        out += ["fissure_cells = Array[Vector2i]([%s])" % ", ".join("Vector2i(%d, %d)" % c for c in spec["fissures"]),
+            "fissure_interval = %s" % info["fissure_interval"], "fissure_warning = %s" % info["fissure_warning"],
+            "fissure_damage = %s" % info["fissure_damage"], 'fissure_effect = ExtResource("5_fissure_effect")']
+    out += [
+        'level_type = &"%s"' % spec["type"], "reward_gold = %d" % spec["gold"], "reward_marks = %d" % spec["marks"],
+        'unlock_units = Array[ExtResource("u_script")]([])', ""]
+    folder = os.path.join(LEVEL_DIR, territory)
+    os.makedirs(folder, exist_ok=True)
+    open(os.path.join(folder, "%s_%d.tres" % (territory, n)), "w").write("\n".join(out))
+
+
+for territory, info in TERRITORIES.items():
+    for n, spec in info["levels"].items():
+        write(territory, n, spec)
+    print("written", territory, len(info["levels"]))

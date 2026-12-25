@@ -174,4 +174,13 @@ LEVEL_BLOOD_HILLS_3,Valley of Drums
 LEVEL_BLOOD_HILLS_4,Storm of the Tribes
 LEVEL_BLOOD_HILLS_5,Under the Blood Moon
 TERRITORY_ASHEN_WASTES_NAME,Ashen Wastes
-TERRITORY_ASHEN_WASTES_DESC,"Scorched lands beyond the hills, where the orc war forges burn."
+TERRITORY_ASHEN_WASTES_DESC,"Scorched lands beyond the hills, where the orc war forges burn. Lava fissures erupt underfoot, burning orcs and elves alike, and the Ash Forge Lord rules here."
+ENEMY_ORC_FORGE_LORD_NAME,Ash Forge Lord
+ENEMY_ORC_FORGE_LORD_DESC,"Master of the orc war forges. Crushes defenders with his red-hot hammer, girds himself in forge armour and breathes fire down the lane, setting your ranks ablaze."
+BOSS_PHASE_FORGE_ARMOR,The Forge Lord dons his forge armour!
+BOSS_PHASE_MOLTEN_RAGE,The Forge Lord burns with molten rage!
+LEVEL_ASHEN_WASTES_1,Cinder Road
+LEVEL_ASHEN_WASTES_2,Field of Fissures
+LEVEL_ASHEN_WASTES_3,Trial of Fire
+LEVEL_ASHEN_WASTES_4,March of the Forges
+LEVEL_ASHEN_WASTES_5,The Ash Forge

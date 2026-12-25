@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="BattlefieldTheme" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/battlefield_theme.gd" id="1_theme"]
+
+[resource]
+script = ExtResource("1_theme")
+theme_id = &"ashen_wastes"
+terrain_style = "wasteland"
+lane_light = Color(0.4, 0.37, 0.34, 1)
+lane_dark = Color(0.35, 0.32, 0.3, 1)
+lane_separator = Color(0.12, 0.09, 0.08, 0.6)
+backdrop = Color(0.1, 0.06, 0.05, 1)
+treeline = Color(0.17, 0.13, 0.13, 1)
+base_ground = Color(0.2, 0.2, 0.13, 1)
+base_structure = Color(0.38, 0.26, 0.16, 1)
+base_glow = Color(0.37, 0.88, 0.78, 1)
+path_ground = Color(0.24, 0.17, 0.14, 1)
+enemy_glow = Color(1.0, 0.42, 0.1, 1)
+decoration_color = Color(0.62, 0.6, 0.58, 1)
+accent_decoration_color = Color(1.0, 0.5, 0.15, 1)
+decoration_seed = 41
+decoration_count = 44

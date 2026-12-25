@@ -11,6 +11,18 @@ extends Resource
 ## Rocky cells where nothing can be placed (enemies walk past them).
 @export var blocked_cells: Array[Vector2i] = []
 
+@export_group("Lava fissures")
+## Cells that erupt from time to time, burning whoever stands on them
+## (defenders and orcs alike). Units may still be placed there.
+@export var fissure_cells: Array[Vector2i] = []
+## Seconds between two eruptions of the same fissure.
+@export var fissure_interval: float = 14.0
+## Seconds of glowing warning before an eruption.
+@export var fissure_warning: float = 1.5
+@export var fissure_damage: float = 60.0
+## Applied to everyone hit (burning).
+@export var fissure_effect: StatusEffectData
+
 @export_group("Campaign")
 ## Kind of stage within a territory (shown on the territory map).
 @export var level_type: StringName = &"normal"
@@ -62,6 +74,18 @@ func validate() -> PackedStringArray:
 	for column: int in per_column:
 		if per_column[column] >= GridManager.ROWS:
 			errors.append("%s: column %d is fully blocked" % [label, column])
+	var fissures_seen := {}
+	for cell in fissure_cells:
+		if cell.x < 0 or cell.y < 0 or cell.x >= GridManager.COLUMNS or cell.y >= GridManager.ROWS:
+			errors.append("%s: fissure %s is outside the field" % [label, cell])
+		elif fissures_seen.has(cell) or seen.has(cell):
+			errors.append("%s: fissure %s is listed twice or on a rock" % [label, cell])
+		fissures_seen[cell] = true
+	if not fissure_cells.is_empty():
+		if fissure_interval <= fissure_warning or fissure_warning <= 0.0 or fissure_damage < 0.0:
+			errors.append("%s: fissure timing or damage is invalid" % label)
+		if fissure_effect != null:
+			errors.append_array(fissure_effect.validate(label))
 	for unit in unlock_units:
 		if unit == null:
 			errors.append("%s: empty unlock slot" % label)

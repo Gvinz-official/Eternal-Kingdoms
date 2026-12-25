@@ -5,6 +5,8 @@ extends RefCounted
 var data: StatusEffectData
 ## Seconds left; INF for effects without a duration.
 var remaining: float = INF
+## Seconds accumulated towards the next damage-over-time tick.
+var dot_timer: float = 0.0
 var _source: WeakRef
 
 
