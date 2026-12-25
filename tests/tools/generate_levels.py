@@ -63,8 +63,8 @@ ASHEN_WASTES = {
         (25, False, [("warrior", 4, 0, 6), ("wolf", 1, 14, 1)]),
         (12, False, [("wolf", 3, 0, 4), ("shield", 2, 4, 5)]),
         (12, False, [("shield", 3, 0, 4), ("shaman", 2, 4, 6), ("axe", 2, 6, 5), ("berserker", 2, 8, 4)]),
-        (15, True, [("wolf", 4, 0, 3), ("warrior", 6, 2, 2), ("shaman", 2, 6, 5), ("brute", 1, 8, 1)]),
-        (15, True, [("shield", 4, 0, 3), ("wolf", 4, 4, 3), ("warrior", 7, 2, 1.6), ("drummer", 2, 6, 6), ("brute", 2, 10, 6)]),
+        (15, True, [("wolf", 3, 0, 3), ("warrior", 5, 2, 2), ("shaman", 2, 6, 5), ("brute", 1, 8, 1)]),
+        (15, True, [("shield", 3, 0, 3), ("wolf", 3, 4, 3), ("warrior", 6, 2, 1.6), ("drummer", 2, 6, 6), ("brute", 1, 10, 6)]),
     ]),
     3: dict(type="challenge", gold=150, marks=2, rocks=[(7, 1), (7, 3)], fissures=[(1, 2), (3, 0), (3, 4), (5, 2)], waves=[
         (25, False, [("warrior", 3, 0, 6), ("drummer", 1, 10, 1), ("berserker", 1, 14, 1)]),
@@ -81,10 +81,10 @@ ASHEN_WASTES = {
         (15, True, [("warrior", 10, 0, 1.3), ("shield", 4, 2, 3), ("berserker", 5, 5, 2.5), ("drummer", 2, 4, 6), ("axe", 3, 8, 3), ("brute", 3, 10, 6)]),
     ]),
     5: dict(type="boss", gold=250, marks=4, rocks=[(6, 1), (6, 3)], fissures=[(3, 2), (5, 0), (5, 4)], waves=[
-        (25, False, [("warrior", 4, 0, 6), ("axe", 1, 16, 1)]),
-        (15, False, [("shield", 3, 0, 5), ("shaman", 1, 6, 1), ("wolf", 2, 8, 5)]),
-        (12, False, [("berserker", 4, 0, 3.5), ("drummer", 1, 4, 1), ("brute", 1, 8, 1)]),
-        (15, True, [("brute", 2, 0, 7), ("warrior", 7, 2, 1.8), ("shaman", 2, 6, 5), ("wolf", 3, 9, 3)]),
+        (25, False, [("warrior", 4, 0, 7), ("axe", 1, 18, 1)]),
+        (15, False, [("shield", 2, 0, 5), ("shaman", 1, 6, 1), ("wolf", 2, 8, 5)]),
+        (12, False, [("berserker", 3, 0, 4), ("drummer", 1, 4, 1), ("brute", 1, 8, 1)]),
+        (15, True, [("brute", 2, 0, 7), ("warrior", 5, 2, 2), ("shaman", 2, 6, 5), ("wolf", 3, 9, 3)]),
         (18, True, [("warrior", 6, 0, 2.5), ("forge_lord", 1, 6, 1, [2]), ("shield", 3, 10, 4), ("drummer", 1, 8, 1), ("axe", 2, 14, 4)]),
     ]),
 }

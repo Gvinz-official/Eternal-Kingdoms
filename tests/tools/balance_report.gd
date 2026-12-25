@@ -109,8 +109,10 @@ func _play(level, deck: Array[UnitData], reaction: float, seed_offset: int) -> S
 	var outcome: String = ["TIMEOUT", "VICTORY", "DEFEAT"][battle.outcome]
 	if battle.outcome == 0:
 		for orc in battle.enemies.get_enemies():
-			log.append("  left: %s lane %d x=%.0f hp=%.0f/%.0f" % [orc.data.enemy_id, orc.lane,
-				battle.combat.lane_x(orc), orc.health.current_health, orc.health.max_health])
+			log.append("  left: %s lane %d x=%.0f hp=%.0f/%.0f state=%d blocked=%s speed=%.1f effects=%s locked=%s" % [
+				orc.data.enemy_id, orc.lane, battle.combat.lane_x(orc), orc.health.current_health,
+				orc.health.max_health, orc.state, orc._is_blocked(), orc.get_move_speed(),
+				orc.status.get_effect_ids(), orc.movement_locked])
 	var defenses_used: int = 5 - battle.base.get_ready_count()
 	var line := "%s t=%ds defenses_used=%d energy_left=%d collected=%d placed=%s" % [outcome, int(elapsed),
 		defenses_used, battle.resources.get_amount(), bot.collected, bot.placed]

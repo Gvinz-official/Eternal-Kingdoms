@@ -21,13 +21,13 @@ script = ExtResource("3_entry")
 enemy = ExtResource("e_warrior")
 count = 4
 start_delay = 0.0
-spawn_interval = 6.0
+spawn_interval = 7.0
 
 [sub_resource type="Resource" id="w1_e2"]
 script = ExtResource("3_entry")
 enemy = ExtResource("e_axe")
 count = 1
-start_delay = 16.0
+start_delay = 18.0
 spawn_interval = 1.0
 
 [sub_resource type="Resource" id="wave_1"]
@@ -39,7 +39,7 @@ entries = Array[ExtResource("3_entry")]([SubResource("w1_e1"), SubResource("w1_e
 [sub_resource type="Resource" id="w2_e1"]
 script = ExtResource("3_entry")
 enemy = ExtResource("e_shield")
-count = 3
+count = 2
 start_delay = 0.0
 spawn_interval = 5.0
 
@@ -66,9 +66,9 @@ entries = Array[ExtResource("3_entry")]([SubResource("w2_e1"), SubResource("w2_e
 [sub_resource type="Resource" id="w3_e1"]
 script = ExtResource("3_entry")
 enemy = ExtResource("e_berserker")
-count = 4
+count = 3
 start_delay = 0.0
-spawn_interval = 3.5
+spawn_interval = 4.0
 
 [sub_resource type="Resource" id="w3_e2"]
 script = ExtResource("3_entry")
@@ -100,9 +100,9 @@ spawn_interval = 7.0
 [sub_resource type="Resource" id="w4_e2"]
 script = ExtResource("3_entry")
 enemy = ExtResource("e_warrior")
-count = 7
+count = 5
 start_delay = 2.0
-spawn_interval = 1.8
+spawn_interval = 2.0
 
 [sub_resource type="Resource" id="w4_e3"]
 script = ExtResource("3_entry")
