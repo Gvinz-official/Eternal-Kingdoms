@@ -115,7 +115,9 @@ func _decide() -> void:
 				return
 
 
-func _place_best(candidates: Array[UnitData], lane: int, columns: Array) -> bool:
+## Like a careful player, the bot does not build on lava fissures unless it
+## must block an enemy right now.
+func _place_best(candidates: Array[UnitData], lane: int, columns: Array, avoid_fissures := true) -> bool:
 	# Most expensive affordable, ready unit first (the strongest pick).
 	candidates.sort_custom(func(a: UnitData, b: UnitData) -> bool: return a.resource_cost > b.resource_cost)
 	for unit in candidates:
@@ -123,6 +125,8 @@ func _place_best(candidates: Array[UnitData], lane: int, columns: Array) -> bool
 			continue
 		for column in columns:
 			var cell := Vector2i(int(column), lane)
+			if avoid_fissures and battle.level.fissure_cells.has(cell):
+				continue
 			if battle.units.can_place(unit, cell) == UnitManager.PlacementResult.OK:
 				if battle.deployment.deploy(unit, cell) != null:
 					placed[unit.unit_id] = int(placed.get(unit.unit_id, 0)) + 1
@@ -143,7 +147,7 @@ func _emergency_block(lane: int) -> void:
 	var typed: Array[UnitData] = []
 	typed.assign(cheap)
 	if front < battle.combat.cells_to_pixels(3.0):
-		_place_best(typed.slice(0, 1), lane, [column, column - 1])
+		_place_best(typed.slice(0, 1), lane, [column, column - 1], false)
 
 
 func _leaper_far(lane: int) -> bool:
