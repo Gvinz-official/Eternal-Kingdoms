@@ -28,6 +28,12 @@ const HUMAN_VARIANTS := {
 	&"human_shieldbearer": &"shieldbearer", &"human_swordsman": &"swordsman",
 	&"human_standard_bearer": &"standard_bearer", &"human_paladin": &"paladin", &"human_knight": &"knight",
 }
+const UNDEAD_VARIANTS := {
+	&"undead_gravedigger": &"gravedigger", &"undead_skeleton_archer": &"skeleton_archer",
+	&"undead_skeleton_warrior": &"skeleton_warrior", &"undead_ghoul": &"ghoul",
+	&"undead_necromancer": &"necromancer", &"undead_banshee": &"banshee", &"undead_bone_golem": &"bone_golem",
+	&"undead_lich": &"lich",
+}
 const GOBLIN_VARIANTS := {
 	&"goblin_scavenger": &"scavenger", &"goblin_slinger": &"slinger", &"goblin_alchemist": &"alchemist",
 	&"goblin_tinker": &"tinker",
@@ -57,6 +63,8 @@ static func draw_figure(ci: CanvasItem, style: StringName, feet: Vector2, s: flo
 		DwarfArt.draw(ci, feet, s, tint, accent, alpha, DWARF_VARIANTS[style])
 	elif GOBLIN_VARIANTS.has(style):
 		GoblinArt.draw(ci, feet, s, tint, accent, alpha, GOBLIN_VARIANTS[style])
+	elif UNDEAD_VARIANTS.has(style):
+		UndeadArt.draw(ci, feet, s, tint, accent, alpha, UNDEAD_VARIANTS[style])
 	elif ORC_VARIANTS.has(style):
 		OrcArt.draw(ci, feet, s, tint, accent, alpha, ORC_VARIANTS[style], broken)
 	else:
@@ -92,7 +100,7 @@ static func shadow_radius(style: StringName) -> float:
 			return 38.0
 		&"spirit_wolf":
 			return 32.0
-		&"human_knight", &"human_shieldbearer", &"dwarf_ironbreaker", &"dwarf_barricade", &"dwarf_cannon":
+		&"human_knight", &"human_shieldbearer", &"dwarf_ironbreaker", &"dwarf_barricade", &"dwarf_cannon", &"undead_bone_golem":
 			return 30.0
 	return 34.0 if ORC_VARIANTS.has(style) else 27.0
 

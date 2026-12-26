@@ -46,25 +46,25 @@ func _draw() -> void:
 	if faction == null:
 		return
 	# Banner: the faction's colours, a hill and three of its warriors.
-	var banner := Rect2(Vector2(12, 12), Vector2(size.x - 24, 150))
+	var banner := Rect2(Vector2(12, 10), Vector2(size.x - 24, 96))
 	var top := faction.primary_color.darkened(0.2)
 	var bottom := faction.primary_color.darkened(0.7)
 	draw_polygon(PackedVector2Array([banner.position, Vector2(banner.end.x, banner.position.y), banner.end,
 		Vector2(banner.position.x, banner.end.y)]), PackedColorArray([top, top, bottom, bottom]))
-	ArtKit.glow(self, banner.get_center() + Vector2(0, -10), 90.0, faction.accent_color, 0.7)
+	ArtKit.glow(self, banner.get_center() + Vector2(0, -6), 64.0, faction.accent_color, 0.7)
 	var hill := PackedVector2Array()
 	for i in 17:
 		var t := i / 16.0
-		hill.append(Vector2(banner.position.x + banner.size.x * t, banner.end.y - 22.0 - sin(t * PI) * 16.0))
+		hill.append(Vector2(banner.position.x + banner.size.x * t, banner.end.y - 14.0 - sin(t * PI) * 10.0))
 	hill.append(banner.end)
 	hill.append(Vector2(banner.position.x, banner.end.y))
 	ArtKit.fill(self, hill, faction.primary_color.darkened(0.55))
 	var heroes := _heroes()
-	var slots := [Vector2(-62, 0), Vector2(62, 0), Vector2(0, 8)]
-	var scales := [0.95, 0.95, 1.15]
+	var slots := [Vector2(-74, 0), Vector2(74, 0), Vector2(0, 4)]
+	var scales := [0.72, 0.72, 0.85]
 	for i in heroes.size():
 		var hero: CombatantData = heroes[i]
-		var feet := Vector2(banner.get_center().x, banner.end.y - 18.0) + (slots[i] as Vector2)
+		var feet := Vector2(banner.get_center().x, banner.end.y - 10.0) + (slots[i] as Vector2)
 		PlaceholderArt.draw_shadow(self, feet, PlaceholderArt.shadow_radius(hero.placeholder_style) * scales[i])
 		PlaceholderArt.draw_figure(self, hero.placeholder_style, feet, scales[i], hero.placeholder_tint,
 			hero.placeholder_accent)

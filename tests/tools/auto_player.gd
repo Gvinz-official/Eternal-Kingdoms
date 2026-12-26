@@ -109,7 +109,7 @@ func _decide() -> void:
 	# 6. Support and summoners once the line holds.
 	for lane in [2, 1, 3, 0, 4]:
 		if _count_role(lane, ["support", "summoner"]) == 0 and _count_role(lane, ATTACK) >= 2:
-			if _place_best(_by_role(["support", "summoner"]), lane, [1, 3, 4]):
+			if _place_best(_supporters(), lane, [1, 3, 4]):
 				return
 	# 7. Don't sit on energy: walls everywhere, then a third shooter per lane.
 	if energy >= 250:
@@ -269,8 +269,22 @@ func _has_ready(units: Array[UnitData]) -> bool:
 	return false
 
 
+## Units that shoot (a control unit without an attack, like the banshee,
+## supports the line instead).
 func _attackers() -> Array[UnitData]:
-	return _by_role(["ranged", "control", "area_damage"])
+	var result: Array[UnitData] = []
+	for unit in _by_role(["ranged", "control", "area_damage"]):
+		if unit.damage > 0.0 and unit.attack_speed > 0.0:
+			result.append(unit)
+	return result
+
+
+func _supporters() -> Array[UnitData]:
+	var result := _by_role(["support", "summoner"])
+	for unit in _by_role(["control"]):
+		if unit.damage <= 0.0:
+			result.append(unit)
+	return result
 
 
 func _by_role(roles: Array) -> Array[UnitData]:

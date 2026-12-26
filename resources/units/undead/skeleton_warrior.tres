@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="UnitData" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/unit_data.gd" id="1_unit"]
+[ext_resource type="PackedScene" path="res://scenes/units/defenders/skeleton_warrior.tscn" id="2_scene"]
+[ext_resource type="Script" path="res://scripts/combat/abilities/undying_data.gd" id="3_undying"]
+[ext_resource type="Script" path="res://scripts/combat/abilities/ability_data.gd" id="9_ability"]
+
+[sub_resource type="Resource" id="sub_1"]
+script = ExtResource("3_undying")
+revive_health_ratio = 0.5
+charges = 1
+
+[resource]
+script = ExtResource("1_unit")
+unit_id = &"skeleton_warrior"
+display_name = "UNIT_SKELETON_WARRIOR_NAME"
+description = "UNIT_SKELETON_WARRIOR_DESC"
+character_scene = ExtResource("2_scene")
+health = 420.0
+damage = 14.0
+attack_speed = 1.0
+attack_range = 1.0
+armor = 20.0
+placeholder_style = &"undead_skeleton_warrior"
+placeholder_tint = Color(0.45, 0.46, 0.52, 1.0)
+placeholder_accent = Color(0.55, 0.8, 1.0, 1.0)
+resource_cost = 50
+cooldown = 15.0
+unit_role = &"melee"
+special_ability = &"reassemble"
+abilities = Array[ExtResource("9_ability")]([SubResource("sub_1")])

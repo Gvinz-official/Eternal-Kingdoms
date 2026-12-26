@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="UnitData" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/unit_data.gd" id="1_unit"]
+[ext_resource type="PackedScene" path="res://scenes/units/defenders/skeleton_warrior.tscn" id="2_scene"]
+
+[resource]
+script = ExtResource("1_unit")
+unit_id = &"risen_skeleton"
+display_name = "UNIT_RISEN_SKELETON_NAME"
+description = "UNIT_RISEN_SKELETON_DESC"
+character_scene = ExtResource("2_scene")
+health = 260.0
+damage = 10.0
+attack_speed = 1.0
+attack_range = 1.0
+armor = 10.0
+placeholder_style = &"undead_skeleton_warrior"
+placeholder_tint = Color(0.4, 0.42, 0.48, 1.0)
+placeholder_accent = Color(0.55, 1.0, 0.75, 1.0)
+resource_cost = 0
+cooldown = 0.0
+unit_role = &"melee"
+special_ability = &""

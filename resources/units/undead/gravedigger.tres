@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="UnitData" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/unit_data.gd" id="1_unit"]
+[ext_resource type="PackedScene" path="res://scenes/units/defenders/prospector.tscn" id="2_scene"]
+
+[resource]
+script = ExtResource("1_unit")
+unit_id = &"gravedigger"
+display_name = "UNIT_GRAVEDIGGER_NAME"
+description = "UNIT_GRAVEDIGGER_DESC"
+character_scene = ExtResource("2_scene")
+health = 280.0
+damage = 0.0
+attack_speed = 0.0
+attack_range = 0.0
+placeholder_style = &"undead_gravedigger"
+placeholder_tint = Color(0.3, 0.26, 0.32, 1.0)
+placeholder_accent = Color(0.55, 1.0, 0.75, 1.0)
+resource_cost = 50
+cooldown = 7.5
+unit_role = &"economy"
+production_amount = 25
+production_interval = 24.0
+first_production_delay = 7.0
+special_ability = &"dig_souls"

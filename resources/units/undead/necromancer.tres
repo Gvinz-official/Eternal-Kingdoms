@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="UnitData" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/unit_data.gd" id="1_unit"]
+[ext_resource type="PackedScene" path="res://scenes/units/defenders/defender_base.tscn" id="2_scene"]
+[ext_resource type="Script" path="res://scripts/combat/abilities/raise_dead_data.gd" id="3_raise"]
+[ext_resource type="Resource" path="res://resources/units/undead/summons/risen_skeleton.tres" id="4_risen"]
+[ext_resource type="Script" path="res://scripts/combat/abilities/ability_data.gd" id="9_ability"]
+
+[sub_resource type="Resource" id="sub_1"]
+script = ExtResource("3_raise")
+unit = ExtResource("4_risen")
+radius_cells = 4.0
+lane_radius = 1
+lifetime = 25.0
+max_active = 3
+
+[resource]
+script = ExtResource("1_unit")
+unit_id = &"necromancer"
+display_name = "UNIT_NECROMANCER_NAME"
+description = "UNIT_NECROMANCER_DESC"
+character_scene = ExtResource("2_scene")
+health = 240.0
+damage = 0.0
+attack_speed = 0.0
+attack_range = 0.0
+magic_resist = 20.0
+placeholder_style = &"undead_necromancer"
+placeholder_tint = Color(0.2, 0.16, 0.28, 1.0)
+placeholder_accent = Color(0.55, 1.0, 0.75, 1.0)
+resource_cost = 125
+cooldown = 15.0
+unit_role = &"summoner"
+special_ability = &"raise_dead"
+abilities = Array[ExtResource("9_ability")]([SubResource("sub_1")])

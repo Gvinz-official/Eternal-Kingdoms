@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="UnitData" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/unit_data.gd" id="1_unit"]
+[ext_resource type="PackedScene" path="res://scenes/units/defenders/ghoul.tscn" id="2_scene"]
+[ext_resource type="Script" path="res://scripts/combat/abilities/lifesteal_data.gd" id="3_steal"]
+[ext_resource type="Script" path="res://scripts/combat/abilities/ability_data.gd" id="9_ability"]
+
+[sub_resource type="Resource" id="sub_1"]
+script = ExtResource("3_steal")
+ratio = 0.6
+
+[resource]
+script = ExtResource("1_unit")
+unit_id = &"ghoul"
+display_name = "UNIT_GHOUL_NAME"
+description = "UNIT_GHOUL_DESC"
+character_scene = ExtResource("2_scene")
+health = 600.0
+damage = 26.0
+attack_speed = 1.0
+attack_range = 1.0
+armor = 10.0
+placeholder_style = &"undead_ghoul"
+placeholder_tint = Color(0.3, 0.25, 0.22, 1.0)
+placeholder_accent = Color(1.0, 0.35, 0.3, 1.0)
+resource_cost = 100
+cooldown = 15.0
+unit_role = &"melee"
+special_ability = &"feed"
+abilities = Array[ExtResource("9_ability")]([SubResource("sub_1")])

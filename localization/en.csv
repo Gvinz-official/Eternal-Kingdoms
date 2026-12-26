@@ -318,3 +318,40 @@ UPGRADE_TUNNEL_RUNNERS,Tunnel Runners
 UPGRADE_BOSS_GOBLIN,Boss Goblin
 UPGRADE_BIGGER_BANG,Bigger Bang
 TERRAIN_CAVES,caves
+FACTION_UNDEAD_NAME,Undead — Kingdom of the Dead
+FACTION_UNDEAD_DESC,"Necromancy, summoning and attrition. Fallen orcs rise again as skeletons, and every death on the field brings souls — even their own."
+RESOURCE_SOULS,Souls
+LAST_DEFENSE_UNDEAD,Curse of the Last Line
+TERRITORY_DEAD_BOG_NAME,Dead Bog
+TERRITORY_DEAD_BOG_DESC,"Black water, dead trees and leaning gravestones south of the forest. Will-o'-wisps wander over the bog — souls waiting for their hour."
+UNIT_GRAVEDIGGER_NAME,Gravedigger
+UNIT_GRAVEDIGGER_DESC,Digs up old graves and gathers souls.
+UNIT_SKELETON_ARCHER_NAME,Skeleton Archer
+UNIT_SKELETON_ARCHER_DESC,"A cheap shooter. Rotten bone arrows eat away armour (−15 for 3 seconds)."
+UNIT_SKELETON_WARRIOR_NAME,Skeleton Warrior
+UNIT_SKELETON_WARRIOR_DESC,"Holds the line with sword and shield. The first killing blow does not kill him: the bones pull back together at half health."
+UNIT_RISEN_SKELETON_NAME,Risen
+UNIT_RISEN_SKELETON_DESC,A fallen orc raised by a necromancer. Lasts 25 seconds.
+UNIT_GHOUL_NAME,Ghoul
+UNIT_GHOUL_DESC,"Tears orcs apart with its claws and heals by feeding: 60% of the damage it deals returns as health."
+UNIT_BANSHEE_NAME,Banshee
+UNIT_BANSHEE_DESC,"Wail: orcs in her lane within 3 cells move slower and hit 30% weaker."
+UNIT_NECROMANCER_NAME,Necromancer
+UNIT_NECROMANCER_DESC,"When an orc dies nearby, raises it as a skeleton where it fell (up to three at a time)."
+UNIT_BONE_GOLEM_NAME,Bone Golem
+UNIT_BONE_GOLEM_DESC,"A hulk of a hundred bones: very tough, and mends its own wounds (10 health per second)."
+UNIT_LICH_NAME,Lich
+UNIT_LICH_DESC,"A dead sorcerer: icy bolts of death hit a group and slow the orcs."
+UPGRADE_DEEPER_GRAVES,Deeper Graves
+UPGRADE_BONE_FLETCHING,Bone Fletching
+UPGRADE_GRAVE_IRON,Grave Iron
+UPGRADE_ENDLESS_HUNGER,Endless Hunger
+UPGRADE_DARK_RITES,Dark Rites
+UPGRADE_PIERCING_WAIL,Piercing Wail
+UPGRADE_MORE_BONES,More Bones
+UPGRADE_PHYLACTERY,Phylactery
+UPGRADE_SOUL_WELL,Soul Well
+UPGRADE_RESTLESS_WISPS,Restless Wisps
+UPGRADE_CROW_MESSENGERS,Crow Messengers
+UPGRADE_COUNCIL_OF_BONES,Council of Bones
+UPGRADE_DEEPER_CURSE,Deeper Curse

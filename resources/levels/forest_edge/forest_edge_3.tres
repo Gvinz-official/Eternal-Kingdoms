@@ -18,6 +18,8 @@
 [ext_resource type="Resource" path="res://resources/units/dwarves/flamethrower.tres" id="d_flamethrower"]
 [ext_resource type="Resource" path="res://resources/units/goblins/alchemist.tres" id="g_alchemist"]
 [ext_resource type="Resource" path="res://resources/units/goblins/tinker.tres" id="g_tinker"]
+[ext_resource type="Resource" path="res://resources/units/undead/necromancer.tres" id="n_necromancer"]
+[ext_resource type="Resource" path="res://resources/units/undead/bone_golem.tres" id="n_bone_golem"]
 [sub_resource type="Resource" id="w1_e1"]
 script = ExtResource("3_entry")
 enemy = ExtResource("e_warrior")
@@ -176,4 +178,4 @@ waves = Array[ExtResource("2_wave")]([SubResource("wave_1"), SubResource("wave_2
 level_type = &"challenge"
 reward_gold = 80
 reward_marks = 1
-unlock_units = Array[ExtResource("u_script")]([ExtResource("u_sun_priestess"), ExtResource("u_spirit_summoner"), ExtResource("d_runesmith"), ExtResource("d_flamethrower"), ExtResource("g_alchemist"), ExtResource("g_tinker")])
+unlock_units = Array[ExtResource("u_script")]([ExtResource("u_sun_priestess"), ExtResource("u_spirit_summoner"), ExtResource("d_runesmith"), ExtResource("d_flamethrower"), ExtResource("g_alchemist"), ExtResource("g_tinker"), ExtResource("n_necromancer"), ExtResource("n_bone_golem")])

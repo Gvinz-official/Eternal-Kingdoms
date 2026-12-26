@@ -1,0 +1,47 @@
+[gd_resource type="Resource" script_class="FactionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/faction_data.gd" id="1_faction"]
+[ext_resource type="Script" path="res://scripts/core/unit_data.gd" id="2_unit"]
+[ext_resource type="Script" path="res://scripts/progression/upgrade_data.gd" id="3_upgrade"]
+[ext_resource type="Resource" path="res://resources/factions/undead_economy.tres" id="5_economy"]
+[ext_resource type="Resource" path="res://resources/units/undead/gravedigger.tres" id="u0"]
+[ext_resource type="Resource" path="res://resources/units/undead/skeleton_archer.tres" id="u1"]
+[ext_resource type="Resource" path="res://resources/units/undead/skeleton_warrior.tres" id="u2"]
+[ext_resource type="Resource" path="res://resources/units/undead/ghoul.tres" id="u3"]
+[ext_resource type="Resource" path="res://resources/units/undead/banshee.tres" id="u4"]
+[ext_resource type="Resource" path="res://resources/units/undead/necromancer.tres" id="u5"]
+[ext_resource type="Resource" path="res://resources/units/undead/bone_golem.tres" id="u6"]
+[ext_resource type="Resource" path="res://resources/units/undead/lich.tres" id="u7"]
+[ext_resource type="Resource" path="res://resources/upgrades/undead/deeper_graves.tres" id="g0"]
+[ext_resource type="Resource" path="res://resources/upgrades/undead/bone_fletching.tres" id="g1"]
+[ext_resource type="Resource" path="res://resources/upgrades/undead/grave_iron.tres" id="g2"]
+[ext_resource type="Resource" path="res://resources/upgrades/undead/endless_hunger.tres" id="g3"]
+[ext_resource type="Resource" path="res://resources/upgrades/undead/dark_rites.tres" id="g4"]
+[ext_resource type="Resource" path="res://resources/upgrades/undead/piercing_wail.tres" id="g5"]
+[ext_resource type="Resource" path="res://resources/upgrades/undead/more_bones.tres" id="g6"]
+[ext_resource type="Resource" path="res://resources/upgrades/undead/phylactery.tres" id="g7"]
+[ext_resource type="Resource" path="res://resources/upgrades/undead/soul_well.tres" id="g8"]
+[ext_resource type="Resource" path="res://resources/upgrades/undead/restless_wisps.tres" id="g9"]
+[ext_resource type="Resource" path="res://resources/upgrades/undead/crow_messengers.tres" id="g10"]
+[ext_resource type="Resource" path="res://resources/upgrades/undead/council_of_bones.tres" id="g11"]
+[ext_resource type="Resource" path="res://resources/upgrades/undead/deeper_curse.tres" id="g12"]
+
+[resource]
+script = ExtResource("1_faction")
+faction_id = &"undead"
+display_name = "FACTION_UNDEAD_NAME"
+description = "FACTION_UNDEAD_DESC"
+is_playable = true
+primary_color = Color(0.45, 0.28, 0.65, 1)
+secondary_color = Color(0.1, 0.08, 0.14, 1)
+accent_color = Color(0.55, 0.8, 1.0, 1)
+economy = ExtResource("5_economy")
+last_defense_name = "LAST_DEFENSE_UNDEAD"
+last_defense_speed = 480.0
+last_defense_color = Color(0.6, 0.4, 1.0, 1)
+last_defense_style = &"last_curse"
+base_style = &"crypt"
+units = Array[ExtResource("2_unit")]([ExtResource("u0"), ExtResource("u1"), ExtResource("u2"), ExtResource("u3"), ExtResource("u4"), ExtResource("u5"), ExtResource("u6"), ExtResource("u7")])
+starting_units = Array[ExtResource("2_unit")]([ExtResource("u0"), ExtResource("u1"), ExtResource("u2")])
+deck_size = 6
+upgrades = Array[ExtResource("3_upgrade")]([ExtResource("g0"), ExtResource("g1"), ExtResource("g2"), ExtResource("g3"), ExtResource("g4"), ExtResource("g5"), ExtResource("g6"), ExtResource("g7"), ExtResource("g8"), ExtResource("g9"), ExtResource("g10"), ExtResource("g11"), ExtResource("g12")])

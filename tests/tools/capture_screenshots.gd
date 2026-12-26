@@ -31,6 +31,7 @@ func _run() -> void:
 	var marches_only := false
 	var dwarves_only := false
 	var goblins_only := false
+	var undead_only := false
 	for arg in OS.get_cmdline_user_args():
 		if arg == "--scenario=campaign":
 			campaign_only = true
@@ -48,6 +49,8 @@ func _run() -> void:
 			dwarves_only = true
 		if arg == "--scenario=goblins":
 			goblins_only = true
+		if arg == "--scenario=undead":
+			undead_only = true
 		if arg.begins_with("--size="):
 			var parts := arg.trim_prefix("--size=").split("x")
 			size = Vector2i(int(parts[0]), int(parts[1]))
@@ -56,6 +59,11 @@ func _run() -> void:
 	# Screens are captured against a throwaway save, never the player's own.
 	root.get_node("ProgressionManager").configure("user://screenshot_progress.cfg")
 	root.get_node("ProgressionManager").reset_progress()
+	if undead_only:
+		await _undead(suffix)
+		await root.get_node("AudioManager").shutdown()
+		quit()
+		return
 	if goblins_only:
 		await _goblins(suffix)
 		await root.get_node("AudioManager").shutdown()
@@ -628,6 +636,18 @@ func _goblins(suffix: String) -> void:
 		Vector2i(5, 2): &"powder_keg",
 		Vector2i(0, 3): &"scavenger", Vector2i(1, 3): &"alchemist", Vector2i(4, 3): &"junk_wall",
 		Vector2i(0, 4): &"slinger", Vector2i(2, 4): &"spike_pit",
+	})
+
+
+func _undead(suffix: String) -> void:
+	await _faction_shots(suffix, &"undead", &"dead_bog", {
+		Vector2i(0, 0): &"gravedigger", Vector2i(1, 0): &"skeleton_archer", Vector2i(2, 0): &"skeleton_archer",
+		Vector2i(4, 0): &"skeleton_warrior",
+		Vector2i(0, 1): &"gravedigger", Vector2i(1, 1): &"lich", Vector2i(2, 1): &"banshee",
+		Vector2i(3, 1): &"ghoul",
+		Vector2i(0, 2): &"necromancer", Vector2i(1, 2): &"skeleton_archer", Vector2i(4, 2): &"bone_golem",
+		Vector2i(0, 3): &"gravedigger", Vector2i(1, 3): &"lich", Vector2i(4, 3): &"skeleton_warrior",
+		Vector2i(0, 4): &"skeleton_archer", Vector2i(2, 4): &"ghoul",
 	})
 
 

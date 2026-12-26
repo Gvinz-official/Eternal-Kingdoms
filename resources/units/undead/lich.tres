@@ -1,0 +1,39 @@
+[gd_resource type="Resource" script_class="UnitData" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/unit_data.gd" id="1_unit"]
+[ext_resource type="PackedScene" path="res://scenes/units/defenders/lich.tscn" id="2_scene"]
+[ext_resource type="Script" path="res://scripts/combat/abilities/splash_data.gd" id="3_splash"]
+[ext_resource type="Script" path="res://scripts/combat/abilities/on_hit_effect_data.gd" id="4_on_hit"]
+[ext_resource type="Resource" path="res://resources/effects/frost_slow.tres" id="5_frost"]
+[ext_resource type="Script" path="res://scripts/combat/abilities/ability_data.gd" id="9_ability"]
+
+[sub_resource type="Resource" id="sub_1"]
+script = ExtResource("3_splash")
+radius_cells = 1.0
+damage_ratio = 0.6
+
+[sub_resource type="Resource" id="sub_2"]
+script = ExtResource("4_on_hit")
+effect = ExtResource("5_frost")
+chance = 1.0
+
+[resource]
+script = ExtResource("1_unit")
+unit_id = &"lich"
+display_name = "UNIT_LICH_NAME"
+description = "UNIT_LICH_DESC"
+character_scene = ExtResource("2_scene")
+health = 300.0
+damage = 42.0
+attack_speed = 0.55
+attack_range = 9.0
+damage_type = &"magic"
+magic_resist = 30.0
+placeholder_style = &"undead_lich"
+placeholder_tint = Color(0.18, 0.2, 0.32, 1.0)
+placeholder_accent = Color(0.55, 0.8, 1.0, 1.0)
+resource_cost = 200
+cooldown = 18.0
+unit_role = &"area_damage"
+special_ability = &"death_frost"
+abilities = Array[ExtResource("9_ability")]([SubResource("sub_1"), SubResource("sub_2")])

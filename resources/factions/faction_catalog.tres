@@ -7,7 +7,8 @@
 [ext_resource type="Resource" path="res://resources/factions/humans.tres" id="5_humans"]
 [ext_resource type="Resource" path="res://resources/factions/dwarves.tres" id="6_dwarves"]
 [ext_resource type="Resource" path="res://resources/factions/goblins.tres" id="7_goblins"]
+[ext_resource type="Resource" path="res://resources/factions/undead.tres" id="8_undead"]
 
 [resource]
 script = ExtResource("1_catalog")
-factions = Array[ExtResource("2_faction")]([ExtResource("3_elves"), ExtResource("5_humans"), ExtResource("6_dwarves"), ExtResource("7_goblins"), ExtResource("4_orcs")])
+factions = Array[ExtResource("2_faction")]([ExtResource("3_elves"), ExtResource("5_humans"), ExtResource("6_dwarves"), ExtResource("7_goblins"), ExtResource("8_undead"), ExtResource("4_orcs")])

@@ -14,6 +14,8 @@ const PLACEHOLDER_STYLES: Array[StringName] = [
 	&"dwarf_runesmith", &"dwarf_flamethrower", &"dwarf_cannon", &"dwarf_barricade",
 	&"goblin_scavenger", &"goblin_slinger", &"goblin_alchemist", &"goblin_tinker",
 	&"goblin_snap_trap", &"goblin_spike_pit", &"goblin_powder_keg", &"goblin_junk_wall",
+	&"undead_gravedigger", &"undead_skeleton_archer", &"undead_skeleton_warrior", &"undead_ghoul",
+	&"undead_necromancer", &"undead_banshee", &"undead_bone_golem", &"undead_lich",
 	&"orc_warrior", &"orc_shieldbearer", &"orc_wolf_rider", &"orc_berserker",
 	&"orc_shaman", &"orc_axe_thrower", &"orc_drummer", &"orc_brute", &"orc_chieftain", &"orc_blood_warlock", &"orc_forge_lord", &"orc_pack_warlord",
 ]

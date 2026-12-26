@@ -93,6 +93,7 @@ func _ready() -> void:
 		hud.set_secondary_amount(resources.get_secondary())
 		pickups.collect_secondary_target_provider = hud.get_secondary_anchor_global
 	enemies.enemy_killed.connect(_on_enemy_killed)
+	combat.combatant_died.connect(_on_combatant_died)
 	enemies.enemy_spawned.connect(_on_enemy_spawned)
 	deployment.deployment_failed.connect(_on_deployment_failed)
 
@@ -199,6 +200,15 @@ func _show_deployment_problem(result: Deployment.Result) -> void:
 
 func _on_resource_produced(amount: int, origin: Vector2) -> void:
 	pickups.spawn_produced(amount, origin)
+
+
+func _on_combatant_died(combatant: Combatant) -> void:
+	var defender := combatant as Defender
+	if defender == null or faction == null or faction.economy.death_refund_ratio <= 0.0:
+		return
+	var refund := roundi(defender.data.resource_cost * faction.economy.death_refund_ratio)
+	if refund > 0:
+		resources.add(refund)
 
 
 func _on_enemy_killed(enemy: Enemy) -> void:

@@ -4,7 +4,7 @@ extends Control
 
 const CARD_SCENE := preload("res://scenes/ui/faction_card.tscn")
 
-@onready var _cards: HBoxContainer = %Cards
+@onready var _cards: GridContainer = %Cards
 @onready var _back_button: Button = %BackButton
 
 

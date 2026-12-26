@@ -41,6 +41,9 @@ extends Resource
 ## Share of EnemyData.reward granted as battle resource per kill
 ## (0 = this faction earns nothing from kills).
 @export var kill_reward_multiplier: float = 0.0
+## Share of a fallen defender's cost returned as battle resource (the
+## undead harvest souls from their own dead too). Summons cost nothing.
+@export_range(0.0, 1.0) var death_refund_ratio: float = 0.0
 
 
 func has_secondary() -> bool:

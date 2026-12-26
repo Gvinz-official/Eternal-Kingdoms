@@ -318,3 +318,40 @@ UPGRADE_TUNNEL_RUNNERS,Туннельные бегуны
 UPGRADE_BOSS_GOBLIN,Главный гоблин
 UPGRADE_BIGGER_BANG,Бабах побольше
 TERRAIN_CAVES,пещеры
+FACTION_UNDEAD_NAME,Нежить — Королевство Мёртвых
+FACTION_UNDEAD_DESC,"Некромантия, призыв и истощение. Павшие орки встают в строй скелетами, а души приносит каждая смерть на поле — даже своих."
+RESOURCE_SOULS,Души
+LAST_DEFENSE_UNDEAD,Проклятие последнего рубежа
+TERRITORY_DEAD_BOG_NAME,Гиблая топь
+TERRITORY_DEAD_BOG_DESC,"Чёрная вода, мёртвые деревья и покосившиеся надгробия к югу от леса. Над топью бродят блуждающие огни — души ждут своего часа."
+UNIT_GRAVEDIGGER_NAME,Могильщик
+UNIT_GRAVEDIGGER_DESC,Раскапывает старые могилы и собирает души.
+UNIT_SKELETON_ARCHER_NAME,Скелет-лучник
+UNIT_SKELETON_ARCHER_DESC,"Дешёвый стрелок. Гнилые костяные стрелы разъедают броню (−15 на 3 секунды)."
+UNIT_SKELETON_WARRIOR_NAME,Скелет-воин
+UNIT_SKELETON_WARRIOR_DESC,"Держит линию мечом и щитом. Первый смертельный удар его не убивает: кости собираются обратно с половиной здоровья."
+UNIT_RISEN_SKELETON_NAME,Восставший
+UNIT_RISEN_SKELETON_DESC,Павший орк, поднятый некромантом. Держится 25 секунд.
+UNIT_GHOUL_NAME,Вурдалак
+UNIT_GHOUL_DESC,"Рвёт орков когтями и лечится, пожирая их: 60 % нанесённого урона возвращается здоровьем."
+UNIT_BANSHEE_NAME,Банши
+UNIT_BANSHEE_DESC,"Вопль: орки на её линии в пределах 3 клеток медленнее и бьют на 30 % слабее."
+UNIT_NECROMANCER_NAME,Некромант
+UNIT_NECROMANCER_DESC,"Когда рядом гибнет орк, поднимает его скелетом на месте гибели (до трёх сразу)."
+UNIT_BONE_GOLEM_NAME,Костяной голем
+UNIT_BONE_GOLEM_DESC,"Громада из сотни костей: очень прочный и сам сращивает раны (10 здоровья в секунду)."
+UNIT_LICH_NAME,Лич
+UNIT_LICH_DESC,"Мёртвый чародей: ледяные стрелы смерти бьют по группе и замедляют орков."
+UPGRADE_DEEPER_GRAVES,Глубокие могилы
+UPGRADE_BONE_FLETCHING,Костяное оперение
+UPGRADE_GRAVE_IRON,Могильное железо
+UPGRADE_ENDLESS_HUNGER,Бесконечный голод
+UPGRADE_DARK_RITES,Тёмные обряды
+UPGRADE_PIERCING_WAIL,Пронзительный вопль
+UPGRADE_MORE_BONES,Больше костей
+UPGRADE_PHYLACTERY,Филактерия
+UPGRADE_SOUL_WELL,Колодец душ
+UPGRADE_RESTLESS_WISPS,Беспокойные огни
+UPGRADE_CROW_MESSENGERS,Вороны-вестники
+UPGRADE_COUNCIL_OF_BONES,Совет костей
+UPGRADE_DEEPER_CURSE,Глубокое проклятие
