@@ -327,7 +327,7 @@ TERRITORY_DEAD_BOG_DESC,"Чёрная вода, мёртвые деревья и
 UNIT_GRAVEDIGGER_NAME,Могильщик
 UNIT_GRAVEDIGGER_DESC,Раскапывает старые могилы и собирает души.
 UNIT_SKELETON_ARCHER_NAME,Скелет-лучник
-UNIT_SKELETON_ARCHER_DESC,"Дешёвый стрелок. Гнилые костяные стрелы разъедают броню (−15 на 3 секунды)."
+UNIT_SKELETON_ARCHER_DESC,"Дешёвый стрелок. Проклятые костяные стрелы бьют магией — броня и щиты орков их не держат."
 UNIT_SKELETON_WARRIOR_NAME,Скелет-воин
 UNIT_SKELETON_WARRIOR_DESC,"Держит линию мечом и щитом. Первый смертельный удар его не убивает: кости собираются обратно с половиной здоровья."
 UNIT_RISEN_SKELETON_NAME,Восставший

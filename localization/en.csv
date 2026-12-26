@@ -327,7 +327,7 @@ TERRITORY_DEAD_BOG_DESC,"Black water, dead trees and leaning gravestones south o
 UNIT_GRAVEDIGGER_NAME,Gravedigger
 UNIT_GRAVEDIGGER_DESC,Digs up old graves and gathers souls.
 UNIT_SKELETON_ARCHER_NAME,Skeleton Archer
-UNIT_SKELETON_ARCHER_DESC,"A cheap shooter. Rotten bone arrows eat away armour (−15 for 3 seconds)."
+UNIT_SKELETON_ARCHER_DESC,"A cheap shooter. Cursed bone arrows strike with magic — orc armour and shields do not stop them."
 UNIT_SKELETON_WARRIOR_NAME,Skeleton Warrior
 UNIT_SKELETON_WARRIOR_DESC,"Holds the line with sword and shield. The first killing blow does not kill him: the bones pull back together at half health."
 UNIT_RISEN_SKELETON_NAME,Risen

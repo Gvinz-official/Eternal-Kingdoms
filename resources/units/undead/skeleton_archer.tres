@@ -2,14 +2,6 @@
 
 [ext_resource type="Script" path="res://scripts/core/unit_data.gd" id="1_unit"]
 [ext_resource type="PackedScene" path="res://scenes/units/defenders/skeleton_archer.tscn" id="2_scene"]
-[ext_resource type="Script" path="res://scripts/combat/abilities/on_hit_effect_data.gd" id="3_on_hit"]
-[ext_resource type="Resource" path="res://resources/effects/rot.tres" id="4_rot"]
-[ext_resource type="Script" path="res://scripts/combat/abilities/ability_data.gd" id="9_ability"]
-
-[sub_resource type="Resource" id="sub_1"]
-script = ExtResource("3_on_hit")
-effect = ExtResource("4_rot")
-chance = 1.0
 
 [resource]
 script = ExtResource("1_unit")
@@ -18,14 +10,14 @@ display_name = "UNIT_SKELETON_ARCHER_NAME"
 description = "UNIT_SKELETON_ARCHER_DESC"
 character_scene = ExtResource("2_scene")
 health = 160.0
-damage = 16.0
+damage = 14.0
 attack_speed = 0.9
 attack_range = 8.0
+damage_type = &"magic"
 placeholder_style = &"undead_skeleton_archer"
 placeholder_tint = Color(0.35, 0.3, 0.45, 1.0)
 placeholder_accent = Color(0.55, 0.8, 1.0, 1.0)
 resource_cost = 75
 cooldown = 7.5
 unit_role = &"ranged"
-special_ability = &"bone_arrows"
-abilities = Array[ExtResource("9_ability")]([SubResource("sub_1")])
+special_ability = &"cursed_arrows"
