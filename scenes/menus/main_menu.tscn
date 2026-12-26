@@ -86,6 +86,7 @@ layout_mode = 2
 theme_override_constants/separation = 14
 
 [node name="PlayButton" type="Button" parent="Center/Items/ButtonPanel/Buttons"]
+theme_type_variation = &"PrimaryButton"
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 64)
 layout_mode = 2

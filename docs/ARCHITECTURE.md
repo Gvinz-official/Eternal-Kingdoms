@@ -531,6 +531,23 @@ Cartoon Dark Fantasy: чиби-пропорции, крупные выразит
   `BossController` без нового кода; их облик — `OrcArt._draw_warlord_gear`
   поверх каркаса вождя.
 
+## 6j. Оформление интерфейса
+
+* `OrnateStyleBox` (`scripts/ui/ornate_style_box.gd`) — свой `StyleBox` с
+  `_draw`: выпуклые многоугольники через `RenderingServer` (градиент тела и
+  кромки, блик, тень, свечение, камни). Им заданы `Button` (все состояния) и
+  `Panel`/`PanelContainer` в `main_theme.tres`; вариация темы `PrimaryButton`
+  (золото) — для главных действий.
+* `ResultBanner` (`scripts/ui/result_banner.gd`) — шапка экрана итогов
+  (лучи и звёзды или сломанный меч); анимация идёт в режиме паузы.
+  `BattleHud._build_result_extras` создаёт баннер, плашки наград и карточки
+  юнитов кодом, сцена остаётся простым списком. Звёзды считает
+  `Battle.get_victory_stars()` по оставшимся последним защитам.
+* Выбор армии: `unit_select.gd` строит строку «юнит + орки боя»
+  (`get_level_enemies()` — враги уровня в порядке появления).
+  `UnitPortrait` принимает любой `CombatantData`; `zoom` и `feet_drop`
+  настраивают крупность.
+
 ## 6a. Звук, настройки, анимации интерфейса
 
 * **Звук.** `Synth` (`scripts/audio/synth.gd`) — маленький офлайн-синтезатор:

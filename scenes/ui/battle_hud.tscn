@@ -357,6 +357,7 @@ layout_mode = 2
 text = "RESULT_RETRY"
 
 [node name="ResultMenuButton" type="Button" parent="Root/ResultOverlay/Center/Panel/Items"]
+theme_type_variation = &"PrimaryButton"
 unique_name_in_owner = true
 layout_mode = 2
 text = "RESULT_MAIN_MENU"

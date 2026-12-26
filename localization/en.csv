@@ -413,3 +413,28 @@ ENEMY_ORC_OVERLORD_DESC,"Lord of all the tribes in spiked black armour. Slams th
 BOSS_PHASE_OVERLORD_SLAM,The Overlord enters the fight!
 BOSS_PHASE_OVERLORD_LEAP,The Overlord leaps into the fray!
 BOSS_PHASE_OVERLORD_FURY,The Overlord's fury shakes the citadel!
+REWARD_GOLD_LABEL,gold
+REWARD_MARKS_LABEL,faction marks
+REWARD_NEW_UNIT,NEW UNIT
+DEFEAT_TIP,Tip: %s
+DEFEAT_TIP_1,"Build your economy early: every resource unit pays for itself in a few waves."
+DEFEAT_TIP_2,"Put a sturdy unit in front of your shooters so the orcs stop out of reach."
+DEFEAT_TIP_3,"Each lane's last defence works only once. Shore up a lane after it fires."
+DEFEAT_TIP_4,"Bosses grow stronger at each stage. Save resources for the last wave."
+DEFEAT_TIP_5,"Upgrades on the campaign map stay with you in every battle."
+UNIT_SELECT_ENEMIES,Orcs in this battle
+ROLE_RANGED,ranged
+ROLE_MELEE,melee
+ROLE_TANK,tank
+ROLE_SUPPORT,support
+ROLE_ECONOMY,economy
+ROLE_SUMMONER,summoner
+ROLE_CONTROL,control
+ROLE_AREA_DAMAGE,area damage
+ROLE_TRAP,trap
+STAT_HEALTH,Health %d
+STAT_DAMAGE,Damage %d
+STAT_ATTACK_SPEED,Attacks %.1f/s
+STAT_ARMOR,Armour %d
+STAT_COOLDOWN,Cooldown %.0f s
+MENU_FACTION,Faction: %s

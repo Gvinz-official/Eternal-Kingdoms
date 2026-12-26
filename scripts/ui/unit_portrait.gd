@@ -8,13 +8,20 @@ extends Control
 ## How much bigger than the portrait the figure is drawn (crops the legs).
 const ZOOM := 1.5
 
-var unit: UnitData:
+## Close-up factor for this portrait (smaller shows more of the figure).
+var zoom := ZOOM
+## How far below the frame the feet stand, as a share of the figure height.
+var feet_drop := 0.3
+
+var unit: CombatantData:
 	set(value):
 		unit = value
 		queue_redraw()
 
 
 func _ready() -> void:
+	# The close-up is larger than the frame: keep it inside.
+	clip_contents = true
 	if DrawingCache.is_enabled():
 		# Untextured backdrop polygons pass through the shader unchanged.
 		material = DrawingCache.material()
@@ -35,8 +42,8 @@ func _draw() -> void:
 	if unit.icon != null:
 		draw_texture_rect(unit.icon, rect, false)
 		return
-	var figure_scale := snappedf(size.y * ZOOM / (PlaceholderArt.FIGURE_HEIGHT + 10.0), FigureCache.SCALE_STEP)
-	var feet := Vector2(size.x * 0.44, size.y + PlaceholderArt.FIGURE_HEIGHT * figure_scale * 0.3)
+	var figure_scale := snappedf(size.y * zoom / (PlaceholderArt.FIGURE_HEIGHT + 10.0), FigureCache.SCALE_STEP)
+	var feet := Vector2(size.x * 0.44, size.y + PlaceholderArt.FIGURE_HEIGHT * figure_scale * feet_drop)
 	var cached := FigureCache.fetch(unit.placeholder_style, unit.placeholder_tint, unit.placeholder_accent,
 		figure_scale)
 	if cached != null:

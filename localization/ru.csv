@@ -413,3 +413,28 @@ ENEMY_ORC_OVERLORD_DESC,"Владыка всех племён в шипасты�
 BOSS_PHASE_OVERLORD_SLAM,Верховный вождь вступает в бой!
 BOSS_PHASE_OVERLORD_LEAP,Верховный вождь бросается в гущу боя!
 BOSS_PHASE_OVERLORD_FURY,Ярость Верховного вождя сотрясает цитадель!
+REWARD_GOLD_LABEL,золото
+REWARD_MARKS_LABEL,знаки фракции
+REWARD_NEW_UNIT,НОВЫЙ ЮНИТ
+DEFEAT_TIP,Совет: %s
+DEFEAT_TIP_1,"Стройте экономику с первых секунд: юнит-добытчик окупается за пару волн."
+DEFEAT_TIP_2,"Поставьте прочного бойца перед стрелками, чтобы орки останавливались на расстоянии."
+DEFEAT_TIP_3,"Последняя защита линии срабатывает один раз. Укрепите линию, после того как она сработала."
+DEFEAT_TIP_4,"Босс крепнет с каждой стадией. Приберегите ресурс к последней волне."
+DEFEAT_TIP_5,"Улучшения на карте кампании действуют во всех боях."
+UNIT_SELECT_ENEMIES,Орки в этом бою
+ROLE_RANGED,стрелок
+ROLE_MELEE,ближний бой
+ROLE_TANK,танк
+ROLE_SUPPORT,поддержка
+ROLE_ECONOMY,экономика
+ROLE_SUMMONER,призыв
+ROLE_CONTROL,контроль
+ROLE_AREA_DAMAGE,урон по площади
+ROLE_TRAP,ловушка
+STAT_HEALTH,Здоровье %d
+STAT_DAMAGE,Урон %d
+STAT_ATTACK_SPEED,Атак %.1f/с
+STAT_ARMOR,Броня %d
+STAT_COOLDOWN,Перезарядка %.0f с
+MENU_FACTION,Фракция: %s

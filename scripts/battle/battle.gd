@@ -295,7 +295,7 @@ func _finish(result: Outcome) -> void:
 	if result == Outcome.VICTORY and record_progress and _is_campaign_level():
 		reward = ProgressionManager.complete_level(level, WorldMapManager.campaign)
 	finished.emit(result)
-	hud.show_result(result == Outcome.VICTORY, reward)
+	hud.show_result(result == Outcome.VICTORY, reward, get_victory_stars())
 
 
 ## Weather particles over the field and the colour grade / vignette between
@@ -344,6 +344,15 @@ func _process(delta: float) -> void:
 		return
 	_shake = maxf(_shake - delta * 18.0, 0.0)
 	field.position = _field_origin + Vector2(randf_range(-1, 1), randf_range(-1, 1)) * _shake
+
+
+## Stars for a victory: 3 with every last defence intact, 2 with at most two
+## used, 1 otherwise.
+func get_victory_stars() -> int:
+	var used := GridManager.ROWS - base.get_ready_count()
+	if used == 0:
+		return 3
+	return 2 if used <= 2 else 1
 
 
 func _is_campaign_level() -> bool:

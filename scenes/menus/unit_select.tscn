@@ -118,6 +118,7 @@ layout_mode = 2
 text = "BACK"
 
 [node name="StartButton" type="Button" parent="Center/Panel/Items/Buttons"]
+theme_type_variation = &"PrimaryButton"
 unique_name_in_owner = true
 custom_minimum_size = Vector2(240, 50)
 layout_mode = 2

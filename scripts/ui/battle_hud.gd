@@ -25,6 +25,12 @@ var _waves: WaveManager
 var _boss: BossController
 var _wave_count: int = 0
 var _banner_tween: Tween
+var _reward_text := ""
+var _result_stars := 0
+var _result_banner: ResultBanner
+var _reward_chips: HBoxContainer
+var _unlock_cards: HBoxContainer
+const DEFEAT_TIP_COUNT := 5
 
 @onready var _card_bar: HBoxContainer = %CardBar
 @onready var _message_label: Label = %MessageLabel
@@ -56,6 +62,7 @@ var _secondary_label: Label
 
 
 func _ready() -> void:
+	_build_result_extras()
 	_menu_button.pressed.connect(pause_requested.emit)
 	_resume_button.pressed.connect(resume_requested.emit)
 	_main_menu_button.pressed.connect(main_menu_requested.emit)
@@ -195,8 +202,34 @@ func get_banner_text() -> String:
 	return _banner_label.text if _banner_label.modulate.a > 0.0 else ""
 
 
-## Victory or defeat screen, with what the victory earned.
-func show_result(victory: bool, reward: RewardResult = null) -> void:
+## Banner art and reward rows of the result panel, made in code so the
+## scene stays a plain list of labels and buttons.
+func _build_result_extras() -> void:
+	var items := _result_title.get_parent()
+	_result_banner = ResultBanner.new()
+	_result_banner.name = "ResultBanner"
+	items.add_child(_result_banner)
+	items.move_child(_result_banner, 0)
+	_reward_chips = HBoxContainer.new()
+	_reward_chips.name = "RewardChips"
+	_reward_chips.alignment = BoxContainer.ALIGNMENT_CENTER
+	_reward_chips.add_theme_constant_override(&"separation", 14)
+	items.add_child(_reward_chips)
+	items.move_child(_reward_chips, _result_text.get_index() + 1)
+	_unlock_cards = HBoxContainer.new()
+	_unlock_cards.name = "UnlockCards"
+	_unlock_cards.alignment = BoxContainer.ALIGNMENT_CENTER
+	_unlock_cards.add_theme_constant_override(&"separation", 10)
+	items.add_child(_unlock_cards)
+	items.move_child(_unlock_cards, _reward_chips.get_index() + 1)
+	_reward_chips.hide()
+	_unlock_cards.hide()
+	items.add_theme_constant_override(&"separation", 10)
+
+
+## Victory or defeat screen, with what the victory earned. [param stars]
+## (1-3) rates a victory by the last defences it cost.
+func show_result(victory: bool, reward: RewardResult = null, stars := 3) -> void:
 	_pause_overlay.hide()
 	if _banner_tween != null:
 		_banner_tween.kill()
@@ -204,8 +237,13 @@ func show_result(victory: bool, reward: RewardResult = null) -> void:
 	_result_title.text = "VICTORY_TITLE" if victory else "DEFEAT_TITLE"
 	_result_title.add_theme_color_override(&"font_color", VICTORY_COLOR if victory else DEFEAT_COLOR)
 	_result_text.text = "VICTORY_TEXT" if victory else "DEFEAT_TEXT"
-	_rewards_label.text = describe_reward(reward) if victory and reward != null else ""
-	_rewards_label.visible = not _rewards_label.text.is_empty()
+	_reward_text = describe_reward(reward) if victory and reward != null else ""
+	_build_reward_display(reward if victory else null)
+	if not victory:
+		_rewards_label.text = tr("DEFEAT_TIP") % tr("DEFEAT_TIP_%d" % (randi() % DEFEAT_TIP_COUNT + 1))
+		_rewards_label.visible = true
+	_result_stars = stars if victory else 0
+	_result_banner.play(victory, _result_stars)
 	_result_overlay.show()
 	UiMotion.pop_in(_result_overlay.get_node("Center/Panel"), 0.8)
 	# After a victory the natural next step is to move on; after a defeat, to retry.
@@ -231,7 +269,103 @@ static func describe_reward(reward: RewardResult) -> String:
 
 
 func get_rewards_text() -> String:
-	return _rewards_label.text
+	return _reward_text
+
+
+func get_result_stars() -> int:
+	return _result_stars
+
+
+## Reward chips (gold, marks) and cards of the newly unlocked units; the
+## territory lines stay as text under them.
+func _build_reward_display(reward: RewardResult) -> void:
+	for child in _reward_chips.get_children():
+		child.queue_free()
+	for child in _unlock_cards.get_children():
+		child.queue_free()
+	_reward_chips.visible = false
+	_unlock_cards.visible = false
+	_rewards_label.visible = false
+	if reward == null:
+		return
+	if reward.gold > 0:
+		_reward_chips.add_child(_reward_chip(&"coin", Color(1.0, 0.8, 0.3), "+%d" % reward.gold, tr("REWARD_GOLD_LABEL")))
+	if reward.marks > 0:
+		_reward_chips.add_child(_reward_chip(&"gem", Color(0.45, 0.95, 0.85), "+%d" % reward.marks, tr("REWARD_MARKS_LABEL")))
+	_reward_chips.visible = _reward_chips.get_child_count() > 0
+	for unit in reward.unlocked_units:
+		_unlock_cards.add_child(_unlock_card(unit))
+	_unlock_cards.visible = _unlock_cards.get_child_count() > 0
+	var lines := PackedStringArray()
+	if reward.captured_territory != null:
+		lines.append(tr("REWARD_TERRITORY_CAPTURED") % tr(reward.captured_territory.display_name))
+	for territory in reward.opened_territories:
+		lines.append(tr("REWARD_TERRITORY_OPENED") % tr(territory.display_name))
+	_rewards_label.text = "\n".join(lines)
+	_rewards_label.visible = not lines.is_empty()
+
+
+func _reward_chip(icon_style: StringName, color: Color, amount: String, caption: String) -> Control:
+	var chip := PanelContainer.new()
+	chip.add_theme_stylebox_override(&"panel", _chip_style(color))
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override(&"separation", 6)
+	chip.add_child(row)
+	var icon := ResourceIcon.new()
+	icon.style = icon_style
+	icon.color = color
+	icon.custom_minimum_size = Vector2(40, 40)
+	row.add_child(icon)
+	var text := VBoxContainer.new()
+	text.add_theme_constant_override(&"separation", -4)
+	row.add_child(text)
+	var value := Label.new()
+	value.text = amount
+	value.add_theme_font_size_override(&"font_size", 24)
+	value.add_theme_color_override(&"font_color", color.lightened(0.2))
+	text.add_child(value)
+	var label := Label.new()
+	label.text = caption
+	label.add_theme_font_size_override(&"font_size", 13)
+	text.add_child(label)
+	return chip
+
+
+func _unlock_card(unit: UnitData) -> Control:
+	var card := PanelContainer.new()
+	card.add_theme_stylebox_override(&"panel", _chip_style(Color(0.4, 0.9, 0.8)))
+	var column := VBoxContainer.new()
+	column.add_theme_constant_override(&"separation", 2)
+	card.add_child(column)
+	var tag := Label.new()
+	tag.text = tr("REWARD_NEW_UNIT")
+	tag.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	tag.add_theme_font_size_override(&"font_size", 12)
+	tag.add_theme_color_override(&"font_color", Color(0.5, 1.0, 0.85))
+	column.add_child(tag)
+	var portrait := UnitPortrait.new()
+	portrait.custom_minimum_size = Vector2(84, 60)
+	portrait.unit = unit
+	column.add_child(portrait)
+	var name_label := Label.new()
+	name_label.text = tr(unit.display_name)
+	name_label.custom_minimum_size.x = 96
+	name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	name_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	name_label.add_theme_font_size_override(&"font_size", 13)
+	column.add_child(name_label)
+	return card
+
+
+static func _chip_style(color: Color) -> StyleBoxFlat:
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color(0.06, 0.04, 0.08, 0.85)
+	style.border_color = Color(color, 0.7)
+	style.set_border_width_all(2)
+	style.set_corner_radius_all(10)
+	style.set_content_margin_all(8)
+	style.content_margin_right = 14
+	return style
 
 
 func is_result_visible() -> bool:
