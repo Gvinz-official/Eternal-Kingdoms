@@ -82,7 +82,12 @@ func _draw() -> void:
 	_draw_enemy_path(field, t)
 	_draw_lanes(field, t)
 	for cell in fertile_cells:
-		_draw_wheat_field(cell, t)
+		if t.terrain_style == "mountains":
+			_draw_ore_vein(cell, t)
+		elif t.terrain_style == "swamp":
+			_draw_grave_plot(cell, t)
+		else:
+			_draw_wheat_field(cell, t)
 	_draw_decorations(field, t)
 	for cell in blocked_cells:
 		_draw_boulder(cell, t)
@@ -145,6 +150,15 @@ func _draw_forest(field: Vector2, t: BattlefieldTheme) -> void:
 	if t.terrain_style == "plains":
 		_draw_plains_backdrop(left, right, t, rng)
 		return
+	if t.terrain_style == "mountains":
+		_draw_mountains_backdrop(left, right, t, rng)
+		return
+	if t.terrain_style == "caves":
+		_draw_caves_backdrop(left, right, t, rng)
+		return
+	if t.terrain_style == "swamp":
+		_draw_swamp_backdrop(left, right, t, rng)
+		return
 	for layer in 3:
 		var color := t.treeline.lightened(0.04 * layer)
 		var base_y := -6.0 + layer * 4.0
@@ -193,6 +207,156 @@ func _draw_hills_backdrop(left: float, right: float, t: BattlefieldTheme, rng: R
 			draw_circle(p, 10.0 + k * 4.0, Color(t.treeline.lightened(0.25), 0.18 - k * 0.03))
 		draw_circle(foot + Vector2(0, 6), 6.0, Color(t.enemy_glow, 0.55))
 	draw_rect(Rect2(left, -8.0, right - left, 12.0), t.treeline.darkened(0.35))
+
+
+## Snow-capped peaks behind a pine forest; a dwarven watchtower on the
+## defenders' side, orc war banners in the pass on the other.
+func _draw_mountains_backdrop(left: float, right: float, t: BattlefieldTheme, rng: RandomNumberGenerator) -> void:
+	for layer in 2:
+		var color := t.treeline.lightened(0.16 - 0.08 * layer)
+		var x := left - 60.0
+		while x < right + 60.0:
+			var half := rng.randf_range(90.0, 150.0) - layer * 25.0
+			var height := rng.randf_range(150.0, 230.0) - layer * 60.0
+			var peak := Vector2(x + rng.randf_range(-20, 20), -height)
+			var foot_l := Vector2(x - half, 2.0)
+			var foot_r := Vector2(x + half, 2.0)
+			draw_colored_polygon(PackedVector2Array([foot_l, peak, foot_r]), color)
+			# Shadowed east face and a ragged snow cap.
+			draw_colored_polygon(PackedVector2Array([peak, foot_r, Vector2(peak.x + half * 0.15, 2.0)]), color.darkened(0.18))
+			var cap := 0.3
+			var cl := peak.lerp(foot_l, cap)
+			var cr := peak.lerp(foot_r, cap)
+			draw_colored_polygon(PackedVector2Array([peak, cr, cr.lerp(cl, 0.3) + Vector2(0, 10),
+				cr.lerp(cl, 0.55) + Vector2(0, -2), cr.lerp(cl, 0.8) + Vector2(0, 12), cl]),
+				Color(0.88, 0.9, 0.95).lerp(color, 0.25 * layer))
+			x += half * rng.randf_range(1.1, 1.5)
+	# Pines along the foot of the mountains.
+	var px := left
+	while px < right:
+		var h := rng.randf_range(50.0, 90.0)
+		_conifer(Vector2(px, -2.0), h * 0.6, h, t.decoration_color.darkened(0.55), t.decoration_color.darkened(0.42))
+		px += rng.randf_range(26.0, 48.0)
+	# A dwarven watchtower on the defenders' side.
+	var tower := Vector2(left + (right - left) * 0.18, -4.0)
+	draw_rect(Rect2(tower.x - 16, tower.y - 92, 32, 92), t.base_structure.darkened(0.25))
+	for k in 4:
+		draw_rect(Rect2(tower.x - 20 + k * 11, tower.y - 104, 8, 12), t.base_structure.darkened(0.25))
+	draw_rect(Rect2(tower.x - 5, tower.y - 70, 10, 14), Color(t.base_glow, 0.85))
+	# Orc banners in the pass on the enemy side.
+	for i in 3:
+		var foot := Vector2(lerpf(left + (right - left) * 0.62, right - 60.0, i / 2.0), -6.0)
+		draw_line(foot, foot + Vector2(0, -60), t.treeline.darkened(0.5), 3.0, true)
+		draw_colored_polygon(PackedVector2Array([foot + Vector2(1, -60), foot + Vector2(24, -54),
+			foot + Vector2(1, -44)]), t.enemy_glow.darkened(0.2))
+	draw_rect(Rect2(left, -8.0, right - left, 12.0), t.treeline.darkened(0.35))
+
+
+## A cavern wall with timbered mine shafts, hanging stalactites and glowing
+## crystals; sulphur fumes leak from the orc side.
+func _draw_caves_backdrop(left: float, right: float, t: BattlefieldTheme, rng: RandomNumberGenerator) -> void:
+	draw_rect(Rect2(left, -260.0, right - left, 262.0), t.treeline)
+	# Rough rock strata.
+	for k in 6:
+		var y := -230.0 + k * 38.0
+		var strata := PackedVector2Array()
+		var x := left
+		while x <= right + 40.0:
+			strata.append(Vector2(x, y + sin(x * 0.01 + k) * 8.0))
+			x += 40.0
+		draw_polyline(strata, t.treeline.lightened(0.07 + 0.02 * (k % 2)), 3.0, true)
+	# Mine shafts with timber frames and lanterns.
+	var sx := left + rng.randf_range(80.0, 160.0)
+	while sx < right - 60.0:
+		var w := rng.randf_range(54.0, 76.0)
+		var shaft := K.ellipse(Vector2(sx, -6.0), Vector2(w * 0.5, 70.0), 24).slice(0, 13)
+		shaft.append(Vector2(sx - w * 0.5, -6.0))
+		draw_colored_polygon(shaft, t.backdrop.darkened(0.5))
+		var wood := Color(0.36, 0.24, 0.13)
+		draw_line(Vector2(sx - w * 0.5, -6.0), Vector2(sx - w * 0.5, -60.0), wood, 6.0, true)
+		draw_line(Vector2(sx + w * 0.5, -6.0), Vector2(sx + w * 0.5, -60.0), wood, 6.0, true)
+		draw_line(Vector2(sx - w * 0.6, -60.0), Vector2(sx + w * 0.6, -60.0), wood.lightened(0.1), 7.0, true)
+		var lamp := Vector2(sx + w * 0.62, -48.0)
+		draw_circle(lamp, 14.0, Color(t.base_glow, 0.18))
+		draw_circle(lamp, 4.0, t.base_glow)
+		sx += rng.randf_range(190.0, 280.0)
+	# Stalactites along the top.
+	var tx := left
+	while tx < right:
+		var len := rng.randf_range(30.0, 80.0)
+		var w2 := rng.randf_range(10.0, 22.0)
+		draw_colored_polygon(PackedVector2Array([Vector2(tx - w2, -262.0), Vector2(tx + w2, -262.0),
+			Vector2(tx + rng.randf_range(-3, 3), -262.0 + len + 60.0)]), t.treeline.lightened(0.1))
+		tx += rng.randf_range(30.0, 60.0)
+	# Glowing crystal clusters on the wall.
+	for i in 9:
+		var c := Vector2(rng.randf_range(left, right), rng.randf_range(-150.0, -70.0))
+		for k in 3:
+			var a := -0.5 + k * 0.5
+			var tip := c + Vector2(sin(a) * 16.0, -cos(a) * 18.0)
+			draw_colored_polygon(PackedVector2Array([c + Vector2(-4, 0), tip, c + Vector2(4, 0)]),
+				Color(t.accent_decoration_color, 0.85))
+		draw_circle(c, 16.0, Color(t.accent_decoration_color, 0.12))
+	# Sulphur fumes on the orc side.
+	for i in 5:
+		var foot := Vector2(lerpf(left + (right - left) * 0.6, right, i / 4.0), -20.0)
+		for k in 4:
+			draw_circle(foot + Vector2(k * 7.0, -k * 22.0), 12.0 + k * 5.0, Color(t.enemy_glow, 0.12 - k * 0.025))
+	# Mine-cart rails at the foot of the wall.
+	draw_rect(Rect2(left, -10.0, right - left, 4.0), Color(0.38, 0.36, 0.34))
+	var rx := left
+	while rx < right:
+		draw_rect(Rect2(rx, -12.0, 6.0, 8.0), Color(0.3, 0.2, 0.12))
+		rx += 22.0
+	draw_rect(Rect2(left, -6.0, right - left, 10.0), t.treeline.darkened(0.35))
+
+
+## A misty marsh: black water, drowned willows, an old crypt on the
+## defenders' side and will-o'-wisps over the water.
+func _draw_swamp_backdrop(left: float, right: float, t: BattlefieldTheme, rng: RandomNumberGenerator) -> void:
+	for layer in 2:
+		var color := t.treeline.lightened(0.05 * layer)
+		var base_y := -2.0 + layer * 2.0
+		var ridge := PackedVector2Array([Vector2(left, base_y + 4.0)])
+		var x := left
+		var phase := rng.randf() * TAU
+		while x <= right + 40.0:
+			ridge.append(Vector2(x, base_y - maxf(36.0 - layer * 16.0 + sin(x * 0.007 + phase) * 10.0, 6.0)))
+			x += 40.0
+		ridge.append(Vector2(right + 40.0, base_y + 4.0))
+		draw_colored_polygon(ridge, color)
+	# A ruined crypt with a glowing doorway on the defenders' side.
+	var crypt := Vector2(left + (right - left) * 0.2, -10.0)
+	var stone := t.base_structure.darkened(0.3)
+	draw_rect(Rect2(crypt.x - 46, crypt.y - 56, 92, 56), stone)
+	draw_colored_polygon(PackedVector2Array([crypt + Vector2(-54, -56), crypt + Vector2(0, -88),
+		crypt + Vector2(54, -56)]), stone.darkened(0.1))
+	draw_rect(Rect2(crypt.x - 12, crypt.y - 36, 24, 36), Color(t.base_glow, 0.6))
+	draw_line(crypt + Vector2(0, -88), crypt + Vector2(0, -112), stone, 4.0, true)
+	draw_line(crypt + Vector2(-10, -102), crypt + Vector2(10, -102), stone, 4.0, true)
+	# Drowned willows and dead trees.
+	var dx := left + rng.randf_range(30.0, 80.0)
+	while dx < right:
+		if absf(dx - crypt.x) > 80.0:
+			_dead_tree(Vector2(dx, -8.0), rng.randf_range(40.0, 80.0), t.treeline.darkened(0.4), rng)
+		dx += rng.randf_range(60.0, 130.0)
+	# Black water with reflections.
+	draw_rect(Rect2(left, -16.0, right - left, 12.0), t.backdrop.lerp(t.treeline, 0.4))
+	for i in 14:
+		var y := -12.0 + rng.randf_range(-2, 3)
+		var x0 := rng.randf_range(left, right)
+		draw_line(Vector2(x0, y), Vector2(x0 + rng.randf_range(16, 40), y), Color(t.base_glow, 0.12), 1.5, true)
+	# Mist banks and will-o'-wisps.
+	for i in 8:
+		var c := Vector2(rng.randf_range(left, right), rng.randf_range(-40.0, -10.0))
+		draw_set_transform(c, 0.0, Vector2(1.0, 0.25))
+		draw_circle(Vector2.ZERO, rng.randf_range(60.0, 110.0), Color(0.8, 0.85, 0.95, 0.07))
+		draw_set_transform(Vector2.ZERO)
+	for i in 7:
+		var w := Vector2(rng.randf_range(left, right), rng.randf_range(-70.0, -25.0))
+		draw_circle(w, 9.0, Color(t.accent_decoration_color, 0.18))
+		draw_circle(w, 3.0, t.accent_decoration_color)
+	draw_rect(Rect2(left, -6.0, right - left, 10.0), t.treeline.darkened(0.35))
 
 
 ## Height of a hill ridge above its base; never below the base line, so the
@@ -431,6 +595,34 @@ func _draw_decorations(field: Vector2, t: BattlefieldTheme) -> void:
 			else:
 				_draw_grass(pos, t.decoration_color.darkened(rng.randf_range(0.0, 0.25)))
 			continue
+		if t.terrain_style == "mountains":
+			if roll < 0.22:
+				_draw_stone(pos, rng.randf_range(0.6, 1.1), Color(0.5, 0.51, 0.52), t.decoration_color)
+			elif roll < 0.34:
+				_draw_snow_patch(pos, rng)
+			else:
+				_draw_grass(pos, t.decoration_color.darkened(rng.randf_range(0.0, 0.25)))
+			continue
+		if t.terrain_style == "caves":
+			if roll < 0.2:
+				_draw_crystal(pos, t.accent_decoration_color, rng.randf_range(0.7, 1.1))
+			elif roll < 0.34:
+				_draw_mushroom(pos, t.decoration_color.lightened(0.3), rng.randf_range(0.6, 0.9))
+			elif roll < 0.42:
+				_draw_bones(pos, rng.randf_range(0.7, 0.9), rng)
+			else:
+				_draw_stone(pos, rng.randf_range(0.4, 0.8), Color(0.36, 0.33, 0.3), Color(0.42, 0.4, 0.36))
+			continue
+		if t.terrain_style == "swamp":
+			if roll < 0.18:
+				_draw_puddle(pos, t, rng)
+			elif roll < 0.3:
+				_draw_bones(pos, rng.randf_range(0.7, 1.0), rng)
+			elif roll < 0.42:
+				_draw_mushroom(pos, t.accent_decoration_color, rng.randf_range(0.6, 0.9))
+			else:
+				_draw_reeds(pos, t.decoration_color.darkened(rng.randf_range(0.0, 0.2)), rng)
+			continue
 		if t.terrain_style == "hills":
 			if roll < 0.12:
 				_draw_bones(pos, rng.randf_range(0.8, 1.1), rng)
@@ -449,6 +641,38 @@ func _draw_decorations(field: Vector2, t: BattlefieldTheme) -> void:
 			_draw_stone(pos, rng.randf_range(0.6, 1.0))
 		else:
 			_draw_grass(pos, t.decoration_color.darkened(rng.randf_range(0.0, 0.25)))
+
+
+func _draw_snow_patch(pos: Vector2, rng: RandomNumberGenerator) -> void:
+	draw_set_transform(pos, 0.0, Vector2(1.0, 0.35))
+	draw_circle(Vector2.ZERO, rng.randf_range(8.0, 14.0), Color(0.9, 0.93, 0.97, 0.8))
+	draw_circle(Vector2(6, -3), rng.randf_range(4.0, 7.0), Color(1, 1, 1, 0.9))
+	draw_set_transform(Vector2.ZERO)
+
+
+func _draw_crystal(pos: Vector2, color: Color, s: float) -> void:
+	draw_circle(pos + Vector2(0, -6) * s, 12.0 * s, Color(color, 0.14))
+	for k in 3:
+		var a := -0.45 + k * 0.45
+		var tip := pos + Vector2(sin(a) * 9.0, -cos(a) * (14.0 - absf(a) * 5.0)) * s
+		var shape := PackedVector2Array([pos + Vector2(-3, 0) * s, tip, pos + Vector2(3, 0) * s])
+		draw_colored_polygon(shape, color.darkened(0.1 * k))
+		draw_line(pos, tip, color.lightened(0.4), 1.0, true)
+
+
+func _draw_puddle(pos: Vector2, t: BattlefieldTheme, rng: RandomNumberGenerator) -> void:
+	draw_set_transform(pos, 0.0, Vector2(1.0, 0.32))
+	draw_circle(Vector2.ZERO, rng.randf_range(10.0, 16.0), t.lane_dark.darkened(0.45))
+	draw_set_transform(Vector2.ZERO)
+	draw_line(pos + Vector2(-6, -1), pos + Vector2(2, -1), Color(1, 1, 1, 0.18), 1.2, true)
+
+
+func _draw_reeds(pos: Vector2, color: Color, rng: RandomNumberGenerator) -> void:
+	for k in 4:
+		var top := pos + Vector2(-6 + k * 4 + rng.randf_range(-2, 2), -rng.randf_range(12.0, 20.0))
+		draw_line(pos + Vector2(-4 + k * 3, 0), top, color, 1.5, true)
+		if k % 2 == 0:
+			draw_colored_polygon(K.ellipse(top + Vector2(0, 4), Vector2(1.8, 4.0), 8), Color(0.35, 0.24, 0.14))
 
 
 func _draw_poppies(pos: Vector2, color: Color, rng: RandomNumberGenerator) -> void:
@@ -560,6 +784,55 @@ func _draw_wheat_field(cell: Vector2i, _t: BattlefieldTheme) -> void:
 		Color(0.48, 0.32, 0.17), 2.0, true)
 
 
+## A rich ore vein (fertile cell of the mountains): miners dig more here.
+func _draw_ore_vein(cell: Vector2i, t: BattlefieldTheme) -> void:
+	var rect := Rect2(Vector2(cell) * cell_size, cell_size).grow(-5.0)
+	var rock := Color(0.42, 0.4, 0.4)
+	draw_polygon(PackedVector2Array([rect.position, Vector2(rect.end.x, rect.position.y), rect.end,
+		Vector2(rect.position.x, rect.end.y)]), PackedColorArray([rock.lightened(0.08), rock,
+		rock.darkened(0.15), rock.darkened(0.06)]))
+	var rng := RandomNumberGenerator.new()
+	rng.seed = cell.x * 151 + cell.y * 29
+	# Seams of ore with nuggets.
+	for seam in 2:
+		var a := rect.position + Vector2(8, 16 + seam * 40)
+		var b := Vector2(rect.end.x - 8, a.y + rng.randf_range(-14, 14))
+		draw_line(a, b, rock.darkened(0.4), 5.0, true)
+		draw_line(a, b, Color(0.95, 0.75, 0.3, 0.8), 2.0, true)
+		for k in 4:
+			var p := a.lerp(b, rng.randf_range(0.1, 0.9)) + Vector2(0, rng.randf_range(-3, 3))
+			K.ball(self, p, rng.randf_range(3.0, 5.0), Color(0.98, 0.78, 0.3), 1.0, 0.6)
+	# A pickaxe stuck in the rock.
+	var foot := rect.end - Vector2(18, 10)
+	draw_line(foot, foot + Vector2(-10, -26), Color(0.45, 0.3, 0.16), 3.0, true)
+	draw_line(foot + Vector2(-20, -24), foot + Vector2(2, -30), Color(0.7, 0.72, 0.75), 3.5, true)
+	if t.decoration_color.a > 0.0:
+		draw_circle(rect.position + Vector2(10, 10), 2.0, Color(t.base_glow, 0.6))
+
+
+## Old graves (fertile cell of the marsh): the gravediggers dig more souls here.
+func _draw_grave_plot(cell: Vector2i, t: BattlefieldTheme) -> void:
+	var rect := Rect2(Vector2(cell) * cell_size, cell_size).grow(-5.0)
+	var soil := t.path_ground.darkened(0.1)
+	draw_rect(rect, soil.darkened(0.15))
+	var rng := RandomNumberGenerator.new()
+	rng.seed = cell.x * 173 + cell.y * 41
+	for k in 2:
+		var mound := rect.position + Vector2(rect.size.x * (0.3 + 0.42 * k), rect.size.y * 0.7)
+		draw_colored_polygon(K.ellipse(mound, Vector2(18, 9), 16), soil.lightened(0.08))
+		var head := mound + Vector2(0, -20)
+		var stone := Color(0.5, 0.5, 0.55).darkened(rng.randf_range(0.0, 0.2))
+		var slab := PackedVector2Array([head + Vector2(-9, 10), head + Vector2(-9, -6), head + Vector2(-5, -12),
+			head + Vector2(5, -12), head + Vector2(9, -6), head + Vector2(9, 10)])
+		K.body(self, slab, stone, 1.0, 0.8, head.x + 4)
+		draw_line(head + Vector2(0, -6), head + Vector2(0, 4), stone.darkened(0.4), 1.6, true)
+		draw_line(head + Vector2(-4, -2), head + Vector2(4, -2), stone.darkened(0.4), 1.6, true)
+	# A faint soul light hovering over the plot.
+	var glow := rect.position + Vector2(rect.size.x * 0.5, 16)
+	draw_circle(glow, 10.0, Color(t.accent_decoration_color, 0.18))
+	draw_circle(glow, 3.0, t.accent_decoration_color)
+
+
 ## A big rocky outcrop filling a blocked cell: nothing can be placed there.
 func _draw_boulder(cell: Vector2i, t: BattlefieldTheme) -> void:
 	var center := (Vector2(cell) + Vector2(0.5, 0.62)) * cell_size
@@ -568,6 +841,11 @@ func _draw_boulder(cell: Vector2i, t: BattlefieldTheme) -> void:
 		rock = t.path_ground.lightened(0.18)
 	elif t.terrain_style == "wasteland":
 		rock = Color(0.27, 0.26, 0.28)  # basalt
+	elif t.terrain_style == "caves":
+		rock = Color(0.34, 0.31, 0.28)
+	elif t.terrain_style == "swamp":
+		_draw_crypt_stone(cell, t)
+		return
 	var rng := RandomNumberGenerator.new()
 	rng.seed = cell.x * 97 + cell.y * 13 + t.decoration_seed
 	draw_colored_polygon(K.ellipse(center + Vector2(4, 14), Vector2(44, 12), 20), Color(0, 0, 0, 0.3))
@@ -590,8 +868,28 @@ func _draw_boulder(cell: Vector2i, t: BattlefieldTheme) -> void:
 		draw_line(center + Vector2(-4, 6), center + Vector2(10, 12), Color(t.accent_decoration_color, 0.9), 1.6, true)
 	elif t.terrain_style == "hills":
 		draw_circle(center + Vector2(-20, -20), 2.0, t.accent_decoration_color)
+	elif t.terrain_style == "mountains":
+		draw_colored_polygon(K.ellipse(center + Vector2(4, -22), Vector2(22, 6), 14), Color(0.92, 0.94, 0.98))
+	elif t.terrain_style == "caves":
+		_draw_crystal(center + Vector2(-12, -12), t.accent_decoration_color, 0.9)
 	else:
 		draw_line(center + Vector2(-16, -20), center + Vector2(-2, -24), t.decoration_color, 3.0, true)
+
+
+## A toppled crypt and a broken obelisk block a marsh cell.
+func _draw_crypt_stone(cell: Vector2i, t: BattlefieldTheme) -> void:
+	var center := (Vector2(cell) + Vector2(0.5, 0.66)) * cell_size
+	var stone := Color(0.42, 0.42, 0.47)
+	draw_colored_polygon(K.ellipse(center + Vector2(2, 12), Vector2(42, 11), 20), Color(0, 0, 0, 0.3))
+	var tomb := PackedVector2Array([center + Vector2(-34, 10), center + Vector2(-34, -8), center + Vector2(10, -14),
+		center + Vector2(16, 4), center + Vector2(14, 12)])
+	K.body(self, tomb, stone, 1.0, 1.4, center.x + 2)
+	var obelisk := PackedVector2Array([center + Vector2(14, 12), center + Vector2(16, -30), center + Vector2(22, -40),
+		center + Vector2(30, -32), center + Vector2(32, 12)])
+	K.body(self, obelisk, stone.darkened(0.12), 1.0, 1.4, center.x + 26)
+	draw_line(center + Vector2(20, -20), center + Vector2(26, -8), stone.darkened(0.45), 1.6, true)
+	draw_line(center + Vector2(-26, -4), center + Vector2(0, -8), t.decoration_color, 3.0, true)
+	draw_circle(center + Vector2(23, -24), 2.5, t.accent_decoration_color)
 
 
 func _draw_mushroom(pos: Vector2, color: Color, s: float) -> void:

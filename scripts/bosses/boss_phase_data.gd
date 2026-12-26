@@ -27,6 +27,12 @@ extends Resource
 @export var enables_breath: bool = false
 ## From this stage on, the boss also rushes at defenders ahead of it.
 @export var enables_rush: bool = false
+## Starts the boulder throw (see [member BossData.throw_damage]).
+@export var enables_throw: bool = false
+## Starts the burrow under blocking defenders (see [member BossData.burrow_damage]).
+@export var enables_burrow: bool = false
+## Starts raising fallen orcs (see [member BossData.raise_max]).
+@export var enables_raise: bool = false
 
 
 func validate(label: String) -> PackedStringArray:

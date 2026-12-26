@@ -227,10 +227,12 @@ func test_goblins_start_in_the_rust_warrens() -> void:
 	world.campaign = campaign
 	add_child(world)
 	assert_eq(world.get_status(campaign.get_territory(&"rust_warrens")), TerritoryData.Status.CAPTURED)
-	assert_eq(world.get_status(campaign.get_territory(&"forest_edge")), TerritoryData.Status.AVAILABLE)
-	for level in campaign.get_territory(&"forest_edge").levels:
+	assert_eq(world.get_status(campaign.get_territory(&"sulfur_mines")), TerritoryData.Status.AVAILABLE)
+	assert_eq(world.get_status(campaign.get_territory(&"forest_edge")), TerritoryData.Status.LOCKED, "own front first")
+	for level in campaign.get_territory(&"sulfur_mines").levels:
 		progression.complete_level(level, campaign, goblins)
-	assert_eq(progression.get_unlocked_units(goblins).size(), 8, "the forest edge opens every goblin unit")
+	assert_eq(progression.get_unlocked_units(goblins).size(), 8, "the sulphur mines open every goblin unit")
+	assert_eq(world.get_status(campaign.get_territory(&"blood_hills")), TerritoryData.Status.AVAILABLE)
 	world.free()
 	progression.free()
 

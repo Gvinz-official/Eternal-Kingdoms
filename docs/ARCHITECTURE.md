@@ -490,6 +490,24 @@ Cartoon Dark Fantasy: чиби-пропорции, крупные выразит
   возвращаемая ресурсом (`Battle._on_combatant_died`).
 * Компоненты, подписанные на сигналы боя, отписываются в `stop()`.
 
+## 6h. Фронты новых рас и новые атаки боссов
+* `BattlefieldTheme.terrain_style` получил `mountains`, `caves`, `swamp`;
+  `BattlefieldBackground` рисует для них свой задник, декорации, валуны
+  (на болоте — упавший склеп) и вид «плодородных» клеток: рудная жила в
+  горах, могилы на болоте, пшеница в остальных местах. Механика та же —
+  `LevelData.fertile_cells`.
+* `LevelData.fissure_color` — цвет трещин (лава / серный газ);
+  `LavaFissures` берёт его из уровня.
+* `BossData` + `BossPhaseData`: три новые атаки, включаются стадией —
+  бросок валуна в задний ряд (`throw_*`, `enables_throw`), подкоп под
+  блокирующего защитника (`burrow_*`, `enables_burrow`), подъём павших
+  орков (`raise_*`, `enables_raise`; через `CombatManager.combatant_died`
+  и `summon_enemy`, поэтому поднятые орки учитываются в волне).
+* Звук: у юнита в данных `hit_sound` и `place_sound` (`CombatantData`);
+  `BattleAudio` играет их вместо общих. Неизвестный id звука не проходит
+  проверку данных.
+* Уровни фронтов генерирует `tests/tools/generate_levels.py`.
+
 ## 6a. Звук, настройки, анимации интерфейса
 
 * **Звук.** `Synth` (`scripts/audio/synth.gd`) — маленький офлайн-синтезатор:

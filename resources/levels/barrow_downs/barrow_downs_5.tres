@@ -1,0 +1,172 @@
+[gd_resource type="Resource" script_class="LevelData" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/level_data.gd" id="1_level"]
+[ext_resource type="Script" path="res://scripts/core/wave_data.gd" id="2_wave"]
+[ext_resource type="Script" path="res://scripts/core/wave_spawn_entry.gd" id="3_entry"]
+[ext_resource type="Resource" path="res://resources/battlefields/barrow_downs.tres" id="4_theme"]
+[ext_resource type="Script" path="res://scripts/core/unit_data.gd" id="u_script"]
+[ext_resource type="Resource" path="res://resources/enemies/orcs/orc_warrior.tres" id="e_warrior"]
+[ext_resource type="Resource" path="res://resources/enemies/orcs/orc_wolf_rider.tres" id="e_wolf"]
+[ext_resource type="Resource" path="res://resources/enemies/orcs/orc_shieldbearer.tres" id="e_shield"]
+[ext_resource type="Resource" path="res://resources/enemies/orcs/orc_berserker.tres" id="e_berserker"]
+[ext_resource type="Resource" path="res://resources/enemies/orcs/orc_drummer.tres" id="e_drummer"]
+[ext_resource type="Resource" path="res://resources/enemies/orcs/orc_axe_thrower.tres" id="e_axe"]
+[ext_resource type="Resource" path="res://resources/enemies/orcs/orc_shaman.tres" id="e_shaman"]
+[ext_resource type="Resource" path="res://resources/enemies/orcs/orc_brute.tres" id="e_brute"]
+[ext_resource type="Resource" path="res://resources/enemies/orcs/bosses/orc_barrow_reaver.tres" id="e_barrow_reaver"]
+
+[sub_resource type="Resource" id="w1_e1"]
+script = ExtResource("3_entry")
+enemy = ExtResource("e_warrior")
+count = 2
+start_delay = 0.0
+spawn_interval = 9.0
+
+[sub_resource type="Resource" id="w1_e2"]
+script = ExtResource("3_entry")
+enemy = ExtResource("e_wolf")
+count = 1
+start_delay = 18.0
+spawn_interval = 1.0
+
+[sub_resource type="Resource" id="wave_1"]
+script = ExtResource("2_wave")
+delay_before = 25.0
+is_big_wave = false
+entries = Array[ExtResource("3_entry")]([SubResource("w1_e1"), SubResource("w1_e2")])
+
+[sub_resource type="Resource" id="w2_e1"]
+script = ExtResource("3_entry")
+enemy = ExtResource("e_wolf")
+count = 3
+start_delay = 0.0
+spawn_interval = 5.0
+
+[sub_resource type="Resource" id="w2_e2"]
+script = ExtResource("3_entry")
+enemy = ExtResource("e_shield")
+count = 2
+start_delay = 6.0
+spawn_interval = 6.0
+
+[sub_resource type="Resource" id="wave_2"]
+script = ExtResource("2_wave")
+delay_before = 15.0
+is_big_wave = false
+entries = Array[ExtResource("3_entry")]([SubResource("w2_e1"), SubResource("w2_e2")])
+
+[sub_resource type="Resource" id="w3_e1"]
+script = ExtResource("3_entry")
+enemy = ExtResource("e_berserker")
+count = 3
+start_delay = 0.0
+spawn_interval = 4.0
+
+[sub_resource type="Resource" id="w3_e2"]
+script = ExtResource("3_entry")
+enemy = ExtResource("e_drummer")
+count = 1
+start_delay = 4.0
+spawn_interval = 1.0
+
+[sub_resource type="Resource" id="w3_e3"]
+script = ExtResource("3_entry")
+enemy = ExtResource("e_axe")
+count = 2
+start_delay = 6.0
+spawn_interval = 5.0
+
+[sub_resource type="Resource" id="wave_3"]
+script = ExtResource("2_wave")
+delay_before = 12.0
+is_big_wave = false
+entries = Array[ExtResource("3_entry")]([SubResource("w3_e1"), SubResource("w3_e2"), SubResource("w3_e3")])
+
+[sub_resource type="Resource" id="w4_e1"]
+script = ExtResource("3_entry")
+enemy = ExtResource("e_wolf")
+count = 4
+start_delay = 0.0
+spawn_interval = 3.0
+
+[sub_resource type="Resource" id="w4_e2"]
+script = ExtResource("3_entry")
+enemy = ExtResource("e_warrior")
+count = 5
+start_delay = 2.0
+spawn_interval = 2.0
+
+[sub_resource type="Resource" id="w4_e3"]
+script = ExtResource("3_entry")
+enemy = ExtResource("e_shaman")
+count = 2
+start_delay = 6.0
+spawn_interval = 5.0
+
+[sub_resource type="Resource" id="w4_e4"]
+script = ExtResource("3_entry")
+enemy = ExtResource("e_brute")
+count = 1
+start_delay = 9.0
+spawn_interval = 1.0
+
+[sub_resource type="Resource" id="wave_4"]
+script = ExtResource("2_wave")
+delay_before = 15.0
+is_big_wave = true
+entries = Array[ExtResource("3_entry")]([SubResource("w4_e1"), SubResource("w4_e2"), SubResource("w4_e3"), SubResource("w4_e4")])
+
+[sub_resource type="Resource" id="w5_e1"]
+script = ExtResource("3_entry")
+enemy = ExtResource("e_warrior")
+count = 6
+start_delay = 0.0
+spawn_interval = 2.5
+
+[sub_resource type="Resource" id="w5_e2"]
+script = ExtResource("3_entry")
+enemy = ExtResource("e_barrow_reaver")
+count = 1
+start_delay = 6.0
+spawn_interval = 1.0
+lanes = PackedInt32Array(2)
+
+[sub_resource type="Resource" id="w5_e3"]
+script = ExtResource("3_entry")
+enemy = ExtResource("e_wolf")
+count = 3
+start_delay = 10.0
+spawn_interval = 4.0
+
+[sub_resource type="Resource" id="w5_e4"]
+script = ExtResource("3_entry")
+enemy = ExtResource("e_drummer")
+count = 1
+start_delay = 8.0
+spawn_interval = 1.0
+
+[sub_resource type="Resource" id="w5_e5"]
+script = ExtResource("3_entry")
+enemy = ExtResource("e_axe")
+count = 2
+start_delay = 14.0
+spawn_interval = 4.0
+
+[sub_resource type="Resource" id="wave_5"]
+script = ExtResource("2_wave")
+delay_before = 18.0
+is_big_wave = true
+entries = Array[ExtResource("3_entry")]([SubResource("w5_e1"), SubResource("w5_e2"), SubResource("w5_e3"), SubResource("w5_e4"), SubResource("w5_e5")])
+
+[resource]
+script = ExtResource("1_level")
+level_id = &"barrow_downs_5"
+display_name = "LEVEL_BARROW_DOWNS_5"
+battlefield_theme = ExtResource("4_theme")
+waves = Array[ExtResource("2_wave")]([SubResource("wave_1"), SubResource("wave_2"), SubResource("wave_3"), SubResource("wave_4"), SubResource("wave_5")])
+blocked_cells = Array[Vector2i]([Vector2i(7, 1), Vector2i(7, 3)])
+fertile_cells = Array[Vector2i]([Vector2i(0, 0), Vector2i(0, 2), Vector2i(0, 4), Vector2i(1, 1), Vector2i(1, 3)])
+level_type = &"boss"
+reward_gold = 150
+reward_marks = 2
+unlock_units = Array[ExtResource("u_script")]([])

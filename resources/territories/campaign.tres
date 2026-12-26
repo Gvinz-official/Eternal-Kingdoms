@@ -24,6 +24,21 @@
 [ext_resource type="Resource" path="res://resources/levels/border_marches/border_marches_3.tres" id="m3"]
 [ext_resource type="Resource" path="res://resources/levels/border_marches/border_marches_4.tres" id="m4"]
 [ext_resource type="Resource" path="res://resources/levels/border_marches/border_marches_5.tres" id="m5"]
+[ext_resource type="Resource" path="res://resources/levels/stone_pass/stone_pass_1.tres" id="s1"]
+[ext_resource type="Resource" path="res://resources/levels/stone_pass/stone_pass_2.tres" id="s2"]
+[ext_resource type="Resource" path="res://resources/levels/stone_pass/stone_pass_3.tres" id="s3"]
+[ext_resource type="Resource" path="res://resources/levels/stone_pass/stone_pass_4.tres" id="s4"]
+[ext_resource type="Resource" path="res://resources/levels/stone_pass/stone_pass_5.tres" id="s5"]
+[ext_resource type="Resource" path="res://resources/levels/sulfur_mines/sulfur_mines_1.tres" id="g1"]
+[ext_resource type="Resource" path="res://resources/levels/sulfur_mines/sulfur_mines_2.tres" id="g2"]
+[ext_resource type="Resource" path="res://resources/levels/sulfur_mines/sulfur_mines_3.tres" id="g3"]
+[ext_resource type="Resource" path="res://resources/levels/sulfur_mines/sulfur_mines_4.tres" id="g4"]
+[ext_resource type="Resource" path="res://resources/levels/sulfur_mines/sulfur_mines_5.tres" id="g5"]
+[ext_resource type="Resource" path="res://resources/levels/barrow_downs/barrow_downs_1.tres" id="b1"]
+[ext_resource type="Resource" path="res://resources/levels/barrow_downs/barrow_downs_2.tres" id="b2"]
+[ext_resource type="Resource" path="res://resources/levels/barrow_downs/barrow_downs_3.tres" id="b3"]
+[ext_resource type="Resource" path="res://resources/levels/barrow_downs/barrow_downs_4.tres" id="b4"]
+[ext_resource type="Resource" path="res://resources/levels/barrow_downs/barrow_downs_5.tres" id="b5"]
 [sub_resource type="Resource" id="heartwood"]
 script = ExtResource("2_territory")
 territory_id = &"heartwood"
@@ -48,7 +63,7 @@ owner_faction = &"orcs"
 terrain = &"forest"
 difficulty = 1
 levels = Array[ExtResource("3_level")]([ExtResource("l1"), ExtResource("l2"), ExtResource("l3"), ExtResource("l4"), ExtResource("l5")])
-linked_territories = Array[StringName]([&"heartwood", &"blood_hills", &"ironhold", &"rust_warrens", &"dead_bog"])
+linked_territories = Array[StringName]([&"heartwood", &"blood_hills", &"barrow_downs"])
 capture_reward_gold = 200
 capture_reward_marks = 3
 map_position = Vector2(440, 360)
@@ -62,7 +77,7 @@ owner_faction = &"orcs"
 terrain = &"hills"
 difficulty = 2
 levels = Array[ExtResource("3_level")]([ExtResource("h1"), ExtResource("h2"), ExtResource("h3"), ExtResource("h4"), ExtResource("h5")])
-linked_territories = Array[StringName]([&"forest_edge", &"ashen_wastes", &"border_marches"])
+linked_territories = Array[StringName]([&"forest_edge", &"ashen_wastes", &"border_marches", &"stone_pass", &"sulfur_mines"])
 capture_reward_gold = 300
 capture_reward_marks = 4
 map_position = Vector2(700, 250)
@@ -89,7 +104,7 @@ description = "TERRITORY_IRONHOLD_DESC"
 owner_faction = &"dwarves"
 terrain = &"mountains"
 difficulty = 1
-linked_territories = Array[StringName]([&"forest_edge"])
+linked_territories = Array[StringName]([&"stone_pass"])
 capture_reward_gold = 0
 capture_reward_marks = 0
 starts_captured = true
@@ -104,7 +119,7 @@ description = "TERRITORY_RUST_WARRENS_DESC"
 owner_faction = &"goblins"
 terrain = &"caves"
 difficulty = 1
-linked_territories = Array[StringName]([&"forest_edge"])
+linked_territories = Array[StringName]([&"sulfur_mines"])
 capture_reward_gold = 0
 capture_reward_marks = 0
 starts_captured = true
@@ -119,7 +134,7 @@ description = "TERRITORY_DEAD_BOG_DESC"
 owner_faction = &"undead"
 terrain = &"swamp"
 difficulty = 1
-linked_territories = Array[StringName]([&"forest_edge"])
+linked_territories = Array[StringName]([&"barrow_downs"])
 capture_reward_gold = 0
 capture_reward_marks = 0
 starts_captured = true
@@ -155,6 +170,48 @@ capture_reward_gold = 200
 capture_reward_marks = 3
 map_position = Vector2(790, 560)
 
+[sub_resource type="Resource" id="stone_pass"]
+script = ExtResource("2_territory")
+territory_id = &"stone_pass"
+display_name = "TERRITORY_STONE_PASS_NAME"
+description = "TERRITORY_STONE_PASS_DESC"
+owner_faction = &"orcs"
+terrain = &"mountains"
+difficulty = 1
+levels = Array[ExtResource("3_level")]([ExtResource("s1"), ExtResource("s2"), ExtResource("s3"), ExtResource("s4"), ExtResource("s5")])
+linked_territories = Array[StringName]([&"ironhold", &"blood_hills"])
+capture_reward_gold = 200
+capture_reward_marks = 3
+map_position = Vector2(570, 120)
+
+[sub_resource type="Resource" id="sulfur_mines"]
+script = ExtResource("2_territory")
+territory_id = &"sulfur_mines"
+display_name = "TERRITORY_SULFUR_MINES_NAME"
+description = "TERRITORY_SULFUR_MINES_DESC"
+owner_faction = &"orcs"
+terrain = &"caves"
+difficulty = 1
+levels = Array[ExtResource("3_level")]([ExtResource("g1"), ExtResource("g2"), ExtResource("g3"), ExtResource("g4"), ExtResource("g5")])
+linked_territories = Array[StringName]([&"rust_warrens", &"blood_hills"])
+capture_reward_gold = 200
+capture_reward_marks = 3
+map_position = Vector2(850, 400)
+
+[sub_resource type="Resource" id="barrow_downs"]
+script = ExtResource("2_territory")
+territory_id = &"barrow_downs"
+display_name = "TERRITORY_BARROW_DOWNS_NAME"
+description = "TERRITORY_BARROW_DOWNS_DESC"
+owner_faction = &"orcs"
+terrain = &"swamp"
+difficulty = 1
+levels = Array[ExtResource("3_level")]([ExtResource("b1"), ExtResource("b2"), ExtResource("b3"), ExtResource("b4"), ExtResource("b5")])
+linked_territories = Array[StringName]([&"dead_bog", &"forest_edge"])
+capture_reward_gold = 200
+capture_reward_marks = 3
+map_position = Vector2(480, 560)
+
 [resource]
 script = ExtResource("1_campaign")
-territories = Array[ExtResource("2_territory")]([SubResource("heartwood"), SubResource("forest_edge"), SubResource("blood_hills"), SubResource("ashen_wastes"), SubResource("crown_vale"), SubResource("border_marches"), SubResource("ironhold"), SubResource("rust_warrens"), SubResource("dead_bog")])
+territories = Array[ExtResource("2_territory")]([SubResource("heartwood"), SubResource("forest_edge"), SubResource("blood_hills"), SubResource("ashen_wastes"), SubResource("crown_vale"), SubResource("border_marches"), SubResource("ironhold"), SubResource("rust_warrens"), SubResource("dead_bog"), SubResource("stone_pass"), SubResource("sulfur_mines"), SubResource("barrow_downs")])

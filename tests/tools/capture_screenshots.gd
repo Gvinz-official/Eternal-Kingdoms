@@ -6,7 +6,8 @@ extends SceneTree
 ## -- --scenario=campaign renders the Stage 6 campaign screens;
 ## -- --scenario=hills renders the Blood Hills territory (field, boss, map);
 ## -- --scenario=wastes renders the Ashen Wastes territory;
-## -- --scenario=humans renders the Humans faction (battle, cards, upgrades).
+## -- --scenario=humans renders the Humans faction (battle, cards, upgrades);
+## -- --scenario=fronts renders the dwarf, goblin and undead fronts and bosses.
 ## Output: res://tests/output/screenshots/ (git-ignored).
 ## Autoloads are reached through the tree: their global names are not yet
 ## available when a -s script is compiled, so game classes stay untyped here.
@@ -32,6 +33,7 @@ func _run() -> void:
 	var dwarves_only := false
 	var goblins_only := false
 	var undead_only := false
+	var fronts_only := false
 	for arg in OS.get_cmdline_user_args():
 		if arg == "--scenario=campaign":
 			campaign_only = true
@@ -51,6 +53,8 @@ func _run() -> void:
 			goblins_only = true
 		if arg == "--scenario=undead":
 			undead_only = true
+		if arg == "--scenario=fronts":
+			fronts_only = true
 		if arg.begins_with("--size="):
 			var parts := arg.trim_prefix("--size=").split("x")
 			size = Vector2i(int(parts[0]), int(parts[1]))
@@ -61,6 +65,11 @@ func _run() -> void:
 	root.get_node("ProgressionManager").reset_progress()
 	if undead_only:
 		await _undead(suffix)
+		await root.get_node("AudioManager").shutdown()
+		quit()
+		return
+	if fronts_only:
+		await _fronts(suffix)
 		await root.get_node("AudioManager").shutdown()
 		quit()
 		return
@@ -704,3 +713,52 @@ func _faction_shots(suffix: String, faction_id: StringName, home_id: StringName,
 	root.add_child(screen)
 	await _save("%s_upgrades%s.png" % [prefix, suffix])
 	screen.free()
+
+
+## Each new race's first front: its battlefield mid-fight with the boss and
+## the territory on the campaign map.
+func _fronts(suffix: String) -> void:
+	var progression := root.get_node("ProgressionManager")
+	var world := root.get_node("WorldMapManager")
+	root.get_node("GameManager").set_locale("ru")
+	var o = load("res://resources/factions/orcs.tres")
+	var fronts := [
+		[&"dwarves", &"stone_pass", &"orc_rockbreaker", 2, {Vector2i(0, 1): &"miner", Vector2i(1, 1): &"thunderer",
+			Vector2i(0, 3): &"prospector", Vector2i(1, 3): &"dwarf_cannon", Vector2i(2, 2): &"runesmith",
+			Vector2i(1, 2): &"thunderer", Vector2i(4, 2): &"ironbreaker", Vector2i(2, 0): &"flamethrower",
+			Vector2i(1, 4): &"thunderer"}],
+		[&"goblins", &"sulfur_mines", &"orc_fume_master", 1, {Vector2i(0, 0): &"scavenger", Vector2i(1, 0): &"slinger",
+			Vector2i(0, 1): &"tinker", Vector2i(1, 1): &"alchemist", Vector2i(3, 1): &"junk_wall",
+			Vector2i(0, 2): &"scavenger", Vector2i(1, 2): &"slinger", Vector2i(3, 3): &"spike_pit",
+			Vector2i(0, 4): &"slinger", Vector2i(1, 3): &"alchemist"}],
+		[&"undead", &"barrow_downs", &"orc_barrow_reaver", 2, {Vector2i(0, 0): &"gravedigger", Vector2i(1, 0): &"skeleton_archer",
+			Vector2i(1, 1): &"lich", Vector2i(2, 1): &"banshee", Vector2i(0, 2): &"gravedigger",
+			Vector2i(1, 2): &"necromancer", Vector2i(3, 2): &"bone_golem", Vector2i(1, 3): &"skeleton_archer",
+			Vector2i(0, 4): &"gravedigger", Vector2i(2, 4): &"ghoul"}],
+	]
+	for front in fronts:
+		progression.set_faction(front[0])
+		root.get_node("FactionManager").select_faction(front[0])
+		var territory = world.get_territory(front[1])
+		var battle = load("res://scenes/battle/battle.tscn").instantiate()
+		battle.level = territory.levels[front[3]]
+		battle.auto_start_waves = false
+		root.add_child(battle)
+		await process_frame
+		for cell in front[4]:
+			if not battle.grid.is_blocked(cell):
+				battle.units.place_unit(battle.faction.get_unit(front[4][cell]), cell)
+		var boss = battle.enemies.spawn_enemy(o.get_enemy(front[2]), 2)
+		boss.global_position.x = battle.grid.to_global(Vector2(7.4 * battle.grid.cell_size.x, 0)).x
+		for pair in [[&"orc_warrior", 0, 6.6], [&"orc_shieldbearer", 4, 5.8], [&"orc_berserker", 3, 7.6]]:
+			var e = battle.enemies.spawn_enemy(o.get_enemy(pair[0]), pair[1])
+			e.global_position.x = battle.grid.to_global(Vector2((pair[2] + 0.5) * battle.grid.cell_size.x, 0)).x
+		await create_timer(2.5).timeout
+		await _save("%s_battle%s.png" % [front[1], suffix], 2)
+		battle.free()
+		var screen: Control = load("res://scenes/world_map/world_map.tscn").instantiate()
+		root.add_child(screen)
+		await process_frame
+		screen.select_territory(territory)
+		await _save("%s_map%s.png" % [front[1], suffix])
+		screen.free()

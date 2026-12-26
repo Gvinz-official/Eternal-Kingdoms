@@ -1,0 +1,57 @@
+[gd_resource type="Resource" script_class="BossData" format=3]
+
+[ext_resource type="Script" path="res://scripts/bosses/boss_data.gd" id="1_boss_data"]
+[ext_resource type="PackedScene" path="res://scenes/bosses/orc_rockbreaker.tscn" id="2_scene"]
+[ext_resource type="Script" path="res://scripts/bosses/boss_phase_data.gd" id="3_phase"]
+[ext_resource type="Resource" path="res://resources/enemies/orcs/orc_shieldbearer.tres" id="4_shield"]
+[ext_resource type="Resource" path="res://resources/enemies/orcs/orc_brute.tres" id="5_brute"]
+[ext_resource type="Resource" path="res://resources/effects/chieftain_rage.tres" id="6_rage"]
+[ext_resource type="Resource" path="res://resources/effects/war_cry.tres" id="7_cry"]
+[ext_resource type="Resource" path="res://resources/effects/slam_stun.tres" id="8_stun"]
+
+[sub_resource type="Resource" id="phase_1"]
+script = ExtResource("3_phase")
+health_threshold = 0.75
+announcement = "BOSS_PHASE_ROCK_THROW"
+reinforcement = ExtResource("4_shield")
+reinforcement_count = 2
+enables_throw = true
+
+[sub_resource type="Resource" id="phase_2"]
+script = ExtResource("3_phase")
+health_threshold = 0.4
+announcement = "BOSS_PHASE_ROCK_RAGE"
+reinforcement = ExtResource("5_brute")
+reinforcement_count = 1
+self_effect = ExtResource("6_rage")
+war_cry_effect = ExtResource("7_cry")
+
+[resource]
+script = ExtResource("1_boss_data")
+enemy_id = &"orc_rockbreaker"
+display_name = "ENEMY_ORC_ROCKBREAKER_NAME"
+description = "ENEMY_ORC_ROCKBREAKER_DESC"
+health = 4400.0
+damage = 100.0
+attack_speed = 0.55
+attack_range = 0.3
+armor = 45.0
+magic_resist = 10.0
+crit_chance = 0.1
+crit_multiplier = 1.5
+placeholder_tint = Color(0.4, 0.36, 0.3, 1.0)
+placeholder_accent = Color(0.95, 0.6, 0.25, 1.0)
+move_speed = 0.11
+attack_type = &"melee"
+reward = 300
+special_ability = &"boss_stages"
+placeholder_scale = 1.8
+throw_damage = 90.0
+throw_interval = 8.0
+throw_effect = ExtResource("8_stun")
+character_scene = ExtResource("2_scene")
+placeholder_style = &"orc_rockbreaker"
+phases = Array[ExtResource("3_phase")]([SubResource("phase_1"), SubResource("phase_2")])
+slam_damage = 0.0
+last_defense_damage_ratio = 0.3
+last_defense_knockback_cells = 2.5

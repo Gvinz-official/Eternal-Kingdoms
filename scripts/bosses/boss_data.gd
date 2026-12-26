@@ -56,6 +56,35 @@ extends EnemyData
 ## Applied to the defender hit (stun).
 @export var rush_effect: StatusEffectData
 
+@export_group("Boulder throw")
+## Hurls a boulder at the rearmost defender of its lane (economy and
+## artillery in the back rows are not safe).
+@export var throw_damage: float = 0.0
+@export var throw_interval: float = 9.0
+@export var throw_effect: StatusEffectData
+
+@export_group("Burrow")
+## When a defender blocks it, digs under and comes up [member burrow_cells]
+## behind it, hurting the defenders around the exit.
+@export var burrow_damage: float = 0.0
+@export var burrow_interval: float = 12.0
+@export var burrow_cells: float = 1.6
+## Never comes up closer than this to the base (cells from the left edge).
+@export var burrow_min_column: float = 2.0
+@export var burrow_effect: StatusEffectData
+## Put on the boss itself when it comes up (dazed by the dig): the
+## defenders' chance to strike back.
+@export var burrow_recovery: StatusEffectData
+
+@export_group("Raise fallen")
+## Orcs that fall within [member raise_radius_cells] of the boss rise again
+## (at a share of their health), at most [member raise_max] per fight and
+## one per [member raise_cooldown] seconds. Bosses never rise.
+@export_range(0, 20) var raise_max: int = 0
+@export var raise_radius_cells: float = 3.0
+@export_range(0.05, 1.0) var raise_health_ratio: float = 0.5
+@export var raise_cooldown: float = 2.0
+
 @export_group("Last defence")
 ## Share of maximum health a last defence takes away (instead of a kill).
 @export_range(0.0, 1.0) var last_defense_damage_ratio: float = 0.3
@@ -107,6 +136,23 @@ func validate() -> PackedStringArray:
 		errors.append("%s: rush values are invalid" % label)
 	if rush_effect != null:
 		errors.append_array(rush_effect.validate(label))
+	var uses_throw := false
+	var uses_burrow := false
+	var uses_raise := false
+	for phase in phases:
+		if phase != null:
+			uses_throw = uses_throw or phase.enables_throw
+			uses_burrow = uses_burrow or phase.enables_burrow
+			uses_raise = uses_raise or phase.enables_raise
+	if uses_throw and (throw_damage <= 0.0 or throw_interval <= 0.0):
+		errors.append("%s: boulder throw values are invalid" % label)
+	if uses_burrow and (burrow_damage <= 0.0 or burrow_interval <= 0.0 or burrow_cells <= 0.0):
+		errors.append("%s: burrow values are invalid" % label)
+	if uses_raise and (raise_max <= 0 or raise_radius_cells <= 0.0 or raise_cooldown < 0.0):
+		errors.append("%s: raise values are invalid" % label)
+	for effect in [throw_effect, burrow_effect, burrow_recovery]:
+		if effect != null:
+			errors.append_array((effect as StatusEffectData).validate(label))
 	if uses_slam and slam_damage <= 0.0:
 		errors.append("%s: a phase enables the slam but slam_damage is 0" % label)
 	if rain_effect != null:

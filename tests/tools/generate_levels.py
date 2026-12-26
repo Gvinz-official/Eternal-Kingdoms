@@ -1,5 +1,6 @@
 # Generates resources/levels/<territory>/<territory>_N.tres from compact tables
-# (Border Marches, Blood Hills and Ashen Wastes; the Forest Edge levels are edited by hand).
+# (Border Marches, Blood Hills, Ashen Wastes and the fronts of the dwarves, goblins
+# and undead; the Forest Edge levels are edited by hand).
 # Run from anywhere: python3 tests/tools/generate_levels.py
 # Edit a table (waves, rocks, fissures, rewards), regenerate, then run the
 # tests and tests/tools/balance_report.gd -- --territory=<territory>.
@@ -9,7 +10,8 @@ ENEMIES = {
     "warrior": "orc_warrior", "shield": "orc_shieldbearer", "wolf": "orc_wolf_rider",
     "axe": "orc_axe_thrower", "berserker": "orc_berserker", "shaman": "orc_shaman",
     "drummer": "orc_drummer", "brute": "orc_brute", "warlock": "bosses/orc_blood_warlock",
-    "forge_lord": "bosses/orc_forge_lord", "pack_warlord": "bosses/orc_pack_warlord",
+    "forge_lord": "bosses/orc_forge_lord", "pack_warlord": "bosses/orc_pack_warlord", "rockbreaker": "bosses/orc_rockbreaker",
+    "fume_master": "bosses/orc_fume_master", "barrow_reaver": "bosses/orc_barrow_reaver",
 }
 # wave = (delay_before, big, [(enemy, count, start, interval, lanes?)])
 BLOOD_HILLS = {
@@ -129,11 +131,140 @@ BORDER_MARCHES = {
         (18, True, [("warrior", 6, 0, 2.5), ("pack_warlord", 1, 6, 1, [2]), ("wolf", 3, 10, 4), ("drummer", 1, 8, 1), ("axe", 2, 14, 4)]),
     ]),
 }
+# Stone Pass: the dwarves' first front, a narrow mountain pass. Boulders
+# block cells; rich ore veins (fertile cells) make miners dig more.
+STONE_PASS = {
+    1: dict(type="normal", gold=50, marks=0, rocks=[(5, 0), (5, 4)], fertile=[(0, 1), (0, 3)], unlocks=["dwarves/ironbreaker"], waves=[
+        (20, False, [("warrior", 2, 0, 10)]),
+        (12, False, [("warrior", 3, 0, 7), ("shield", 1, 10, 1)]),
+        (12, False, [("warrior", 4, 0, 5), ("axe", 1, 8, 1)]),
+        (15, True, [("warrior", 6, 0, 2.5), ("shield", 2, 4, 4), ("axe", 1, 6, 1)]),
+        (15, True, [("warrior", 8, 0, 2.0), ("shield", 2, 3, 4), ("axe", 2, 5, 3)]),
+    ]),
+    2: dict(type="normal", gold=60, marks=0, rocks=[(4, 1), (6, 3), (3, 4)], fertile=[(0, 0), (0, 2), (1, 4)], unlocks=["dwarves/engineer"], waves=[
+        (20, False, [("warrior", 3, 0, 8)]),
+        (12, False, [("shield", 2, 0, 6), ("warrior", 2, 4, 6)]),
+        (12, False, [("shield", 2, 0, 6), ("axe", 2, 4, 5), ("wolf", 1, 10, 1)]),
+        (15, True, [("warrior", 5, 0, 2), ("shield", 3, 3, 3), ("axe", 2, 2, 5)]),
+        (15, True, [("warrior", 6, 0, 2), ("shield", 3, 4, 3), ("wolf", 2, 3, 4), ("axe", 2, 8, 4)]),
+    ]),
+    3: dict(type="challenge", gold=80, marks=1, rocks=[(3, 0), (3, 2), (3, 4), (7, 1)], fertile=[(0, 1), (0, 3), (1, 2)],
+        unlocks=["dwarves/runesmith", "dwarves/flamethrower"], waves=[
+        (25, False, [("warrior", 3, 0, 6), ("drummer", 1, 10, 1)]),
+        (12, False, [("shield", 3, 0, 4), ("berserker", 2, 4, 6)]),
+        (12, False, [("brute", 1, 0, 1), ("warrior", 3, 3, 4), ("axe", 2, 8, 5)]),
+        (15, True, [("shield", 4, 0, 2.5), ("warrior", 5, 2, 2), ("drummer", 1, 4, 1), ("shaman", 2, 6, 5)]),
+        (15, True, [("warrior", 7, 0, 1.8), ("brute", 2, 3, 7), ("berserker", 3, 5, 3), ("drummer", 2, 4, 6), ("axe", 2, 8, 4)]),
+    ]),
+    4: dict(type="assault", gold=100, marks=1, rocks=[(5, 1), (5, 3)], fertile=[(0, 0), (0, 4), (1, 2)],
+        unlocks=["dwarves/dwarf_cannon"], waves=[
+        (25, False, [("warrior", 3, 0, 7), ("shield", 2, 10, 5)]),
+        (12, False, [("brute", 1, 0, 1), ("shield", 2, 4, 5)]),
+        (12, True, [("warrior", 6, 0, 2.5), ("shield", 3, 2, 3), ("drummer", 1, 4, 1), ("axe", 2, 6, 5)]),
+        (15, True, [("warrior", 6, 0, 2), ("brute", 2, 4, 8), ("wolf", 3, 6, 3), ("shaman", 2, 6, 5)]),
+        (15, True, [("warrior", 8, 0, 1.5), ("shield", 4, 2, 3), ("brute", 2, 5, 7), ("drummer", 2, 4, 6), ("wolf", 3, 3, 4)]),
+    ]),
+    5: dict(type="boss", gold=150, marks=2, rocks=[(6, 0), (6, 4)], fertile=[(0, 0), (0, 2), (0, 4), (1, 1), (1, 3)], unlocks=[], waves=[
+        (25, False, [("warrior", 2, 0, 9), ("shield", 1, 18, 1)]),
+        (15, False, [("wolf", 3, 0, 5), ("shield", 2, 6, 6)]),
+        (12, False, [("berserker", 3, 0, 4), ("drummer", 1, 4, 1), ("axe", 2, 6, 5)]),
+        (15, True, [("wolf", 4, 0, 3), ("warrior", 5, 2, 2), ("shaman", 2, 6, 5), ("brute", 1, 9, 1)]),
+        (18, True, [("warrior", 6, 0, 2.5), ("rockbreaker", 1, 6, 1, [2]), ("wolf", 3, 10, 4), ("drummer", 1, 8, 1), ("axe", 2, 14, 4)]),
+    ]),
+}
+
+# Sulphur Mines: the goblins' first front, tunnels under the hills. Sulphur
+# vents (fissures) spew acid gas that burns both sides.
+SULFUR_MINES = {
+    1: dict(type="normal", gold=50, marks=0, rocks=[(6, 2)], fissures=[(4, 1), (4, 3)], unlocks=["goblins/junk_wall"], waves=[
+        (20, False, [("warrior", 2, 0, 10)]),
+        (12, False, [("warrior", 3, 0, 7), ("wolf", 1, 10, 1)]),
+        (12, False, [("warrior", 4, 0, 5), ("shield", 1, 8, 1)]),
+        (15, True, [("warrior", 6, 0, 2.5), ("wolf", 2, 6, 4), ("shield", 1, 4, 1)]),
+        (15, True, [("warrior", 8, 0, 2.0), ("wolf", 3, 5, 3), ("shield", 2, 3, 4)]),
+    ]),
+    2: dict(type="normal", gold=60, marks=0, rocks=[(3, 0)], fissures=[(5, 0), (3, 2), (5, 4)], unlocks=["goblins/spike_pit"], waves=[
+        (20, False, [("warrior", 3, 0, 8)]),
+        (12, False, [("wolf", 3, 0, 5), ("warrior", 2, 4, 6)]),
+        (12, False, [("berserker", 2, 0, 6), ("wolf", 2, 4, 5), ("axe", 1, 10, 1)]),
+        (15, True, [("warrior", 5, 0, 2), ("wolf", 4, 3, 3), ("berserker", 2, 2, 5)]),
+        (15, True, [("warrior", 6, 0, 2), ("wolf", 4, 4, 2.5), ("shield", 2, 3, 4), ("axe", 2, 8, 4)]),
+    ]),
+    3: dict(type="challenge", gold=80, marks=1, rocks=[(7, 0), (7, 4)], fissures=[(2, 1), (2, 3), (5, 2)],
+        unlocks=["goblins/alchemist", "goblins/tinker"], waves=[
+        (25, False, [("warrior", 3, 0, 6), ("shaman", 1, 10, 1)]),
+        (12, False, [("berserker", 3, 0, 4), ("wolf", 2, 4, 6)]),
+        (12, False, [("shield", 3, 0, 4), ("berserker", 2, 4, 5), ("drummer", 1, 6, 1), ("axe", 2, 8, 5)]),
+        (15, True, [("wolf", 4, 0, 2.5), ("warrior", 5, 2, 2), ("drummer", 1, 4, 1), ("shaman", 2, 6, 5)]),
+        (15, True, [("warrior", 7, 0, 1.8), ("berserker", 4, 3, 2.5), ("wolf", 3, 5, 3), ("drummer", 2, 4, 6), ("axe", 2, 8, 4)]),
+    ]),
+    4: dict(type="assault", gold=100, marks=1, rocks=[(4, 2)], fissures=[(3, 0), (3, 4), (6, 2)],
+        unlocks=["goblins/powder_keg"], waves=[
+        (25, False, [("warrior", 3, 0, 7), ("shield", 1, 12, 1)]),
+        (12, False, [("shield", 3, 0, 5), ("brute", 1, 8, 1)]),
+        (12, True, [("berserker", 4, 0, 2.5), ("warrior", 4, 2, 3), ("drummer", 1, 4, 1), ("axe", 2, 6, 5)]),
+        (15, True, [("warrior", 6, 0, 2), ("brute", 2, 4, 8), ("wolf", 4, 6, 3), ("shaman", 2, 6, 5)]),
+        (15, True, [("warrior", 8, 0, 1.5), ("berserker", 4, 3, 2.5), ("brute", 2, 5, 7), ("drummer", 2, 4, 6), ("shield", 3, 2, 4)]),
+    ]),
+    5: dict(type="boss", gold=150, marks=2, rocks=[], fissures=[(4, 0), (4, 4), (6, 2)], unlocks=[], waves=[
+        (25, False, [("warrior", 2, 0, 9), ("axe", 1, 18, 1)]),
+        (15, False, [("shield", 2, 0, 6), ("shaman", 1, 6, 1), ("warrior", 2, 8, 5)]),
+        (12, False, [("berserker", 3, 0, 4), ("drummer", 1, 4, 1), ("axe", 2, 6, 5)]),
+        (15, True, [("brute", 1, 0, 1), ("warrior", 5, 2, 2), ("shaman", 2, 6, 5), ("wolf", 2, 9, 3)]),
+        (18, True, [("warrior", 6, 0, 2.5), ("fume_master", 1, 6, 1, [2]), ("shield", 2, 10, 4), ("drummer", 1, 8, 1), ("axe", 2, 14, 4)]),
+    ]),
+}
+
+# Barrow Downs: the undead's first front, a marsh of old burial mounds.
+# Graves (fertile cells) yield more souls; toppled crypts block cells.
+BARROW_DOWNS = {
+    1: dict(type="normal", gold=50, marks=0, rocks=[(6, 1)], fertile=[(0, 1), (0, 3)], unlocks=["undead/ghoul"], waves=[
+        (20, False, [("warrior", 2, 0, 10)]),
+        (12, False, [("warrior", 3, 0, 7), ("wolf", 1, 10, 1)]),
+        (12, False, [("warrior", 4, 0, 5), ("shield", 1, 8, 1)]),
+        (15, True, [("warrior", 6, 0, 2.5), ("wolf", 2, 6, 4), ("shield", 1, 4, 1)]),
+        (15, True, [("warrior", 8, 0, 2.0), ("wolf", 3, 5, 3), ("shield", 2, 3, 4)]),
+    ]),
+    2: dict(type="normal", gold=60, marks=0, rocks=[(5, 3)], fertile=[(0, 0), (1, 2), (0, 4)], unlocks=["undead/banshee"], waves=[
+        (20, False, [("warrior", 3, 0, 8)]),
+        (12, False, [("shield", 2, 0, 6), ("warrior", 2, 4, 6)]),
+        (12, False, [("shield", 2, 0, 6), ("wolf", 2, 4, 5), ("axe", 1, 10, 1)]),
+        (15, True, [("warrior", 5, 0, 2), ("wolf", 3, 3, 3), ("shield", 2, 2, 5)]),
+        (15, True, [("warrior", 6, 0, 2), ("wolf", 4, 4, 2.5), ("shield", 3, 3, 4), ("axe", 2, 8, 4)]),
+    ]),
+    3: dict(type="challenge", gold=80, marks=1, rocks=[(4, 0), (4, 4), (7, 2)], fertile=[(0, 2), (1, 0), (1, 4), (2, 2)],
+        unlocks=["undead/necromancer", "undead/bone_golem"], waves=[
+        (25, False, [("warrior", 3, 0, 6), ("shaman", 1, 10, 1)]),
+        (12, False, [("berserker", 3, 0, 4), ("shield", 2, 4, 6)]),
+        (12, False, [("shield", 3, 0, 4), ("wolf", 2, 4, 5), ("drummer", 1, 6, 1), ("axe", 2, 8, 5)]),
+        (15, True, [("wolf", 4, 0, 2.5), ("warrior", 5, 2, 2), ("drummer", 1, 4, 1), ("shaman", 2, 6, 5)]),
+        (15, True, [("warrior", 7, 0, 1.8), ("wolf", 4, 3, 2.5), ("berserker", 3, 5, 3), ("drummer", 2, 4, 6), ("axe", 2, 8, 4)]),
+    ]),
+    4: dict(type="assault", gold=100, marks=1, rocks=[(5, 1), (3, 3)], fertile=[(0, 1), (0, 3), (2, 0), (2, 4)],
+        unlocks=["undead/lich"], waves=[
+        (25, False, [("warrior", 3, 0, 7), ("wolf", 2, 10, 5)]),
+        (12, False, [("shield", 3, 0, 5), ("brute", 1, 8, 1)]),
+        (12, True, [("wolf", 4, 0, 2.5), ("warrior", 4, 2, 3), ("drummer", 1, 4, 1), ("axe", 2, 6, 5)]),
+        (15, True, [("warrior", 6, 0, 2), ("brute", 2, 4, 8), ("wolf", 3, 6, 3), ("shaman", 2, 6, 5)]),
+        (15, True, [("warrior", 8, 0, 1.5), ("wolf", 5, 3, 2), ("brute", 2, 5, 7), ("drummer", 2, 4, 6), ("shield", 3, 2, 4)]),
+    ]),
+    5: dict(type="boss", gold=150, marks=2, rocks=[(7, 1), (7, 3)], fertile=[(0, 0), (0, 2), (0, 4), (1, 1), (1, 3)], unlocks=[], waves=[
+        (25, False, [("warrior", 2, 0, 9), ("wolf", 1, 18, 1)]),
+        (15, False, [("wolf", 3, 0, 5), ("shield", 2, 6, 6)]),
+        (12, False, [("berserker", 3, 0, 4), ("drummer", 1, 4, 1), ("axe", 2, 6, 5)]),
+        (15, True, [("wolf", 4, 0, 3), ("warrior", 5, 2, 2), ("shaman", 2, 6, 5), ("brute", 1, 9, 1)]),
+        (18, True, [("warrior", 6, 0, 2.5), ("barrow_reaver", 1, 6, 1, [2]), ("wolf", 3, 10, 4), ("drummer", 1, 8, 1), ("axe", 2, 14, 4)]),
+    ]),
+}
 TERRITORIES = {
     "border_marches": dict(levels=BORDER_MARCHES, theme="border_marches"),
     "blood_hills": dict(levels=BLOOD_HILLS, theme="blood_hills"),
     "ashen_wastes": dict(levels=ASHEN_WASTES, theme="ashen_wastes", fissure_interval=14.0,
         fissure_warning=1.5, fissure_damage=60.0, fissure_effect="burning"),
+    "stone_pass": dict(levels=STONE_PASS, theme="stone_pass"),
+    "sulfur_mines": dict(levels=SULFUR_MINES, theme="sulfur_mines", fissure_interval=16.0,
+        fissure_warning=1.8, fissure_damage=40.0, fissure_effect="acid", fissure_color=(0.62, 0.95, 0.25)),
+    "barrow_downs": dict(levels=BARROW_DOWNS, theme="barrow_downs"),
 }
 
 
@@ -182,8 +313,12 @@ def write(territory, n, spec):
         out += ["fissure_cells = Array[Vector2i]([%s])" % ", ".join("Vector2i(%d, %d)" % c for c in spec["fissures"]),
             "fissure_interval = %s" % info["fissure_interval"], "fissure_warning = %s" % info["fissure_warning"],
             "fissure_damage = %s" % info["fissure_damage"], 'fissure_effect = ExtResource("5_fissure_effect")']
+        if "fissure_color" in info:
+            out.append("fissure_color = Color(%s, %s, %s, 1)" % info["fissure_color"])
     if spec.get("fertile"):
         out.append("fertile_cells = Array[Vector2i]([%s])" % ", ".join("Vector2i(%d, %d)" % c for c in spec["fertile"]))
+        if "fertile_bonus" in info:
+            out.append("fertile_bonus = %s" % info["fertile_bonus"])
     out += [
         'level_type = &"%s"' % spec["type"], "reward_gold = %d" % spec["gold"], "reward_marks = %d" % spec["marks"],
         'unlock_units = Array[ExtResource("u_script")]([%s])' % ", ".join(

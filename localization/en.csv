@@ -355,3 +355,36 @@ UPGRADE_RESTLESS_WISPS,Restless Wisps
 UPGRADE_CROW_MESSENGERS,Crow Messengers
 UPGRADE_COUNCIL_OF_BONES,Council of Bones
 UPGRADE_DEEPER_CURSE,Deeper Curse
+TERRITORY_STONE_PASS_NAME,Stone Pass
+TERRITORY_STONE_PASS_DESC,"The orcs hold the mountain pass below Ironhold. Boulders choke the road, and rich ore veins make miners dig faster."
+TERRITORY_SULFUR_MINES_NAME,Sulphur Mines
+TERRITORY_SULFUR_MINES_DESC,"Old tunnels taken by the orcs. Sulphur vents spew acid gas that burns everyone standing on them."
+TERRITORY_BARROW_DOWNS_NAME,Barrow Downs
+TERRITORY_BARROW_DOWNS_DESC,"A marsh of ancient burial mounds. On the old graves, gravediggers gather more souls."
+LEVEL_STONE_PASS_1,Foot of the Pass
+LEVEL_STONE_PASS_2,Rockfall Road
+LEVEL_STONE_PASS_3,The Narrows
+LEVEL_STONE_PASS_4,The Ore Gate
+LEVEL_STONE_PASS_5,The Rockbreaker
+LEVEL_SULFUR_MINES_1,Collapsed Shaft
+LEVEL_SULFUR_MINES_2,Yellow Fumes
+LEVEL_SULFUR_MINES_3,The Gas Galleries
+LEVEL_SULFUR_MINES_4,Storming the Lift
+LEVEL_SULFUR_MINES_5,The Fume Pit
+LEVEL_BARROW_DOWNS_1,Mist over the Mounds
+LEVEL_BARROW_DOWNS_2,The Sunken Crypt
+LEVEL_BARROW_DOWNS_3,Field of Graves
+LEVEL_BARROW_DOWNS_4,Storming the Barrow Hill
+LEVEL_BARROW_DOWNS_5,The Reaver of the Barrows
+ENEMY_ORC_ROCKBREAKER_NAME,Orc Rockbreaker
+ENEMY_ORC_ROCKBREAKER_DESC,"A hulking orc in stone armour. Hurls boulders at the rearmost defender of his lane and stuns it, calls shieldbearers and a brute."
+BOSS_PHASE_ROCK_THROW,The Rockbreaker starts hurling boulders!
+BOSS_PHASE_ROCK_RAGE,The Rockbreaker smashes everything in his rage!
+ENEMY_ORC_FUME_MASTER_NAME,Fume Master
+ENEMY_ORC_FUME_MASTER_DESC,"A mad brewer of sulphur gas. Digs under the defender that blocks him and bursts out behind it in a cloud of acid."
+BOSS_PHASE_BURROW,The Fume Master starts digging!
+BOSS_PHASE_FUMES,The Fume Master unleashes his fumes!
+ENEMY_ORC_BARROW_REAVER_NAME,Barrow Reaver
+ENEMY_ORC_BARROW_REAVER_DESC,"A grave-robbing orc shaman in a stag skull. Orcs that fall near him rise again, and his howl drives the horde on."
+BOSS_PHASE_RAISE,The Reaver raises the fallen orcs!
+BOSS_PHASE_GRAVE_HOWL,The Reaver howls over the graves!

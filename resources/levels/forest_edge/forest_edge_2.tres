@@ -10,9 +10,6 @@
 [ext_resource type="Resource" path="res://resources/enemies/orcs/orc_wolf_rider.tres" id="e_wolf"]
 [ext_resource type="Resource" path="res://resources/enemies/orcs/orc_shieldbearer.tres" id="e_shield"]
 
-[ext_resource type="Resource" path="res://resources/units/dwarves/engineer.tres" id="d_engineer"]
-[ext_resource type="Resource" path="res://resources/units/goblins/spike_pit.tres" id="g_spike_pit"]
-[ext_resource type="Resource" path="res://resources/units/undead/banshee.tres" id="n_banshee"]
 [sub_resource type="Resource" id="w1_e1"]
 script = ExtResource("3_entry")
 enemy = ExtResource("e_warrior")
@@ -136,4 +133,4 @@ waves = Array[ExtResource("2_wave")]([SubResource("wave_1"), SubResource("wave_2
 level_type = &"normal"
 reward_gold = 60
 reward_marks = 0
-unlock_units = Array[ExtResource("u_script")]([ExtResource("u_grove_guardian"), ExtResource("d_engineer"), ExtResource("g_spike_pit"), ExtResource("n_banshee")])
+unlock_units = Array[ExtResource("u_script")]([ExtResource("u_grove_guardian")])

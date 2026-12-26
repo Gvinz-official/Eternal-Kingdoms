@@ -126,12 +126,24 @@ func _decide() -> void:
 
 ## Economy goes on wheat fields first (they produce more), then into the
 ## back columns of the lane with the fewest producers.
+## Never in front of an orc that already broke through: it would only be
+## eaten (and for the undead, refunded and placed again, forever).
 func _place_economy(columns: Array) -> bool:
 	var producers := _economy_pick()
 	for cell in battle.level.fertile_cells:
-		if _place_best(producers, cell.y, [cell.x]):
+		if _behind_all_enemies(cell.y, cell.x) and _place_best(producers, cell.y, [cell.x]):
 			return true
-	return _place_best(producers, _lane_with_fewest(["economy"]), columns)
+	var lane := _lane_with_fewest(["economy"])
+	var safe := columns.filter(func(c: int) -> bool: return _behind_all_enemies(lane, c))
+	return not safe.is_empty() and _place_best(producers, lane, safe)
+
+
+## True when every orc of the lane is at least a cell beyond [param column].
+func _behind_all_enemies(lane: int, column: int) -> bool:
+	for enemy in battle.combat.get_combatants(Combatant.Team.ENEMIES, lane):
+		if battle.combat.lane_x(enemy) < (column + 2) * battle.grid.cell_size.x:
+			return false
+	return true
 
 
 ## With two resources (dwarves), about a third of the producers dig the

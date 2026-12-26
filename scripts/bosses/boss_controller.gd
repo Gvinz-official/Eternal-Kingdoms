@@ -2,9 +2,10 @@ class_name BossController
 extends Enemy
 ## Boss fight logic on top of the shared enemy system: walking, blocking and
 ## melee come from [Enemy] and its behaviours; the controller adds stages
-## (reinforcements, rage, war cry), three signature attacks (the ground slam
-## up close, the telegraphed blood rain from afar and the flame breath down
-## its lane) and the way a boss
+## (reinforcements, rage, war cry), signature attacks (the ground slam up
+## close, the telegraphed blood rain from afar, the flame breath down its
+## lane, the rush, the boulder throw at the back row, the burrow under the
+## front line, raising fallen orcs) and the way a boss
 ## survives a last defence. All numbers come from [BossData], so each boss
 ## picks its own mix of stages and attacks.
 
@@ -16,6 +17,10 @@ signal rained(hit: Array[Combatant])
 signal breathed(hit: Array[Combatant])
 ## The boss leapt from [param from_x] and struck [param target].
 signal rushed(target: Combatant, from_x: float)
+signal threw(target: Combatant)
+## The boss dug under a defender from [param from_x] and came up behind it.
+signal burrowed(from_x: float, hit: Array[Combatant])
+signal raised(orc: Enemy)
 
 ## Number of stages entered so far (0 = opening stage).
 var phase: int = 0
@@ -37,6 +42,15 @@ var _rush_enabled := false
 var _rush_timer: float = 0.0
 var _rushing := false
 var _rush_payload: AttackPayload
+var _throw_enabled := false
+var _throw_timer: float = 0.0
+var _throw_payload: AttackPayload
+var _burrow_enabled := false
+var _burrow_timer: float = 0.0
+var _burrow_payload: AttackPayload
+var _raise_enabled := false
+var _raise_cooldown: float = 0.0
+var _raised_count: int = 0
 
 
 func get_boss_data() -> BossData:
@@ -74,7 +88,35 @@ func _ready() -> void:
 	_rush_payload._source = weakref(self)
 	if get_boss_data().rush_effect != null:
 		_rush_payload.add_on_hit_effect(get_boss_data().rush_effect)
+	_throw_payload = _make_payload(get_boss_data().throw_damage, &"physical", get_boss_data().throw_effect)
+	_burrow_payload = _make_payload(get_boss_data().burrow_damage, &"physical", get_boss_data().burrow_effect)
 	health.health_changed.connect(_on_health_changed)
+
+
+func _make_payload(amount: float, kind: StringName, effect: StatusEffectData) -> AttackPayload:
+	var payload := AttackPayload.new()
+	payload.damage = amount
+	payload.damage_type = kind
+	payload._source = weakref(self)
+	if effect != null:
+		payload.add_on_hit_effect(effect)
+	return payload
+
+
+func is_throw_enabled() -> bool:
+	return _throw_enabled
+
+
+func is_burrow_enabled() -> bool:
+	return _burrow_enabled
+
+
+func is_raise_enabled() -> bool:
+	return _raise_enabled
+
+
+func get_raised_count() -> int:
+	return _raised_count
 
 
 func is_slam_enabled() -> bool:
@@ -144,6 +186,19 @@ func _physics_process(delta: float) -> void:
 			if target != null:
 				_rush_timer = get_boss_data().rush_interval
 				_rush(target)
+	if _throw_enabled:
+		_throw_timer -= delta
+		if _throw_timer <= 0.0:
+			var target := _throw_target()
+			if target != null:
+				_throw_timer = get_boss_data().throw_interval
+				_throw(target)
+	if _burrow_enabled and not _rushing:
+		_burrow_timer -= delta
+		if _burrow_timer <= 0.0 and _burrow():
+			_burrow_timer = get_boss_data().burrow_interval
+	if _raise_cooldown > 0.0:
+		_raise_cooldown -= delta
 	if _rain_enabled and _rain_pending < 0.0:
 		_rain_timer -= delta
 		if _rain_timer <= 0.0 and _mark_rain():
@@ -185,6 +240,15 @@ func _enter_phase(stage: BossPhaseData) -> void:
 	if stage.enables_rush and not _rush_enabled:
 		_rush_enabled = true
 		_rush_timer = 1.0
+	if stage.enables_throw and not _throw_enabled:
+		_throw_enabled = true
+		_throw_timer = 1.0
+	if stage.enables_burrow and not _burrow_enabled:
+		_burrow_enabled = true
+		_burrow_timer = 1.5
+	if stage.enables_raise and not _raise_enabled and combat != null:
+		_raise_enabled = true
+		combat.combatant_died.connect(_on_combatant_died)
 	if stage.enables_rain and not _rain_enabled:
 		_rain_enabled = true
 		_rain_timer = 1.5
@@ -366,3 +430,83 @@ func _finish_rush(target: Combatant, from_x: float) -> void:
 	if is_instance_valid(target) and target.is_alive():
 		combat.deal_damage(target, _rush_payload)
 	rushed.emit(target if is_instance_valid(target) else null, from_x)
+
+
+# --- Boulder throw ------------------------------------------------------------------
+
+## The defender of the boss's lane nearest the base (the back row).
+func _throw_target() -> Combatant:
+	var x := combat.lane_x(self)
+	var target: Combatant = null
+	for defender in combat.get_combatants(Team.DEFENDERS, lane):
+		var dx := combat.lane_x(defender)
+		if dx < x and (target == null or dx < combat.lane_x(target)):
+			target = defender
+	return target
+
+
+func _throw(target: Combatant) -> void:
+	visual.play_attack()
+	combat.spawn_effect(VisualEffect.Kind.SLAM, target.global_position + Vector2(0, 20),
+		Color(0.55, 0.5, 0.45), combat.cells_to_pixels(0.8))
+	combat.deal_damage(target, _throw_payload)
+	threw.emit(target)
+
+
+# --- Burrow -------------------------------------------------------------------------
+
+## Digs under the defender blocking the boss and comes up behind it. Returns
+## false when nothing blocks it or there is no room behind the defender.
+func _burrow() -> bool:
+	var boss := get_boss_data()
+	var blocker := combat.find_blocking_defender(self, boss.attack_range + 0.5)
+	if blocker == null:
+		return false
+	var from_x := combat.lane_x(self)
+	var exit_x := combat.lane_x(blocker) - combat.cells_to_pixels(boss.burrow_cells)
+	if exit_x < combat.cells_to_pixels(boss.burrow_min_column):
+		return false
+	visual.play_attack()
+	combat.spawn_effect(VisualEffect.Kind.SLAM, global_position + Vector2(0, 24), data.placeholder_accent,
+		combat.cells_to_pixels(0.7))
+	position.x -= from_x - exit_x
+	var hit: Array[Combatant] = []
+	for defender in combat.find_in_area(Team.DEFENDERS, lane, 0, exit_x,
+			combat.cells_to_pixels(0.9)):
+		hit.append(defender)
+	combat.spawn_effect(VisualEffect.Kind.ERUPTION, global_position + Vector2(0, 24), data.placeholder_accent,
+		combat.cells_to_pixels(0.9))
+	for defender in hit:
+		combat.deal_damage(defender, _burrow_payload)
+	if boss.burrow_recovery != null:
+		status.apply(boss.burrow_recovery, self)
+	burrowed.emit(from_x, hit)
+	return true
+
+
+# --- Raise fallen -------------------------------------------------------------------
+
+func _on_combatant_died(fallen: Combatant) -> void:
+	var boss := get_boss_data()
+	if not is_alive() or combat == null or fallen == self or not (fallen is Enemy) or fallen is BossController:
+		return
+	if _raised_count >= boss.raise_max or _raise_cooldown > 0.0:
+		return
+	if absi(fallen.lane - lane) > 1 or absf(combat.lane_x(fallen) - combat.lane_x(self)) \
+			> combat.cells_to_pixels(boss.raise_radius_cells):
+		return
+	_raised_count += 1
+	_raise_cooldown = boss.raise_cooldown
+	# Deferred: the fallen orc is still being removed.
+	_raise.call_deferred((fallen as Enemy).data, fallen.lane, combat.lane_x(fallen))
+
+
+func _raise(enemy_data: EnemyData, row: int, x: float) -> void:
+	if not is_alive() or combat == null:
+		return
+	var orc := combat.summon_enemy(enemy_data, row, x)
+	if orc == null:
+		return
+	orc.health.current_health = orc.health.max_health * get_boss_data().raise_health_ratio
+	orc.health.health_changed.emit(orc.health.current_health, orc.health.max_health)
+	raised.emit(orc)

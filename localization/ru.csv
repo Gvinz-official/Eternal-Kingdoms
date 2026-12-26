@@ -355,3 +355,36 @@ UPGRADE_RESTLESS_WISPS,Беспокойные огни
 UPGRADE_CROW_MESSENGERS,Вороны-вестники
 UPGRADE_COUNCIL_OF_BONES,Совет костей
 UPGRADE_DEEPER_CURSE,Глубокое проклятие
+TERRITORY_STONE_PASS_NAME,Каменный перевал
+TERRITORY_STONE_PASS_DESC,"Орки заняли перевал под Железной твердыней. Дорогу загромождают валуны, а на богатых рудных жилах шахтёры добывают больше."
+TERRITORY_SULFUR_MINES_NAME,Серные копи
+TERRITORY_SULFUR_MINES_DESC,"Старые штольни, захваченные орками. Серные трещины выбрасывают едкий газ, который жжёт всех, кто на них стоит."
+TERRITORY_BARROW_DOWNS_NAME,Курганы
+TERRITORY_BARROW_DOWNS_DESC,"Болото древних курганов. На старых могилах гробовщики собирают больше душ."
+LEVEL_STONE_PASS_1,Подножие перевала
+LEVEL_STONE_PASS_2,Дорога камнепадов
+LEVEL_STONE_PASS_3,Теснина
+LEVEL_STONE_PASS_4,Рудные ворота
+LEVEL_STONE_PASS_5,Камнелом
+LEVEL_SULFUR_MINES_1,Обвалившаяся шахта
+LEVEL_SULFUR_MINES_2,Жёлтый дым
+LEVEL_SULFUR_MINES_3,Газовые галереи
+LEVEL_SULFUR_MINES_4,Штурм подъёмника
+LEVEL_SULFUR_MINES_5,Ядовитая яма
+LEVEL_BARROW_DOWNS_1,Туман над курганами
+LEVEL_BARROW_DOWNS_2,Затонувший склеп
+LEVEL_BARROW_DOWNS_3,Поле могил
+LEVEL_BARROW_DOWNS_4,Штурм Курганного холма
+LEVEL_BARROW_DOWNS_5,Осквернитель курганов
+ENEMY_ORC_ROCKBREAKER_NAME,Камнелом
+ENEMY_ORC_ROCKBREAKER_DESC,"Громадный орк в каменных латах. Бросает валуны в самого дальнего защитника своей линии и оглушает его, зовёт щитоносцев и громилу."
+BOSS_PHASE_ROCK_THROW,Камнелом начинает метать валуны!
+BOSS_PHASE_ROCK_RAGE,Камнелом в ярости крушит всё вокруг!
+ENEMY_ORC_FUME_MASTER_NAME,Мастер ядовитых паров
+ENEMY_ORC_FUME_MASTER_DESC,"Безумный варщик серного газа. Делает подкоп под защитника, который его держит, и вырывается позади него в облаке кислоты."
+BOSS_PHASE_BURROW,Мастер паров начинает подкоп!
+BOSS_PHASE_FUMES,Мастер паров выпускает ядовитый дым!
+ENEMY_ORC_BARROW_REAVER_NAME,Курганный осквернитель
+ENEMY_ORC_BARROW_REAVER_DESC,"Орк-шаман в черепе оленя, разоритель могил. Павшие рядом с ним орки встают снова, а его вой гонит орду вперёд."
+BOSS_PHASE_RAISE,Осквернитель поднимает павших орков!
+BOSS_PHASE_GRAVE_HOWL,Осквернитель воет над могилами!

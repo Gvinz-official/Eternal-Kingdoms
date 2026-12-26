@@ -10,8 +10,10 @@ signal warned(cell: Vector2i)
 signal erupted(cell: Vector2i, hit: Array[Combatant])
 
 const CRACK := Color(0.12, 0.07, 0.06)
-const LAVA := Color(1.0, 0.45, 0.12)
-const LAVA_CORE := Color(1.0, 0.85, 0.4)
+
+## Colours of the cracks, from the level (lava by default).
+var glow_color := Color(1.0, 0.45, 0.12)
+var core_color := Color(1.0, 0.85, 0.4)
 
 @export var grid: GridManager
 @export var combat: CombatManager
@@ -34,6 +36,8 @@ func setup(level: LevelData) -> void:
 	warning = level.fissure_warning
 	damage = level.fissure_damage
 	effect = level.fissure_effect
+	glow_color = level.fissure_color
+	core_color = level.fissure_color.lerp(Color(1.0, 0.95, 0.75), 0.6)
 	_timers.clear()
 	_eruption_glow.clear()
 	for i in cells.size():
@@ -91,7 +95,7 @@ func _erupt(index: int) -> void:
 			payload.add_on_hit_effect(effect)
 		for target in hit:
 			combat.deal_damage(target, payload)
-		combat.spawn_effect(VisualEffect.Kind.ERUPTION, grid.to_global(_cell_ground(cell)), LAVA,
+		combat.spawn_effect(VisualEffect.Kind.ERUPTION, grid.to_global(_cell_ground(cell)), glow_color,
 			grid.cell_size.x * 0.5)
 	erupted.emit(cell, hit)
 
@@ -119,7 +123,7 @@ func _draw_fissure(center: Vector2, heat: float, seed_index: int) -> void:
 	# Scorched halo.
 	draw_set_transform(center, 0.0, Vector2(1.0, 0.38))
 	draw_circle(Vector2.ZERO, w * 1.05, Color(0.1, 0.06, 0.05, 0.35))
-	draw_circle(Vector2.ZERO, w * 0.8, Color(LAVA, 0.12 + 0.35 * heat))
+	draw_circle(Vector2.ZERO, w * 0.8, Color(glow_color, 0.12 + 0.35 * heat))
 	draw_set_transform(Vector2.ZERO)
 	# Zig-zag crack with branches.
 	var points := PackedVector2Array()
@@ -128,12 +132,12 @@ func _draw_fissure(center: Vector2, heat: float, seed_index: int) -> void:
 		var y := (4.0 if k % 2 == 0 else -4.0) * (1.0 + 0.3 * sin(seed_index * 1.7 + k))
 		points.append(center + Vector2(x, y))
 	draw_polyline(points, CRACK, 7.0, true)
-	draw_polyline(points, LAVA.lerp(LAVA_CORE, heat), 3.0 + 2.0 * heat, true)
+	draw_polyline(points, glow_color.lerp(core_color, heat), 3.0 + 2.0 * heat, true)
 	draw_line(points[2], points[2] + Vector2(-6, -9), CRACK, 4.0, true)
-	draw_line(points[2], points[2] + Vector2(-6, -9), Color(LAVA, 0.6 + 0.4 * heat), 1.8, true)
+	draw_line(points[2], points[2] + Vector2(-6, -9), Color(glow_color, 0.6 + 0.4 * heat), 1.8, true)
 	draw_line(points[4], points[4] + Vector2(7, 8), CRACK, 4.0, true)
-	draw_line(points[4], points[4] + Vector2(7, 8), Color(LAVA, 0.6 + 0.4 * heat), 1.8, true)
+	draw_line(points[4], points[4] + Vector2(7, 8), Color(glow_color, 0.6 + 0.4 * heat), 1.8, true)
 	if heat > 0.55:
 		for k in 3:
 			var p := center + Vector2((k - 1) * w * 0.5, -6.0 - fmod(_time * 30.0 + k * 13.0, 26.0))
-			draw_circle(p, 2.0, Color(LAVA_CORE, heat))
+			draw_circle(p, 2.0, Color(core_color, heat))

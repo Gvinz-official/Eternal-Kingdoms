@@ -135,6 +135,14 @@ func _play(level, deck: Array[UnitData], reaction: float, seed_offset: int) -> S
 		await create_timer(5.0, true, true).timeout
 		elapsed += 5.0
 		clock[0] = elapsed
+		# A long fight: say who is still alive, to find stalemates.
+		if VERBOSE and int(elapsed) % 60 == 0 and elapsed >= 360.0:
+			var alive := []
+			for row in GridManager.ROWS:
+				for orc in battle.combat.get_combatants(Combatant.Team.ENEMIES, row):
+					alive.append("%s@%d,%.1f(hp %d)" % [orc.data.enemy_id, row, battle.combat.lane_x(orc) / battle.grid.cell_size.x,
+						int(orc.health.current_health)])
+			log.append("  t~%ds orcs alive: %s" % [int(elapsed), alive])
 	Engine.time_scale = 1.0
 	paused = false
 	var outcome: String = ["TIMEOUT", "VICTORY", "DEFEAT"][battle.outcome]

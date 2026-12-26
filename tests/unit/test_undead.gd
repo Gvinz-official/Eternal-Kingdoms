@@ -205,12 +205,14 @@ func test_undead_start_in_the_dead_bog() -> void:
 	world.campaign = campaign
 	add_child(world)
 	assert_eq(world.get_status(campaign.get_territory(&"dead_bog")), TerritoryData.Status.CAPTURED)
-	assert_eq(world.get_status(campaign.get_territory(&"forest_edge")), TerritoryData.Status.AVAILABLE)
+	assert_eq(world.get_status(campaign.get_territory(&"barrow_downs")), TerritoryData.Status.AVAILABLE)
+	assert_eq(world.get_status(campaign.get_territory(&"forest_edge")), TerritoryData.Status.LOCKED, "own front first")
 	for home in [&"heartwood", &"crown_vale", &"ironhold", &"rust_warrens"]:
 		assert_eq(world.get_status(campaign.get_territory(home)), TerritoryData.Status.LOCKED, "%s is foreign" % home)
-	for level in campaign.get_territory(&"forest_edge").levels:
+	for level in campaign.get_territory(&"barrow_downs").levels:
 		progression.complete_level(level, campaign, undead)
-	assert_eq(progression.get_unlocked_units(undead).size(), 8, "the forest edge opens every undead unit")
+	assert_eq(progression.get_unlocked_units(undead).size(), 8, "the barrow downs open every undead unit")
+	assert_eq(world.get_status(campaign.get_territory(&"forest_edge")), TerritoryData.Status.AVAILABLE)
 	world.free()
 	progression.free()
 

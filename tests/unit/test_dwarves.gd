@@ -208,7 +208,7 @@ func test_cannon_ball_splashes_the_crowd() -> void:
 
 # --- Campaign ---------------------------------------------------------------------
 
-func test_dwarves_start_in_ironhold_next_to_the_forest_edge() -> void:
+func test_dwarves_start_in_ironhold_next_to_the_stone_pass() -> void:
 	var campaign: CampaignData = load(CAMPAIGN)
 	assert_empty(campaign.validate())
 	assert_eq(campaign.get_home(&"dwarves").territory_id, &"ironhold")
@@ -222,15 +222,18 @@ func test_dwarves_start_in_ironhold_next_to_the_forest_edge() -> void:
 	world.campaign = campaign
 	add_child(world)
 	assert_eq(world.get_status(campaign.get_territory(&"ironhold")), TerritoryData.Status.CAPTURED)
-	assert_eq(world.get_status(campaign.get_territory(&"forest_edge")), TerritoryData.Status.AVAILABLE)
+	assert_eq(world.get_status(campaign.get_territory(&"stone_pass")), TerritoryData.Status.AVAILABLE)
+	assert_eq(world.get_status(campaign.get_territory(&"forest_edge")), TerritoryData.Status.LOCKED, "own front first")
 	assert_eq(world.get_status(campaign.get_territory(&"heartwood")), TerritoryData.Status.LOCKED)
-	var result: RewardResult = progression.complete_level(
-		campaign.get_territory(&"forest_edge").levels[0], campaign, dwarves)
+	var front: TerritoryData = campaign.get_territory(&"stone_pass")
+	var result: RewardResult = progression.complete_level(front.levels[0], campaign, dwarves)
 	assert_eq(result.unlocked_units.size(), 1)
 	assert_true(result.unlocked_units[0] == dwarves.get_unit(&"ironbreaker"))
-	for level in campaign.get_territory(&"forest_edge").levels:
+	for level in front.levels:
 		progression.complete_level(level, campaign, dwarves)
-	assert_eq(progression.get_unlocked_units(dwarves).size(), 8, "the forest edge opens every dwarf unit")
+	assert_eq(progression.get_unlocked_units(dwarves).size(), 8, "the stone pass opens every dwarf unit")
+	assert_eq(world.get_status(front), TerritoryData.Status.CAPTURED)
+	assert_eq(world.get_status(campaign.get_territory(&"blood_hills")), TerritoryData.Status.AVAILABLE)
 	world.free()
 	progression.free()
 

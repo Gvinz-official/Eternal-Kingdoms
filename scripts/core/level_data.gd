@@ -28,6 +28,8 @@ extends Resource
 @export var fissure_damage: float = 60.0
 ## Applied to everyone hit (burning).
 @export var fissure_effect: StatusEffectData
+## Glow of the cracks and of their bursts (lava orange; sulphur gas green).
+@export var fissure_color: Color = Color(1.0, 0.45, 0.12)
 
 @export_group("Campaign")
 ## Kind of stage within a territory (shown on the territory map).

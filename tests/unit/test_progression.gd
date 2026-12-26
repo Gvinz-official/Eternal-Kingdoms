@@ -108,7 +108,7 @@ func test_last_level_captures_the_territory_and_opens_the_way() -> void:
 	assert_eq(result.marks, 2 + 3)
 	assert_eq(progression.get_gold(), gold_before + 350)
 	assert_eq(world.get_status(_territory(&"forest_edge")), TerritoryData.Status.CAPTURED)
-	assert_eq(result.opened_territories, [_territory(&"blood_hills")])
+	assert_eq(result.opened_territories, [_territory(&"blood_hills"), _territory(&"barrow_downs")])
 	assert_eq(world.get_status(_territory(&"blood_hills")), TerritoryData.Status.AVAILABLE)
 	assert_true(world.can_enter(_territory(&"blood_hills")), "the next territory can be played")
 	assert_eq(world.get_status(_territory(&"ashen_wastes")), TerritoryData.Status.LOCKED,
