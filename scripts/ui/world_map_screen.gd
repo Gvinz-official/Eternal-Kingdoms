@@ -112,6 +112,11 @@ func select_territory(territory: TerritoryData) -> void:
 		_panel_rewards.text = tr("TERRITORY_CAPTURE_REWARD") % [territory.capture_reward_gold, territory.capture_reward_marks]
 		_panel_rewards.text += "\n" + tr("TERRITORY_STARS") % [ProgressionManager.get_territory_stars(territory),
 			territory.levels.size() * 3]
+		if ProgressionManager.is_star_reward_claimed(territory.territory_id):
+			_panel_rewards.text += "  ·  " + tr("TERRITORY_STAR_REWARD_DONE")
+		else:
+			_panel_rewards.text += "  ·  " + tr("TERRITORY_STAR_REWARD") % [territory.star_reward_gold,
+				territory.star_reward_marks]
 	_place_panel(territory)
 	if not _panel.visible:
 		UiMotion.pop_in(_panel, 0.94)

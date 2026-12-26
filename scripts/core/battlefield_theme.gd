@@ -27,6 +27,15 @@ extends Resource
 @export var path_ground: Color = Color(0.27, 0.21, 0.15)
 @export var enemy_glow: Color = Color(0.85, 0.22, 0.12)
 
+@export_group("Light")
+## Darkness of the cloud shadows drifting over the field (0 = none).
+@export_range(0.0, 0.4) var cloud_shadow: float = 0.0
+## Brightness of the slanted sun shafts from the upper left (0 = none).
+@export_range(0.0, 0.3) var sun_rays: float = 0.0
+## Warm wash of light in the upper-left corner.
+@export_range(0.0, 0.3) var light_wash: float = 0.0
+@export var light_color: Color = Color(1.0, 0.92, 0.7)
+
 @export_group("Decorations")
 @export var decoration_color: Color = Color(0.4, 0.6, 0.3)
 @export var accent_decoration_color: Color = Color(0.85, 0.35, 0.45)

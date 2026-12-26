@@ -23,6 +23,9 @@ const TERRAINS: Array[StringName] = [&"forest", &"hills", &"mountains", &"swamp"
 @export_group("Rewards")
 @export var capture_reward_gold: int = 200
 @export var capture_reward_marks: int = 2
+## Paid once when every level of the territory has 3 stars.
+@export var star_reward_gold: int = 150
+@export var star_reward_marks: int = 3
 
 @export_group("Campaign")
 ## A faction's home: captured from the start, has no levels.

@@ -118,6 +118,10 @@ func get_level_stars(level_id: StringName) -> int:
 	return int((_data.level_stars as Dictionary).get(String(level_id), 0))
 
 
+func is_star_reward_claimed(territory_id: StringName) -> bool:
+	return (_data.star_territories as PackedStringArray).has(String(territory_id))
+
+
 ## Best stars summed over a territory's levels.
 func get_territory_stars(territory: TerritoryData) -> int:
 	var total := 0
@@ -177,6 +181,12 @@ func complete_level(level: LevelData, campaign: CampaignData, faction: FactionDa
 			var neighbour := campaign.get_territory(link)
 			if neighbour != null and not neighbour.starts_captured and not is_territory_captured(link):
 				result.opened_territories.append(neighbour)
+	if territory != null and not is_star_reward_claimed(territory.territory_id) \
+			and get_territory_stars(territory) >= territory.levels.size() * 3:
+		_append(&"star_territories", territory.territory_id)
+		result.star_reward_territory = territory
+		result.gold += territory.star_reward_gold
+		result.marks += territory.star_reward_marks
 	_data.gold += result.gold
 	_data.marks += result.marks
 	_commit()

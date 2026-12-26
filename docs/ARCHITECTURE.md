@@ -557,6 +557,12 @@ Cartoon Dark Fantasy: чиби-пропорции, крупные выразит
   лучший результат; `RewardResult.stars` и `new_best_stars`. Звёзды считает
   `Battle.get_victory_stars()`. Карта читает `get_level_stars` и
   `get_territory_stars`.
+* Награда за все звёзды: `TerritoryData.star_reward_gold/marks`, ключ
+  сохранения `star_territories` (в `PROGRESS_KEYS`), `RewardResult.star_reward_territory`.
+* Свет поля — данные `BattlefieldTheme` (группа Light: `cloud_shadow`,
+  `sun_rays`, `light_wash`, `light_color`). Тени облаков рисует
+  `atmosphere.gdshader`, лучи — отдельный аддитивный `field_light.gdshader`
+  (`Battle.light`), оба под HUD и без обработки мыши.
 
 ## 6a. Звук, настройки, анимации интерфейса
 

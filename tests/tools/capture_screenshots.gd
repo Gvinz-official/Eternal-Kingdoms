@@ -234,7 +234,8 @@ func _content(suffix: String) -> void:
 	var orcs: Array = load("res://resources/factions/orcs.tres").enemies
 	var spots := [Vector2(4, 0), Vector2(5, 0), Vector2(6, 0), Vector2(4, 1), Vector2(5, 1),
 		Vector2(4, 3), Vector2(5, 3), Vector2(4, 4), Vector2(7, 2)]
-	for i in orcs.size():
+	spots.append_array([Vector2(7, 0), Vector2(7, 4), Vector2(6, 2), Vector2(8, 1), Vector2(8, 3)])
+	for i in mini(orcs.size(), spots.size()):
 		var orc = battle.enemies.spawn_enemy(orcs[i], int(spots[i].y))
 		orc.global_position.x = battle.grid.to_global(Vector2((spots[i].x + 0.5) * battle.grid.cell_size.x, 0)).x
 	battle.combat.process_mode = Node.PROCESS_MODE_DISABLED

@@ -32,10 +32,13 @@ var selected_unit: UnitData
 var outcome: Outcome = Outcome.PLAYING
 
 const ATMOSPHERE_SHADER := preload("res://assets/shaders/atmosphere.gdshader")
+const FIELD_LIGHT_SHADER := preload("res://assets/shaders/field_light.gdshader")
 
 ## Weather over the field and the colour grade over it (see _setup_atmosphere).
 var ambient: AmbientParticles
 var atmosphere: ColorRect
+## Additive sun shafts (absent on low quality or in dark lands).
+var light: ColorRect
 var _field_origin := Vector2.ZERO
 var _shake := 0.0
 
@@ -121,7 +124,8 @@ func _ready() -> void:
 	waves.all_waves_completed.connect(_on_all_waves_completed)
 	hud.setup_waves(waves, level)
 	hud.retry_requested.connect(func() -> void: GameManager.start_battle(level))
-	hud.set_debug_hint_visible(debug_spawner != null and debug_spawner.is_enabled())
+	# The developer hint stays hidden until F3, so debug runs look like the game.
+	hud.set_debug_hint_visible(false)
 	if debug_spawner != null and debug_spawner.is_enabled():
 		debug_spawner.selection_changed.connect(_update_debug_hint)
 		_update_debug_hint(debug_spawner.enemy_data)
@@ -165,6 +169,10 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 	elif event.is_action_pressed(&"ui_cancel"):
 		_on_back_requested()
+		get_viewport().set_input_as_handled()
+	elif event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_F3 \
+			and debug_spawner != null and debug_spawner.is_enabled():
+		hud.set_debug_hint_visible(not hud.is_debug_hint_visible())
 		get_viewport().set_input_as_handled()
 
 
@@ -314,9 +322,25 @@ func _setup_atmosphere(theme: BattlefieldTheme) -> void:
 		material.set_shader_parameter("grade_color", theme.backdrop.lerp(theme.treeline, 0.5).lightened(0.15))
 		material.set_shader_parameter("base_light", theme.base_glow)
 		material.set_shader_parameter("enemy_light", theme.enemy_glow)
+	var low := ProgressionManager.is_low_quality()
+	if theme != null and not low:
+		material.set_shader_parameter("cloud_strength", theme.cloud_shadow)
 	atmosphere.material = material
 	add_child(atmosphere)
 	move_child(atmosphere, field.get_index() + 1)
+	# Additive sunlight over the field, under the atmosphere's vignette.
+	if theme != null and not low and (theme.sun_rays > 0.0 or theme.light_wash > 0.0):
+		light = ColorRect.new()
+		light.name = "Light"
+		light.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var light_material := ShaderMaterial.new()
+		light_material.shader = FIELD_LIGHT_SHADER
+		light_material.set_shader_parameter("light_color", theme.light_color)
+		light_material.set_shader_parameter("ray_strength", theme.sun_rays)
+		light_material.set_shader_parameter("glow_strength", theme.light_wash)
+		light.material = light_material
+		add_child(light)
+		move_child(light, atmosphere.get_index())
 	combat.effect_spawned.connect(_on_effect_for_shake)
 
 
@@ -372,3 +396,5 @@ func _layout() -> void:
 	_field_origin = field.position
 	if atmosphere != null:
 		atmosphere.size = view
+	if light != null:
+		light.size = view

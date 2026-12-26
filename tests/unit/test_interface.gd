@@ -150,3 +150,29 @@ func test_edited_saves_cannot_hold_impossible_stars() -> void:
 	file.save("user://test_bad_stars.cfg")
 	var data := SaveManager.new("user://test_bad_stars.cfg").load_data()
 	assert_eq(data.level_stars, {"forest_edge_1": 3})
+
+
+func test_all_three_stars_in_a_territory_pay_a_bonus_once() -> void:
+	var original_save := ProgressionManager.get_save_path()
+	ProgressionManager.configure("user://test_star_reward.cfg")
+	ProgressionManager.reset_progress()
+	ProgressionManager.set_faction(&"elves")
+	var campaign: CampaignData = load(CAMPAIGN)
+	var territory := campaign.get_territory(&"forest_edge")
+	var last := territory.levels.size() - 1
+	for i in last:
+		var early := ProgressionManager.complete_level(territory.levels[i], campaign, null, 3)
+		assert_null(early.star_reward_territory, "no bonus before every level has 3 stars")
+	var two := ProgressionManager.complete_level(territory.levels[last], campaign, null, 2)
+	assert_null(two.star_reward_territory)
+	var marks_before := ProgressionManager.get_marks()
+	var full := ProgressionManager.complete_level(territory.levels[last], campaign, null, 3)
+	assert_eq(full.star_reward_territory, territory)
+	assert_eq(ProgressionManager.get_marks() - marks_before, territory.star_reward_marks)
+	assert_true(ProgressionManager.is_star_reward_claimed(territory.territory_id))
+	var again := ProgressionManager.complete_level(territory.levels[last], campaign, null, 3)
+	assert_null(again.star_reward_territory, "the bonus is paid once")
+	ProgressionManager.configure("user://test_star_reward.cfg")
+	assert_true(ProgressionManager.is_star_reward_claimed(territory.territory_id), "saved")
+	ProgressionManager.reset_progress()
+	ProgressionManager.configure(original_save)

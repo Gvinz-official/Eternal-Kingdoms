@@ -145,3 +145,35 @@ func test_enemies_walk_with_a_step_and_stop_stepping_when_fighting() -> void:
 	await simulate(3.0)
 	assert_eq(orc.state, Enemy.State.ATTACKING)
 	assert_false(orc.visual.walking, "a fighting orc stands still")
+
+
+func test_sunlit_lands_get_light_and_cloud_shadows_dark_lands_do_not() -> void:
+	var campaign: CampaignData = load(CAMPAIGN)
+	await _start(&"elves", campaign.get_territory(&"frost_fangs").levels[0])
+	assert_not_null(battle.light, "sun shafts over the glaciers")
+	assert_eq(battle.light.mouse_filter, Control.MOUSE_FILTER_IGNORE)
+	assert_true(battle.light.get_index() < battle.hud.get_index(), "light stays under the HUD")
+	assert_true(float((battle.atmosphere.material as ShaderMaterial).get_shader_parameter("cloud_strength")) > 0.0)
+	battle.free()
+	await _start(&"elves", campaign.get_territory(&"black_citadel").levels[0])
+	assert_eq(float((battle.light.material as ShaderMaterial).get_shader_parameter("ray_strength")), 0.0,
+		"no sun shafts in the citadel, only the glow of its fires")
+	battle.free()
+	ProgressionManager.set_setting("quality", "low")
+	await _start(&"elves", campaign.get_territory(&"frost_fangs").levels[0])
+	assert_null(battle.light, "no extra light pass on low quality")
+	var clouds: Variant = (battle.atmosphere.material as ShaderMaterial).get_shader_parameter("cloud_strength")
+	assert_true(clouds == null or float(clouds) == 0.0, "no cloud shadows on low quality")
+	ProgressionManager.set_setting("quality", "high")
+
+
+func test_debug_hint_is_hidden_until_f3() -> void:
+	var campaign: CampaignData = load(CAMPAIGN)
+	await _start(&"elves", campaign.get_territory(&"frost_fangs").levels[0])
+	assert_false(battle.hud.is_debug_hint_visible(), "battles look like the real game")
+	if battle.debug_spawner != null and battle.debug_spawner.is_enabled():
+		var key := InputEventKey.new()
+		key.keycode = KEY_F3
+		key.pressed = true
+		battle._unhandled_input(key)
+		assert_true(battle.hud.is_debug_hint_visible())

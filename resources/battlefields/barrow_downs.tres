@@ -20,3 +20,7 @@ decoration_color = Color(0.38, 0.48, 0.32, 1.0)
 accent_decoration_color = Color(0.55, 0.9, 1.0, 1.0)
 decoration_seed = 67
 decoration_count = 44
+cloud_shadow = 0.12
+sun_rays = 0.0
+light_wash = 0.05
+light_color = Color(0.55, 0.9, 0.75, 1)

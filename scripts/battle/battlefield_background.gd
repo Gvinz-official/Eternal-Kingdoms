@@ -650,7 +650,11 @@ func _draw_lanes(field: Vector2, t: BattlefieldTheme) -> void:
 	for row in rows:
 		for column in columns:
 			var rect := Rect2(Vector2(column, row) * cell_size, cell_size)
-			var base := t.lane_light if (row + column) % 2 == 0 else t.lane_dark
+			# A gentle checker (half the theme's contrast) with a little
+			# per-tile variation, so the grid reads without looking like a board.
+			var mid := t.lane_light.lerp(t.lane_dark, 0.5)
+			var base := mid.lerp(t.lane_light if (row + column) % 2 == 0 else t.lane_dark, 0.55)
+			base = base.lightened(rng.randf_range(-0.03, 0.03)) if rng.randf() < 0.5 else base.darkened(rng.randf_range(0.0, 0.03))
 			var tile := PackedVector2Array([rect.position, rect.position + Vector2(rect.size.x, 0),
 				rect.end, rect.position + Vector2(0, rect.size.y)])
 			draw_polygon(tile, PackedColorArray([base.lightened(0.07), base.lightened(0.03),
@@ -667,6 +671,16 @@ func _draw_lanes(field: Vector2, t: BattlefieldTheme) -> void:
 				var shade := base.darkened(rng.randf_range(0.08, 0.2)) if rng.randf() < 0.6 \
 					else base.lightened(rng.randf_range(0.06, 0.14))
 				draw_line(p, p + Vector2(rng.randf_range(-2.5, 2.5), -rng.randf_range(3.0, 6.0)), shade, 1.5, true)
+			# Grass clumps: three blades fanning out, lit on one side.
+			if t.terrain_style in ["forest", "plains", "hills", "swamp"]:
+				for i in 3:
+					var foot := rect.position + Vector2(rng.randf_range(10, rect.size.x - 10), rng.randf_range(16, rect.size.y - 6))
+					var dark := base.darkened(0.22)
+					var lit := base.lightened(0.16)
+					for b in 3:
+						var lean := (b - 1) * 2.6 + rng.randf_range(-0.8, 0.8)
+						var tip := foot + Vector2(lean, -rng.randf_range(5.0, 8.5))
+						draw_line(foot, tip, dark if b == 0 else lit, 1.6, true)
 			# Soft bevel: light along the top edge, shade along the bottom.
 			draw_line(rect.position + Vector2(2, 1.5), rect.position + Vector2(rect.size.x - 2, 1.5),
 				Color(1, 1, 1, 0.07), 2.0)

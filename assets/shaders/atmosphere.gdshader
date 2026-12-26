@@ -9,6 +9,21 @@ uniform float vignette_strength = 0.8;
 uniform vec4 base_light : source_color = vec4(0.5, 0.9, 0.8, 1.0);
 uniform vec4 enemy_light : source_color = vec4(0.9, 0.3, 0.15, 1.0);
 uniform float side_light_strength = 0.12;
+// Slow cloud shadows drifting over the field (0 = none).
+uniform float cloud_strength = 0.0;
+uniform vec2 cloud_drift = vec2(0.018, 0.006);
+
+float hash(vec2 p) {
+	return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
+}
+
+float noise(vec2 p) {
+	vec2 i = floor(p);
+	vec2 f = fract(p);
+	vec2 u = f * f * (3.0 - 2.0 * f);
+	return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), u.x),
+		mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), u.x), u.y);
+}
 
 void fragment() {
 	vec2 uv = UV;
@@ -25,5 +40,13 @@ void fragment() {
 	vec3 dark = vec3(0.02, 0.01, 0.04);
 	vec3 out_col = mix(col, dark, clamp(vig * vignette_strength / max(alpha, 0.001), 0.0, 1.0));
 	out_col = mix(out_col, side, side_a / max(alpha + side_a, 0.001));
-	COLOR = vec4(out_col, clamp(alpha + side_a, 0.0, 0.85));
+	float out_a = alpha + side_a;
+	if (cloud_strength > 0.0) {
+		vec2 q = vec2(uv.x * 1.8, uv.y) * 2.6 + TIME * cloud_drift * 2.6;
+		float n = noise(q) * 0.65 + noise(q * 2.1 + 7.3) * 0.35;
+		float shade = smoothstep(0.44, 0.8, n) * cloud_strength;
+		out_col = mix(out_col, vec3(0.02, 0.03, 0.06), shade / max(out_a + shade, 0.001));
+		out_a += shade;
+	}
+	COLOR = vec4(out_col, clamp(out_a, 0.0, 0.85));
 }

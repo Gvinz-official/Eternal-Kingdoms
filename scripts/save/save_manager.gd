@@ -10,14 +10,14 @@ extends RefCounted
 ## Versions: 1 — progress and language; 2 — upgrades, volumes, graphics
 ## quality and fullscreen; 3 — every playable faction keeps its own campaign
 ## progress ("progress" holds the active faction, "progress_<id>" the others);
-## 4 — best stars (1-3) of each won level.
+## 4 — best stars (1-3) of each won level; territories whose all-stars reward was paid.
 ## Older saves are upgraded on load (missing values get defaults);
 ## a save from a newer game version is read as far as it is understood.
 
 const VERSION := 4
 ## Keys of one faction's campaign progress.
 const PROGRESS_KEYS: PackedStringArray = ["completed_levels", "captured_territories", "unlocked_units",
-	"gold", "marks", "upgrades", "level_stars"]
+	"gold", "marks", "upgrades", "level_stars", "star_territories"]
 ## Section prefix of the factions that are not being played.
 const OTHER_PROGRESS_PREFIX := "progress_"
 const QUALITY_LEVELS: PackedStringArray = ["high", "low"]
@@ -47,6 +47,7 @@ static func default_data() -> Dictionary:
 		"marks": 0,
 		"upgrades": {},
 		"level_stars": {},  # level id -> best stars (1-3)
+		"star_territories": PackedStringArray(),  # territories whose all-stars reward was paid
 		"faction_progress": {},  # faction id -> progress (PROGRESS_KEYS) of the factions not played now
 		"locale": "",
 		"music_volume": 0.6,
@@ -153,11 +154,12 @@ static func _read_progress(file: ConfigFile, section: String) -> Dictionary:
 		"marks": maxi(_read_int(file, section, "marks"), 0),
 		"upgrades": _read_levels(file, section, "upgrades"),
 		"level_stars": _read_stars(file, section, "level_stars"),
+		"star_territories": _read_ids(file, section, "star_territories"),
 	}
 
 
 static func _write_progress(file: ConfigFile, section: String, progress: Dictionary) -> void:
-	for key in ["completed_levels", "captured_territories", "unlocked_units"]:
+	for key in ["completed_levels", "captured_territories", "unlocked_units", "star_territories"]:
 		file.set_value(section, key, PackedStringArray(progress.get(key, PackedStringArray())))
 	file.set_value(section, "gold", int(progress.get("gold", 0)))
 	file.set_value(section, "marks", int(progress.get("marks", 0)))

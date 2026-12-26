@@ -301,6 +301,9 @@ func _build_reward_display(reward: RewardResult) -> void:
 		lines.append(tr("REWARD_NEW_BEST_STARS"))
 	if reward.captured_territory != null:
 		lines.append(tr("REWARD_TERRITORY_CAPTURED") % tr(reward.captured_territory.display_name))
+	if reward.star_reward_territory != null:
+		lines.append(tr("REWARD_ALL_STARS") % [tr(reward.star_reward_territory.display_name),
+			reward.star_reward_territory.star_reward_gold, reward.star_reward_territory.star_reward_marks])
 	for territory in reward.opened_territories:
 		lines.append(tr("REWARD_TERRITORY_OPENED") % tr(territory.display_name))
 	_rewards_label.text = "\n".join(lines)
@@ -419,6 +422,10 @@ func show_message(key: String) -> void:
 
 func set_debug_hint_visible(visible_now: bool) -> void:
 	_debug_hint.visible = visible_now
+
+
+func is_debug_hint_visible() -> bool:
+	return _debug_hint.visible
 
 
 func set_debug_hint_text(text: String) -> void:

@@ -440,3 +440,6 @@ STAT_COOLDOWN,Перезарядка %.0f с
 MENU_FACTION,Фракция: %s
 TERRITORY_STARS,Звёзды: %d из %d
 REWARD_NEW_BEST_STARS,Новый рекорд!
+REWARD_ALL_STARS,"Все звёзды в «%s»! +%d золота, +%d знаков"
+TERRITORY_STAR_REWARD,"за все: +%d золота, +%d знаков"
+TERRITORY_STAR_REWARD_DONE,все звёзды собраны
