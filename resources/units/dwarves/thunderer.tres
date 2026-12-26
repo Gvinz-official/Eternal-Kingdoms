@@ -22,4 +22,5 @@ placeholder_accent = Color(0.8, 0.52, 0.24, 1.0)
 resource_cost = 100
 cooldown = 7.5
 unit_role = &"ranged"
+hit_sound = &"gunshot"
 special_ability = &"thunder_shot"

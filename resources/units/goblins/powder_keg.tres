@@ -31,5 +31,6 @@ placeholder_accent = Color(1.0, 0.6, 0.2, 1.0)
 resource_cost = 150
 cooldown = 35.0
 unit_role = &"trap"
+hit_sound = &"explosion"
 special_ability = &"big_boom"
 abilities = Array[ExtResource("9_ability")]([SubResource("sub_1")])

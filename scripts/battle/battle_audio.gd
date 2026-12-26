@@ -17,8 +17,7 @@ func _ready() -> void:
 
 func _connect() -> void:
 	AudioManager.play_music(&"battle")
-	battle.deployment.deployed.connect(func(_d: Defender, _u: UnitData, _c: Vector2i) -> void:
-		AudioManager.play_sfx(&"place", 0.05))
+	battle.units.unit_placed.connect(_on_placed)
 	battle.deployment.deployment_failed.connect(func(_r: int, _u: UnitData, _c: Vector2i) -> void:
 		AudioManager.play_sfx(&"error"))
 	battle.units.placement_failed.connect(func(_r: int, _c: Vector2i) -> void:
@@ -41,7 +40,21 @@ func _connect() -> void:
 func _on_damage(_target: Combatant, info: DamageInfo) -> void:
 	if info == null or info.amount <= 0.0:
 		return
+	var source := info.source as Combatant
+	if source != null and is_instance_valid(source) and source.get_stats().hit_sound != &"":
+		AudioManager.play_sfx(source.get_stats().hit_sound, 0.1)
+		return
 	AudioManager.play_sfx(&"hit_magic" if info.damage_type == &"magic" else &"hit_physical", 0.12)
+
+
+## A player's placement or a summon: the unit's own sound, or the generic
+## placement sound for units the player deployed.
+func _on_placed(defender: Defender, _cell: Vector2i) -> void:
+	var sound := defender.data.place_sound
+	if sound != &"":
+		AudioManager.play_sfx(sound, 0.06)
+	elif defender.data.resource_cost > 0:
+		AudioManager.play_sfx(&"place", 0.05)
 
 
 func _on_died(combatant: Combatant) -> void:

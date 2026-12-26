@@ -10,7 +10,7 @@ const W := Synth.Wave
 const SOUNDS: Array[StringName] = [&"click", &"place", &"pickup", &"hit_magic", &"hit_physical",
 	&"enemy_death", &"defender_death", &"last_defense", &"horn", &"victory", &"defeat", &"boss",
 	&"upgrade", &"error", &"heal", &"summon", &"blood_rune", &"blood_rain", &"rumble", &"eruption",
-	&"flame", &"charge"]
+	&"flame", &"charge", &"gunshot", &"cannon", &"snap", &"explosion", &"wail", &"raise", &"clank"]
 
 const MUSIC: Array[StringName] = [&"menu", &"battle"]
 
@@ -195,6 +195,58 @@ static func build_sound(id: StringName) -> AudioStreamWAV:
 			crash.lowpass = 0.3
 			voices.append(crash)
 			voices.append(Synth.voice(W.TRIANGLE, 0.3, 0.35, Synth.note(-2), 0.3, 8.0, Synth.note(-14)))
+		&"gunshot":  # a dwarf rifle's sharp crack
+			length = 0.25
+			var crack := Synth.voice(W.NOISE, 0.0, 0.12, 1.0, 0.6, 30.0)
+			crack.lowpass = 0.6
+			voices.append(crack)
+			voices.append(Synth.voice(W.SINE, 0.0, 0.18, 220.0, 0.5, 20.0, 80.0))
+		&"cannon":  # a deep boom with a rolling tail
+			length = 0.8
+			voices.append(Synth.voice(W.SINE, 0.0, 0.7, 90.0, 0.9, 5.0, 35.0))
+			var blast := Synth.voice(W.NOISE, 0.0, 0.6, 1.0, 0.5, 6.0)
+			blast.lowpass = 0.12
+			voices.append(blast)
+		&"snap":  # steel jaws slamming shut
+			length = 0.22
+			voices.append(Synth.voice(W.SQUARE, 0.0, 0.05, 1800.0, 0.35, 60.0, 900.0))
+			var clack := Synth.voice(W.NOISE, 0.0, 0.08, 1.0, 0.5, 45.0)
+			clack.lowpass = 0.8
+			voices.append(clack)
+			voices.append(Synth.voice(W.TRIANGLE, 0.03, 0.18, 640.0, 0.3, 18.0, 420.0))
+		&"explosion":  # a powder keg going off
+			length = 1.0
+			voices.append(Synth.voice(W.SINE, 0.0, 0.9, 70.0, 1.0, 4.0, 28.0))
+			var boom := Synth.voice(W.NOISE, 0.0, 0.9, 1.0, 0.7, 4.0)
+			boom.lowpass = 0.2
+			voices.append(boom)
+			var debris := Synth.voice(W.NOISE, 0.2, 0.6, 1.0, 0.2, 8.0)
+			debris.lowpass = 0.6
+			voices.append(debris)
+		&"wail":  # the banshee's rising, warbling scream
+			length = 1.1
+			var scream := Synth.voice(W.SINE, 0.0, 1.05, 620.0, 0.35, 2.5, 1240.0)
+			scream.attack = 0.15
+			scream.vibrato_rate = 9.0
+			scream.vibrato_depth = 0.05
+			voices.append(scream)
+			var breath := Synth.voice(W.NOISE, 0.0, 1.0, 1.0, 0.12, 2.5)
+			breath.lowpass = 0.25
+			voices.append(breath)
+		&"raise":  # a corpse rising: rattling bones over a low moan
+			length = 0.8
+			for i in 5:
+				voices.append(Synth.voice(W.TRIANGLE, i * 0.07, 0.06, 900.0 + i * 140.0, 0.25, 40.0, 600.0))
+			var moan := Synth.voice(W.SAW, 0.0, 0.75, Synth.note(-24), 0.25, 3.0, Synth.note(-19))
+			moan.lowpass = 0.08
+			moan.attack = 0.1
+			voices.append(moan)
+		&"clank":  # iron plates bolted into place
+			length = 0.4
+			for i in 2:
+				voices.append(Synth.voice(W.SQUARE, i * 0.12, 0.2, 380.0 - i * 60.0, 0.3, 14.0, 300.0 - i * 60.0))
+				var ring := Synth.voice(W.TRIANGLE, i * 0.12, 0.3, 1320.0, 0.15, 10.0)
+				voices.append(ring)
 		_:
 			push_warning("SoundLibrary: unknown sound '%s'" % id)
 			return null

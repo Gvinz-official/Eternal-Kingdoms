@@ -58,6 +58,11 @@ const PLACEHOLDER_STYLES: Array[StringName] = [
 @export var placeholder_accent: Color = Color(0.95, 0.8, 0.35)
 ## Size of the figure; bosses are drawn larger than one cell.
 @export var placeholder_scale: float = 1.0
+## Sound its attacks make when they land (a rifle's crack, a trap's snap);
+## empty = the generic hit sound for the damage type.
+@export var hit_sound: StringName
+## Sound it makes when it appears on the field (empty = the generic one).
+@export var place_sound: StringName
 
 
 ## Checks the shared fields; subclasses add their own checks.
@@ -87,6 +92,9 @@ func validate_common(label: String) -> PackedStringArray:
 		errors.append("%s: character_scene is not set" % label)
 	if placeholder_scale <= 0.0:
 		errors.append("%s: placeholder_scale must be positive" % label)
+	for sound in [hit_sound, place_sound]:
+		if sound != &"" and not SoundLibrary.SOUNDS.has(sound):
+			errors.append("%s: unknown sound '%s'" % [label, sound])
 	for ability in abilities:
 		if ability == null:
 			errors.append("%s: empty ability slot" % label)

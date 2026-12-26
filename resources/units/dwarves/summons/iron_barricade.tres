@@ -20,4 +20,5 @@ placeholder_accent = Color(0.45, 0.85, 1.0, 1.0)
 resource_cost = 0
 cooldown = 0.0
 unit_role = &"tank"
+place_sound = &"clank"
 special_ability = &""

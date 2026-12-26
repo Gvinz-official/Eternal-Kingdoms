@@ -115,3 +115,29 @@ func test_hazards_and_boss_attacks_have_sounds() -> void:
 	battle.fissures.warned.emit(Vector2i(2, 0))
 	assert_true(int(AudioManager._last_played.get(&"rumble", -1)) > rumble_before, "fissure warning rumbles")
 	battle.free()
+
+
+func test_faction_units_have_their_own_sounds() -> void:
+	ProgressionManager.set_setting("sfx_volume", 0.8)
+	for id in [&"gunshot", &"cannon", &"snap", &"explosion", &"wail", &"raise", &"clank"]:
+		assert_not_null(SoundLibrary.build_sound(id), "%s builds" % id)
+	var battle: Battle = load("res://scenes/battle/battle.tscn").instantiate()
+	battle.faction = FactionManager.get_faction(&"goblins")
+	battle.auto_start_waves = false
+	add_child(battle)
+	await wait_frames(int(AudioManager.REPEAT_GUARD * 60.0) + 4)
+	# A snap trap's bite sounds like a snap, not a generic hit.
+	var trap := battle.units.place_unit(battle.faction.get_unit(&"snap_trap"), Vector2i(4, 2))
+	var orc := battle.enemies.spawn_enemy(load("res://resources/factions/orcs.tres").get_enemy(&"orc_warrior"), 2)
+	var before := int(AudioManager._last_played.get(&"snap", -1))
+	var payload := AttackPayload.new()
+	payload.damage = 10.0
+	payload._source = weakref(trap)
+	battle.combat.deal_damage(orc, payload)
+	assert_true(int(AudioManager._last_played.get(&"snap", -1)) > before, "the trap snaps")
+	# A risen corpse announces itself with rattling bones.
+	var risen: UnitData = load("res://resources/units/undead/summons/risen_skeleton.tres")
+	var raise_before := int(AudioManager._last_played.get(&"raise", -1))
+	battle.units.place_unit(risen, Vector2i(6, 0))
+	assert_true(int(AudioManager._last_played.get(&"raise", -1)) > raise_before, "the dead rise audibly")
+	battle.free()

@@ -28,5 +28,6 @@ resource_cost = 200
 secondary_cost = 50
 cooldown = 30.0
 unit_role = &"area_damage"
+hit_sound = &"cannon"
 special_ability = &"cannon_splash"
 abilities = Array[ExtResource("9_ability")]([SubResource("sub_1")])

@@ -20,4 +20,5 @@ placeholder_accent = Color(0.55, 1.0, 0.75, 1.0)
 resource_cost = 0
 cooldown = 0.0
 unit_role = &"melee"
+place_sound = &"raise"
 special_ability = &""
