@@ -63,9 +63,14 @@ func _physics_process(delta: float) -> void:
 		return
 	if _is_blocked():
 		state = State.ATTACKING
+		visual.walking = false
 		return
 	state = State.WALKING
-	position.x -= get_move_speed() * delta
+	var speed := get_move_speed()
+	visual.walking = speed > 0.0
+	if speed > 0.0 and combat != null:
+		visual.walk_rate = speed / combat.cells_to_pixels(1.0) * TAU * 1.6
+	position.x -= speed * delta
 	if combat != null and combat.lane_x(self) <= BASE_LINE_X:
 		_reached_base = true
 		reached_base.emit(self)

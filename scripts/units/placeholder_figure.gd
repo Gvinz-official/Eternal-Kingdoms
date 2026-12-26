@@ -42,10 +42,24 @@ var _rest_position: Vector2
 
 
 var _cache_key := ""
+## Set by a walking enemy: a stepping bob and waddle (transform only).
+var walking := false:
+	set(value):
+		if walking == value:
+			return
+		walking = value
+		set_process(walking)
+		if not walking:
+			rotation = 0.0
+			position.y = _rest_position.y
+## Steps per second while walking (radians of the bob cycle).
+var walk_rate := 6.0
+var _walk_time := 0.0
 
 
 func _ready() -> void:
 	_rest_position = position
+	set_process(false)
 	if idle_animation and not Engine.is_editor_hint():
 		_start_idle()
 	if DrawingCache.is_enabled():
@@ -109,6 +123,13 @@ func play_hit() -> void:
 	modulate = Color(flash, flash, flash, modulate.a)
 	_hit_tween = create_tween()
 	_hit_tween.tween_property(self, "modulate", Color(1, 1, 1, modulate.a), 0.18)
+
+
+func _process(delta: float) -> void:
+	_walk_time += delta * walk_rate
+	var step := absf(sin(_walk_time))
+	position.y = _rest_position.y - step * 3.0 * minf(figure_scale, 1.4)
+	rotation = sin(_walk_time) * 0.045
 
 
 # Gentle swaying animation; the tween only touches the transform, so the

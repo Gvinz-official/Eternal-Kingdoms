@@ -159,6 +159,12 @@ func _draw_forest(field: Vector2, t: BattlefieldTheme) -> void:
 	if t.terrain_style == "swamp":
 		_draw_swamp_backdrop(left, right, t, rng)
 		return
+	if t.terrain_style == "frost":
+		_draw_frost_backdrop(left, right, t, rng)
+		return
+	if t.terrain_style == "citadel":
+		_draw_citadel_backdrop(left, right, t, rng)
+		return
 	for layer in 3:
 		var color := t.treeline.lightened(0.04 * layer)
 		var base_y := -6.0 + layer * 4.0
@@ -359,6 +365,110 @@ func _draw_swamp_backdrop(left: float, right: float, t: BattlefieldTheme, rng: R
 	draw_rect(Rect2(left, -6.0, right - left, 10.0), t.treeline.darkened(0.35))
 
 
+## Glaciers under a polar sky with a curtain of aurora; frozen pines and
+## orc war camps half-buried in snow.
+func _draw_frost_backdrop(left: float, right: float, t: BattlefieldTheme, rng: RandomNumberGenerator) -> void:
+	# Aurora: wavy bands of light high in the sky.
+	for band in 3:
+		var color := t.accent_decoration_color.lerp(Color(0.5, 1.0, 0.7), band * 0.35)
+		var x := left
+		while x < right:
+			var y := -230.0 + band * 18.0 + sin(x * 0.006 + band) * 22.0
+			var h := 40.0 + 20.0 * sin(x * 0.011 + band * 2.0)
+			draw_rect(Rect2(x, y, 22.0, h), Color(color, 0.05))
+			draw_rect(Rect2(x, y + h * 0.3, 22.0, h * 0.4), Color(color, 0.06))
+			x += 20.0
+	# Two ranges of icy peaks.
+	for layer in 2:
+		var color := t.treeline.lightened(0.22 - 0.1 * layer)
+		var x := left - 40.0
+		while x < right + 40.0:
+			var half := rng.randf_range(70.0, 130.0) - layer * 20.0
+			var peak := Vector2(x, -rng.randf_range(130.0, 210.0) + layer * 50.0)
+			var fl := Vector2(x - half, 2.0)
+			var fr := Vector2(x + half, 2.0)
+			draw_colored_polygon(PackedVector2Array([fl, peak, fr]), color)
+			draw_colored_polygon(PackedVector2Array([peak, fr, Vector2(peak.x + half * 0.2, 2.0)]), color.darkened(0.12))
+			draw_colored_polygon(PackedVector2Array([peak, peak.lerp(fr, 0.4), peak.lerp(fl, 0.25) + Vector2(10, 16),
+				peak.lerp(fl, 0.4)]), Color(0.96, 0.98, 1.0, 0.9))
+			x += half * rng.randf_range(1.0, 1.4)
+	# Snowy pines.
+	var px := left
+	while px < right:
+		var h := rng.randf_range(44.0, 80.0)
+		var foot := Vector2(px, -2.0)
+		_conifer(foot, h * 0.6, h, t.decoration_color.darkened(0.45), t.decoration_color.darkened(0.35))
+		for tier in 3:
+			var y := foot.y - h * (0.25 + tier * 0.27)
+			draw_colored_polygon(K.ellipse(Vector2(px, y), Vector2(h * 0.22 * (1.0 - tier * 0.25), 3.5), 10),
+				Color(0.95, 0.97, 1.0, 0.85))
+		px += rng.randf_range(30.0, 60.0)
+	# War camp fires on the orc side.
+	for i in 3:
+		var foot := Vector2(lerpf(left + (right - left) * 0.65, right - 40.0, i / 2.0), -8.0)
+		draw_colored_polygon(PackedVector2Array([foot + Vector2(-22, 0), foot + Vector2(0, -30), foot + Vector2(22, 0)]),
+			t.treeline.darkened(0.45))
+		draw_circle(foot + Vector2(0, -4), 12.0, Color(t.enemy_glow, 0.3))
+		draw_circle(foot + Vector2(0, -4), 4.0, t.enemy_glow)
+	draw_rect(Rect2(left, -8.0, right - left, 12.0), Color(0.85, 0.9, 0.96))
+
+
+## The walls of the orcs' black citadel: towers with spiked crenellations,
+## blood-red banners and braziers, a great gate on the enemy side.
+func _draw_citadel_backdrop(left: float, right: float, t: BattlefieldTheme, rng: RandomNumberGenerator) -> void:
+	var stone := t.treeline
+	var wall_top := -110.0
+	draw_rect(Rect2(left, wall_top, right - left, -wall_top + 2.0), stone)
+	# Masonry courses.
+	for k in 6:
+		var y := wall_top + 14.0 + k * 17.0
+		draw_line(Vector2(left, y), Vector2(right, y), stone.darkened(0.25), 1.5)
+		var x := left + (k % 2) * 22.0
+		while x < right:
+			draw_line(Vector2(x, y), Vector2(x, y + 17.0), stone.darkened(0.25), 1.5)
+			x += 44.0
+	# Spiked crenellations.
+	var cx := left
+	while cx < right:
+		draw_rect(Rect2(cx, wall_top - 16.0, 24.0, 16.0), stone.lightened(0.05))
+		draw_colored_polygon(PackedVector2Array([Vector2(cx + 8, wall_top - 16), Vector2(cx + 12, wall_top - 28),
+			Vector2(cx + 16, wall_top - 16)]), Color(0.35, 0.33, 0.33))
+		cx += 40.0
+	# Towers with banners and braziers.
+	var tx := left + rng.randf_range(60.0, 120.0)
+	while tx < right:
+		var top := wall_top - rng.randf_range(70.0, 110.0)
+		draw_rect(Rect2(tx - 30, top, 60, -top + 2.0), stone.lightened(0.08))
+		draw_colored_polygon(PackedVector2Array([Vector2(tx - 38, top), Vector2(tx, top - 46), Vector2(tx + 38, top)]),
+			stone.darkened(0.3))
+		draw_rect(Rect2(tx - 6, top + 22, 12, 22), Color(t.enemy_glow, 0.8))
+		var banner := PackedVector2Array([Vector2(tx - 14, top + 50), Vector2(tx + 14, top + 50),
+			Vector2(tx + 14, top + 104), Vector2(tx, top + 94), Vector2(tx - 14, top + 104)])
+		draw_colored_polygon(banner, t.accent_decoration_color.darkened(0.2))
+		draw_circle(Vector2(tx, top + 72), 6.0, Color(0.1, 0.08, 0.08))
+		tx += rng.randf_range(200.0, 300.0)
+	# The great gate on the enemy side.
+	var gate := Vector2(lerpf(left, right, 0.78), 0.0)
+	var arch := K.ellipse(gate + Vector2(0, -52), Vector2(48, 52), 24).slice(12, 25)
+	arch.append(gate + Vector2(48, 2))
+	arch.append(gate + Vector2(-48, 2))
+	draw_colored_polygon(arch, Color(0.06, 0.04, 0.04))
+	for x in [-30.0, -15.0, 0.0, 15.0, 30.0]:
+		draw_line(gate + Vector2(x, -90 + absf(x) * 0.7), gate + Vector2(x, 0), Color(0.3, 0.28, 0.28), 3.0)
+	draw_circle(gate + Vector2(0, -40), 40.0, Color(t.enemy_glow, 0.12))
+	# Braziers along the wall foot.
+	var bx := left + 50.0
+	while bx < right:
+		var foot := Vector2(bx, -6.0)
+		draw_colored_polygon(PackedVector2Array([foot + Vector2(-10, 0), foot + Vector2(-14, -16),
+			foot + Vector2(14, -16), foot + Vector2(10, 0)]), Color(0.2, 0.18, 0.18))
+		draw_circle(foot + Vector2(0, -22), 16.0, Color(t.enemy_glow, 0.18))
+		draw_colored_polygon(PackedVector2Array([foot + Vector2(-8, -16), foot + Vector2(0, -36),
+			foot + Vector2(8, -16)]), t.enemy_glow.lightened(0.2))
+		bx += rng.randf_range(140.0, 200.0)
+	draw_rect(Rect2(left, -8.0, right - left, 12.0), stone.darkened(0.35))
+
+
 ## Height of a hill ridge above its base; never below the base line, so the
 ## ridge polygon cannot fold over itself.
 func _hill_height(x: float, layer: int, phase: float) -> float:
@@ -545,12 +655,41 @@ func _draw_lanes(field: Vector2, t: BattlefieldTheme) -> void:
 				rect.end, rect.position + Vector2(0, rect.size.y)])
 			draw_polygon(tile, PackedColorArray([base.lightened(0.07), base.lightened(0.03),
 				base.darkened(0.06), base.darkened(0.02)]))
+			if t.terrain_style == "citadel":
+				_draw_flagstones(rect, base, rng)
+			elif t.terrain_style == "frost":
+				for i in 8:
+					var sp := rect.position + Vector2(rng.randf_range(6, rect.size.x - 6), rng.randf_range(6, rect.size.y - 6))
+					draw_circle(sp, rng.randf_range(0.8, 1.6), Color(1, 1, 1, rng.randf_range(0.3, 0.8)))
 			# Grass texture: short strokes and specks.
-			for i in 14:
+			for i in (4 if t.terrain_style in ["citadel", "frost"] else 14):
 				var p := rect.position + Vector2(rng.randf_range(6, rect.size.x - 6), rng.randf_range(8, rect.size.y - 4))
 				var shade := base.darkened(rng.randf_range(0.08, 0.2)) if rng.randf() < 0.6 \
 					else base.lightened(rng.randf_range(0.06, 0.14))
 				draw_line(p, p + Vector2(rng.randf_range(-2.5, 2.5), -rng.randf_range(3.0, 6.0)), shade, 1.5, true)
+			# Soft bevel: light along the top edge, shade along the bottom.
+			draw_line(rect.position + Vector2(2, 1.5), rect.position + Vector2(rect.size.x - 2, 1.5),
+				Color(1, 1, 1, 0.07), 2.0)
+			draw_line(Vector2(rect.position.x + 2, rect.end.y - 2), rect.end - Vector2(2, 2), Color(0, 0, 0, 0.08), 3.0)
+	# Large soft patches of lighter and darker ground break up the checker
+	# pattern, worn trampled earth toward the enemy side.
+	var patches := RandomNumberGenerator.new()
+	patches.seed = t.decoration_seed * 53
+	for i in 22:
+		var c := Vector2(patches.randf_range(0, field.x), patches.randf_range(0, field.y))
+		var r := patches.randf_range(40.0, 110.0)
+		var tone := Color(1, 1, 1, 0.035) if patches.randf() < 0.5 else Color(0, 0, 0, 0.05)
+		draw_set_transform(c, patches.randf_range(-0.4, 0.4), Vector2(1.0, 0.55))
+		draw_circle(Vector2.ZERO, r, tone)
+		draw_circle(Vector2.ZERO, r * 0.6, tone)
+		draw_set_transform(Vector2.ZERO)
+	for row in rows:
+		var y := (row + 0.62) * cell_size.y
+		for k in 3:
+			var c2 := Vector2(field.x - patches.randf_range(20.0, cell_size.x * 2.5), y + patches.randf_range(-14, 14))
+			draw_set_transform(c2, 0.0, Vector2(1.0, 0.3))
+			draw_circle(Vector2.ZERO, patches.randf_range(30.0, 60.0), Color(t.path_ground, 0.16))
+			draw_set_transform(Vector2.ZERO)
 	# Lane edges: a dark crease with a light rim under it.
 	for row in range(1, rows):
 		var y := row * cell_size.y
@@ -560,6 +699,24 @@ func _draw_lanes(field: Vector2, t: BattlefieldTheme) -> void:
 	# Soft shade at the top of the field, under the tree line.
 	draw_polygon(PackedVector2Array([Vector2(0, 0), Vector2(field.x, 0), Vector2(field.x, 26), Vector2(0, 26)]),
 		PackedColorArray([Color(0, 0, 0, 0.3), Color(0, 0, 0, 0.3), Color(0, 0, 0, 0), Color(0, 0, 0, 0)]))
+
+
+## Worn flagstones of the citadel's courtyard.
+func _draw_flagstones(rect: Rect2, base: Color, rng: RandomNumberGenerator) -> void:
+	var rows := 3
+	for r in rows:
+		var y := rect.position.y + r * rect.size.y / rows
+		var x := rect.position.x - (r % 2) * rect.size.x * 0.25
+		while x < rect.end.x:
+			var w := rect.size.x * rng.randf_range(0.4, 0.6)
+			var stone := Rect2(Vector2(maxf(x, rect.position.x) + 1.5, y + 1.5),
+				Vector2(minf(x + w, rect.end.x) - maxf(x, rect.position.x) - 3.0, rect.size.y / rows - 3.0))
+			if stone.size.x > 4.0:
+				draw_rect(stone, base.lightened(rng.randf_range(-0.05, 0.06)))
+				draw_line(stone.position, stone.position + Vector2(stone.size.x, 0), Color(1, 1, 1, 0.06), 1.0)
+			x += w
+	draw_line(rect.position + Vector2(rng.randf_range(10, 40), rng.randf_range(10, 30)),
+		rect.position + Vector2(rng.randf_range(50, 90), rng.randf_range(40, 80)), base.darkened(0.35), 1.0, true)
 
 
 func _draw_decorations(field: Vector2, t: BattlefieldTheme) -> void:
@@ -613,6 +770,26 @@ func _draw_decorations(field: Vector2, t: BattlefieldTheme) -> void:
 			else:
 				_draw_stone(pos, rng.randf_range(0.4, 0.8), Color(0.36, 0.33, 0.3), Color(0.42, 0.4, 0.36))
 			continue
+		if t.terrain_style == "frost":
+			if roll < 0.3:
+				_draw_snow_patch(pos, rng)
+			elif roll < 0.42:
+				_draw_crystal(pos, t.accent_decoration_color, rng.randf_range(0.6, 0.9))
+			elif roll < 0.5:
+				_draw_bones(pos, rng.randf_range(0.7, 0.9), rng)
+			else:
+				_draw_grass(pos, t.decoration_color.lightened(rng.randf_range(0.0, 0.2)))
+			continue
+		if t.terrain_style == "citadel":
+			if roll < 0.2:
+				_draw_stone(pos, rng.randf_range(0.5, 0.9), Color(0.32, 0.3, 0.3), Color(0.4, 0.36, 0.34))
+			elif roll < 0.34:
+				_draw_bones(pos, rng.randf_range(0.8, 1.1), rng)
+			elif roll < 0.44:
+				_draw_broken_spear(pos, rng)
+			elif roll < 0.5:
+				_draw_ember_crack(pos, t.enemy_glow, rng)
+			continue
 		if t.terrain_style == "swamp":
 			if roll < 0.18:
 				_draw_puddle(pos, t, rng)
@@ -641,6 +818,15 @@ func _draw_decorations(field: Vector2, t: BattlefieldTheme) -> void:
 			_draw_stone(pos, rng.randf_range(0.6, 1.0))
 		else:
 			_draw_grass(pos, t.decoration_color.darkened(rng.randf_range(0.0, 0.25)))
+
+
+func _draw_broken_spear(pos: Vector2, rng: RandomNumberGenerator) -> void:
+	var a := rng.randf_range(-0.6, 0.6)
+	var dir := Vector2.from_angle(a)
+	draw_line(pos - dir * 12.0, pos + dir * 10.0, Color(0.38, 0.26, 0.15), 2.2, true)
+	var tip := pos + dir * 10.0
+	draw_colored_polygon(PackedVector2Array([tip + dir.orthogonal() * 3.0, tip + dir * 7.0, tip - dir.orthogonal() * 3.0]),
+		Color(0.55, 0.56, 0.6))
 
 
 func _draw_snow_patch(pos: Vector2, rng: RandomNumberGenerator) -> void:
@@ -843,6 +1029,11 @@ func _draw_boulder(cell: Vector2i, t: BattlefieldTheme) -> void:
 		rock = Color(0.27, 0.26, 0.28)  # basalt
 	elif t.terrain_style == "caves":
 		rock = Color(0.34, 0.31, 0.28)
+	elif t.terrain_style == "frost":
+		_draw_ice_block(cell, t)
+		return
+	elif t.terrain_style == "citadel":
+		rock = Color(0.3, 0.28, 0.28)  # fallen masonry
 	elif t.terrain_style == "swamp":
 		_draw_crypt_stone(cell, t)
 		return
@@ -874,6 +1065,24 @@ func _draw_boulder(cell: Vector2i, t: BattlefieldTheme) -> void:
 		_draw_crystal(center + Vector2(-12, -12), t.accent_decoration_color, 0.9)
 	else:
 		draw_line(center + Vector2(-16, -20), center + Vector2(-2, -24), t.decoration_color, 3.0, true)
+
+
+## A block of blue glacier ice fills a frozen cell.
+func _draw_ice_block(cell: Vector2i, t: BattlefieldTheme) -> void:
+	var center := (Vector2(cell) + Vector2(0.5, 0.64)) * cell_size
+	draw_colored_polygon(K.ellipse(center + Vector2(2, 14), Vector2(42, 11), 20), Color(0, 0, 0, 0.25))
+	var ice := Color(0.62, 0.82, 0.95, 0.92)
+	var shapes := [[Vector2(-30, 12), Vector2(-26, -20), Vector2(-6, -30), Vector2(4, 12)],
+		[Vector2(-2, 12), Vector2(2, -40), Vector2(20, -46), Vector2(30, -16), Vector2(28, 12)]]
+	for shape: Array in shapes:
+		var pts := PackedVector2Array()
+		for v: Vector2 in shape:
+			pts.append(center + v)
+		K.body(self, pts, ice, 1.0, 1.2, center.x + 18)
+	draw_line(center + Vector2(6, -36), center + Vector2(10, 4), Color(1, 1, 1, 0.6), 2.0, true)
+	draw_line(center + Vector2(-22, -16), center + Vector2(-16, 6), Color(1, 1, 1, 0.45), 1.6, true)
+	draw_colored_polygon(K.ellipse(center + Vector2(8, -42), Vector2(16, 5), 12), Color(0.96, 0.98, 1.0))
+	draw_circle(center + Vector2(-4, -10), 14.0, Color(t.accent_decoration_color, 0.1))
 
 
 ## A toppled crypt and a broken obelisk block a marsh cell.

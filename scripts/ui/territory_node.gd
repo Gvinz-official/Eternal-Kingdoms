@@ -143,6 +143,25 @@ func _draw_terrain_icon(center: Vector2) -> void:
 			draw_line(center + Vector2(-10, 0), center + Vector2(10, 0), Color(0.6, 0.42, 0.22), 3.0)
 			draw_circle(center + Vector2(-3, 8), 1.6, Color(1, 0.85, 0.2))
 			draw_circle(center + Vector2(3, 8), 1.6, Color(1, 0.85, 0.2))
+		&"glacier":
+			# Ice peaks with a cold glow.
+			for peak in [[Vector2(-12, 12), Vector2(-3, -12), Vector2(6, 12)], [Vector2(0, 12), Vector2(10, -6), Vector2(19, 12)]]:
+				var pts := PackedVector2Array()
+				for v: Vector2 in peak:
+					pts.append(center + v)
+				ArtKit.body(self, pts, Color(0.68, 0.84, 0.96), 1.0, 0.8, center.x + 6)
+			draw_colored_polygon(PackedVector2Array([center + Vector2(-3, -12), center + Vector2(1, -4), center + Vector2(-7, -4)]),
+				Color(1, 1, 1, 0.95))
+			ArtKit.glow(self, center + Vector2(-10, -12), 8.0, Color(0.5, 0.95, 0.9), 0.8)
+		&"fortress":
+			# A black keep with a red banner.
+			var keep := ArtKit.pts(center, 1.0, [Vector2(-14, 12), Vector2(-14, -8), Vector2(-8, -8), Vector2(-8, -14),
+				Vector2(8, -14), Vector2(8, -8), Vector2(14, -8), Vector2(14, 12)])
+			ArtKit.body(self, keep, Color(0.26, 0.24, 0.26), 1.0, 0.8, center.x + 6)
+			draw_rect(Rect2(center + Vector2(-4, 2), Vector2(8, 10)), Color(1.0, 0.45, 0.15))
+			draw_line(center + Vector2(0, -14), center + Vector2(0, -26), Color(0.2, 0.16, 0.14), 2.0)
+			draw_colored_polygon(PackedVector2Array([center + Vector2(0, -26), center + Vector2(12, -22), center + Vector2(0, -18)]),
+				Color(0.85, 0.12, 0.1))
 		&"swamp":
 			# Dark water, a gravestone and a ghost-light.
 			draw_set_transform(center + Vector2(0, 10), 0.0, Vector2(1.0, 0.4))

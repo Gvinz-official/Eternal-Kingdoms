@@ -39,6 +39,16 @@
 [ext_resource type="Resource" path="res://resources/levels/barrow_downs/barrow_downs_3.tres" id="b3"]
 [ext_resource type="Resource" path="res://resources/levels/barrow_downs/barrow_downs_4.tres" id="b4"]
 [ext_resource type="Resource" path="res://resources/levels/barrow_downs/barrow_downs_5.tres" id="b5"]
+[ext_resource type="Resource" path="res://resources/levels/frost_fangs/frost_fangs_1.tres" id="f1"]
+[ext_resource type="Resource" path="res://resources/levels/frost_fangs/frost_fangs_2.tres" id="f2"]
+[ext_resource type="Resource" path="res://resources/levels/frost_fangs/frost_fangs_3.tres" id="f3"]
+[ext_resource type="Resource" path="res://resources/levels/frost_fangs/frost_fangs_4.tres" id="f4"]
+[ext_resource type="Resource" path="res://resources/levels/frost_fangs/frost_fangs_5.tres" id="f5"]
+[ext_resource type="Resource" path="res://resources/levels/black_citadel/black_citadel_1.tres" id="c1"]
+[ext_resource type="Resource" path="res://resources/levels/black_citadel/black_citadel_2.tres" id="c2"]
+[ext_resource type="Resource" path="res://resources/levels/black_citadel/black_citadel_3.tres" id="c3"]
+[ext_resource type="Resource" path="res://resources/levels/black_citadel/black_citadel_4.tres" id="c4"]
+[ext_resource type="Resource" path="res://resources/levels/black_citadel/black_citadel_5.tres" id="c5"]
 [sub_resource type="Resource" id="heartwood"]
 script = ExtResource("2_territory")
 territory_id = &"heartwood"
@@ -91,7 +101,7 @@ owner_faction = &"orcs"
 terrain = &"wasteland"
 difficulty = 3
 levels = Array[ExtResource("3_level")]([ExtResource("a1"), ExtResource("a2"), ExtResource("a3"), ExtResource("a4"), ExtResource("a5")])
-linked_territories = Array[StringName]([&"blood_hills"])
+linked_territories = Array[StringName]([&"blood_hills", &"frost_fangs"])
 capture_reward_gold = 400
 capture_reward_marks = 5
 map_position = Vector2(960, 330)
@@ -212,6 +222,34 @@ capture_reward_gold = 200
 capture_reward_marks = 3
 map_position = Vector2(480, 560)
 
+[sub_resource type="Resource" id="frost_fangs"]
+script = ExtResource("2_territory")
+territory_id = &"frost_fangs"
+display_name = "TERRITORY_FROST_FANGS_NAME"
+description = "TERRITORY_FROST_FANGS_DESC"
+owner_faction = &"orcs"
+terrain = &"glacier"
+difficulty = 4
+levels = Array[ExtResource("3_level")]([ExtResource("f1"), ExtResource("f2"), ExtResource("f3"), ExtResource("f4"), ExtResource("f5")])
+linked_territories = Array[StringName]([&"ashen_wastes", &"black_citadel"])
+capture_reward_gold = 500
+capture_reward_marks = 6
+map_position = Vector2(1100, 175)
+
+[sub_resource type="Resource" id="black_citadel"]
+script = ExtResource("2_territory")
+territory_id = &"black_citadel"
+display_name = "TERRITORY_BLACK_CITADEL_NAME"
+description = "TERRITORY_BLACK_CITADEL_DESC"
+owner_faction = &"orcs"
+terrain = &"fortress"
+difficulty = 5
+levels = Array[ExtResource("3_level")]([ExtResource("c1"), ExtResource("c2"), ExtResource("c3"), ExtResource("c4"), ExtResource("c5")])
+linked_territories = Array[StringName]([&"frost_fangs"])
+capture_reward_gold = 800
+capture_reward_marks = 10
+map_position = Vector2(1170, 450)
+
 [resource]
 script = ExtResource("1_campaign")
-territories = Array[ExtResource("2_territory")]([SubResource("heartwood"), SubResource("forest_edge"), SubResource("blood_hills"), SubResource("ashen_wastes"), SubResource("crown_vale"), SubResource("border_marches"), SubResource("ironhold"), SubResource("rust_warrens"), SubResource("dead_bog"), SubResource("stone_pass"), SubResource("sulfur_mines"), SubResource("barrow_downs")])
+territories = Array[ExtResource("2_territory")]([SubResource("heartwood"), SubResource("forest_edge"), SubResource("blood_hills"), SubResource("ashen_wastes"), SubResource("crown_vale"), SubResource("border_marches"), SubResource("ironhold"), SubResource("rust_warrens"), SubResource("dead_bog"), SubResource("stone_pass"), SubResource("sulfur_mines"), SubResource("barrow_downs"), SubResource("frost_fangs"), SubResource("black_citadel")])

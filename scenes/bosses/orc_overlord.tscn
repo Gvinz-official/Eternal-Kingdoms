@@ -1,0 +1,15 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/units/enemies/enemy_base.tscn" id="1_base"]
+[ext_resource type="Script" path="res://scripts/bosses/boss_controller.gd" id="2_boss"]
+[ext_resource type="Script" path="res://scripts/combat/behaviors/melee_attack.gd" id="3_melee"]
+
+[node name="Orc_overlord" instance=ExtResource("1_base")]
+script = ExtResource("2_boss")
+
+[node name="Visual" parent="." index="1"]
+attack_lunge = Vector2(-14, 0)
+
+[node name="MeleeAttack" type="Node" parent="."]
+script = ExtResource("3_melee")
+first_attack_delay = 0.5

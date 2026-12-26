@@ -48,7 +48,7 @@ const ORC_VARIANTS := {
 	&"orc_shaman": &"shaman", &"orc_axe_thrower": &"axe_thrower", &"orc_drummer": &"drummer",
 	&"orc_brute": &"brute", &"orc_chieftain": &"chieftain", &"orc_blood_warlock": &"warlock",
 	&"orc_forge_lord": &"forge_lord", &"orc_rockbreaker": &"rockbreaker", &"orc_fume_master": &"fume_master",
-	&"orc_barrow_reaver": &"barrow_reaver",
+	&"orc_barrow_reaver": &"barrow_reaver", &"orc_frost_chieftain": &"frost_chieftain", &"orc_overlord": &"overlord",
 }
 
 
@@ -98,7 +98,7 @@ static func shadow_radius(style: StringName) -> float:
 		&"orc_wolf_rider", &"orc_pack_warlord":
 			return 44.0
 		&"elf_grove_guardian", &"orc_brute", &"orc_chieftain", &"orc_blood_warlock", &"orc_forge_lord", \
-				&"orc_rockbreaker", &"orc_fume_master", &"orc_barrow_reaver":
+				&"orc_rockbreaker", &"orc_fume_master", &"orc_barrow_reaver", &"orc_frost_chieftain", &"orc_overlord":
 			return 38.0
 		&"spirit_wolf":
 			return 32.0

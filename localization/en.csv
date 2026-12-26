@@ -388,3 +388,28 @@ ENEMY_ORC_BARROW_REAVER_NAME,Barrow Reaver
 ENEMY_ORC_BARROW_REAVER_DESC,"A grave-robbing orc shaman in a stag skull. Orcs that fall near him rise again, and his howl drives the horde on."
 BOSS_PHASE_RAISE,The Reaver raises the fallen orcs!
 BOSS_PHASE_GRAVE_HOWL,The Reaver howls over the graves!
+TERRAIN_GLACIER,glacier
+TERRAIN_FORTRESS,fortress
+TERRITORY_FROST_FANGS_NAME,Frost Fangs
+TERRITORY_FROST_FANGS_DESC,"Glaciers where the orc war bands winter. Ice geysers burst with freezing spray that slows everyone standing on them."
+TERRITORY_BLACK_CITADEL_NAME,Black Citadel
+TERRITORY_BLACK_CITADEL_DESC,"The orcs' last stronghold. Fire pits blaze in the courtyard, rubble blocks the way, and the Overlord himself leads the final assault."
+LEVEL_FROST_FANGS_1,The White Wastes
+LEVEL_FROST_FANGS_2,Geyser Field
+LEVEL_FROST_FANGS_3,The Frozen Teeth
+LEVEL_FROST_FANGS_4,Winter Camp
+LEVEL_FROST_FANGS_5,The Frost Chieftain
+LEVEL_BLACK_CITADEL_1,The Outer Wall
+LEVEL_BLACK_CITADEL_2,The Burning Yard
+LEVEL_BLACK_CITADEL_3,The Gauntlet
+LEVEL_BLACK_CITADEL_4,Storming the Keep
+LEVEL_BLACK_CITADEL_5,The Overlord
+ENEMY_ORC_FROST_CHIEFTAIN_NAME,Frost Chieftain
+ENEMY_ORC_FROST_CHIEFTAIN_DESC,"A chieftain in wolf furs with a crown of icicles. Breathes freezing mist down his lane that slows the defenders, then slams the ground."
+BOSS_PHASE_FROST_BREATH,The Frost Chieftain breathes freezing mist!
+BOSS_PHASE_FROST_RAGE,The Frost Chieftain shatters the ice!
+ENEMY_ORC_OVERLORD_NAME,Orc Overlord
+ENEMY_ORC_OVERLORD_DESC,"Lord of all the tribes in spiked black armour. Slams the ground, leaps at the defenders and hurls boulders at the back row, calling his elite guard."
+BOSS_PHASE_OVERLORD_SLAM,The Overlord enters the fight!
+BOSS_PHASE_OVERLORD_LEAP,The Overlord leaps into the fray!
+BOSS_PHASE_OVERLORD_FURY,The Overlord's fury shakes the citadel!

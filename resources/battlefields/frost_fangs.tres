@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="BattlefieldTheme" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/battlefield_theme.gd" id="1_theme"]
+
+[resource]
+script = ExtResource("1_theme")
+theme_id = &"frost_fangs"
+terrain_style = "frost"
+lane_light = Color(0.82, 0.88, 0.93, 1.0)
+lane_dark = Color(0.76, 0.83, 0.9, 1.0)
+lane_separator = Color(0.45, 0.55, 0.65, 0.55)
+backdrop = Color(0.08, 0.1, 0.18, 1.0)
+treeline = Color(0.4, 0.48, 0.6, 1.0)
+base_ground = Color(0.7, 0.76, 0.82, 1.0)
+base_structure = Color(0.45, 0.4, 0.38, 1.0)
+base_glow = Color(0.6, 0.9, 1.0, 1.0)
+path_ground = Color(0.6, 0.62, 0.66, 1.0)
+enemy_glow = Color(1.0, 0.5, 0.25, 1.0)
+decoration_color = Color(0.55, 0.65, 0.6, 1.0)
+accent_decoration_color = Color(0.55, 0.95, 0.95, 1.0)
+decoration_seed = 101
+decoration_count = 40

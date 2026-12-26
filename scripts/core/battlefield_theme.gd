@@ -10,7 +10,7 @@ extends Resource
 ## "hills" (red hills, dead trees, bones and thorns) or "wasteland" (ash
 ## plains, a volcano, war forges, charred stumps) or "plains" (farmland:
 ## windmills and haystacks, burning farms on the orc side).
-@export_enum("forest", "hills", "wasteland", "plains", "mountains", "caves", "swamp") var terrain_style: String = "forest"
+@export_enum("forest", "hills", "wasteland", "plains", "mountains", "caves", "swamp", "frost", "citadel") var terrain_style: String = "forest"
 
 @export_group("Field")
 @export var lane_light: Color = Color(0.29, 0.47, 0.24)

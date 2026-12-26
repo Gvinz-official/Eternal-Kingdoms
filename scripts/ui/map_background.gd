@@ -102,6 +102,8 @@ func _draw() -> void:
 	_draw_forest(k, rng)
 	_draw_warrens(k)
 	_draw_bog(k, rng)
+	_draw_glacier(k, rng)
+	_draw_citadel(k)
 	_draw_roads(k)
 	_draw_compass(Vector2(70, 650) * k, 38.0 * k.x)
 	_draw_vignette()
@@ -294,6 +296,35 @@ func _draw_bog(k: Vector2, rng: RandomNumberGenerator) -> void:
 		else:
 			draw_rect(Rect2(p - Vector2(4, 10) * k, Vector2(8, 10) * k), Color(0.55, 0.54, 0.6))
 		K.glow(self, p + Vector2(10, -16) * k, 6.0 * k.x, Color(0.6, 0.4, 1.0), 0.8)
+
+
+## The Frost Fangs in the far north-east: a field of ice peaks.
+func _draw_glacier(k: Vector2, rng: RandomNumberGenerator) -> void:
+	var c := Vector2(1120, 150) * k
+	K.fill(self, K.ellipse(c + Vector2(0, 18) * k, Vector2(110, 40) * k, 24), Color(0.82, 0.9, 0.96, 0.7))
+	for i in 6:
+		var p := c + Vector2(rng.randf_range(-90, 90), rng.randf_range(-10, 30)) * k
+		var h := rng.randf_range(26.0, 44.0) * k.y
+		var w := rng.randf_range(16.0, 26.0) * k.x
+		K.body(self, PackedVector2Array([p + Vector2(-w, 0), p + Vector2(0, -h), p + Vector2(w, 0)]),
+			Color(0.66, 0.82, 0.94), 1.0, k.x * 0.6, p.x + w * 0.3)
+		draw_colored_polygon(PackedVector2Array([p + Vector2(0, -h), p + Vector2(w * 0.35, -h * 0.6),
+			p + Vector2(-w * 0.35, -h * 0.6)]), Color(1, 1, 1, 0.95))
+
+
+## The orcs' Black Citadel in the east: walls, towers and fire.
+func _draw_citadel(k: Vector2) -> void:
+	var c := Vector2(1175, 440) * k
+	var stone := Color(0.22, 0.2, 0.22)
+	K.body(self, PackedVector2Array([c + Vector2(-60, 16) * k, c + Vector2(-60, -14) * k, c + Vector2(60, -14) * k,
+		c + Vector2(60, 16) * k]), stone, 1.0, k.x * 0.7, c.x + 30 * k.x)
+	for x in [-52.0, -10.0, 32.0]:
+		K.body(self, PackedVector2Array([c + Vector2(x, -14) * k, c + Vector2(x, -44) * k, c + Vector2(x + 20, -44) * k,
+			c + Vector2(x + 20, -14) * k]), stone.lightened(0.06), 1.0, k.x * 0.6, c.x + (x + 14) * k.x)
+		draw_colored_polygon(PackedVector2Array([c + Vector2(x - 4, -44) * k, c + Vector2(x + 10, -60) * k,
+			c + Vector2(x + 24, -44) * k]), stone.darkened(0.3))
+		draw_rect(Rect2(c + Vector2(x + 7, -36) * k, Vector2(6, 8) * k), Color(1.0, 0.45, 0.15))
+	draw_circle(c + Vector2(0, -4) * k, 22.0 * k.x, Color(1.0, 0.35, 0.1, 0.18))
 
 
 func _draw_river(k: Vector2) -> void:

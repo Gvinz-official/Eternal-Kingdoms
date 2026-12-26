@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="BattlefieldTheme" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/battlefield_theme.gd" id="1_theme"]
+
+[resource]
+script = ExtResource("1_theme")
+theme_id = &"black_citadel"
+terrain_style = "citadel"
+lane_light = Color(0.36, 0.33, 0.33, 1.0)
+lane_dark = Color(0.31, 0.29, 0.29, 1.0)
+lane_separator = Color(0.12, 0.1, 0.1, 0.7)
+backdrop = Color(0.08, 0.05, 0.06, 1.0)
+treeline = Color(0.24, 0.22, 0.24, 1.0)
+base_ground = Color(0.2, 0.18, 0.18, 1.0)
+base_structure = Color(0.4, 0.32, 0.24, 1.0)
+base_glow = Color(1.0, 0.8, 0.45, 1.0)
+path_ground = Color(0.28, 0.22, 0.2, 1.0)
+enemy_glow = Color(1.0, 0.3, 0.12, 1.0)
+decoration_color = Color(0.4, 0.38, 0.36, 1.0)
+accent_decoration_color = Color(0.75, 0.12, 0.1, 1.0)
+decoration_seed = 113
+decoration_count = 40

@@ -1,0 +1,73 @@
+[gd_resource type="Resource" script_class="BossData" format=3]
+
+[ext_resource type="Script" path="res://scripts/bosses/boss_data.gd" id="1_boss_data"]
+[ext_resource type="PackedScene" path="res://scenes/bosses/orc_overlord.tscn" id="2_scene"]
+[ext_resource type="Script" path="res://scripts/bosses/boss_phase_data.gd" id="3_phase"]
+[ext_resource type="Resource" path="res://resources/enemies/orcs/orc_shieldbearer.tres" id="4_shield"]
+[ext_resource type="Resource" path="res://resources/enemies/orcs/orc_berserker.tres" id="5_berserker"]
+[ext_resource type="Resource" path="res://resources/enemies/orcs/orc_brute.tres" id="6_brute"]
+[ext_resource type="Resource" path="res://resources/effects/chieftain_rage.tres" id="7_rage"]
+[ext_resource type="Resource" path="res://resources/effects/war_cry.tres" id="8_cry"]
+[ext_resource type="Resource" path="res://resources/effects/slam_stun.tres" id="9_stun"]
+
+[sub_resource type="Resource" id="phase_1"]
+script = ExtResource("3_phase")
+health_threshold = 0.8
+announcement = "BOSS_PHASE_OVERLORD_SLAM"
+reinforcement = ExtResource("4_shield")
+reinforcement_count = 2
+enables_slam = true
+
+[sub_resource type="Resource" id="phase_2"]
+script = ExtResource("3_phase")
+health_threshold = 0.55
+announcement = "BOSS_PHASE_OVERLORD_LEAP"
+reinforcement = ExtResource("5_berserker")
+reinforcement_count = 2
+enables_rush = true
+
+[sub_resource type="Resource" id="phase_3"]
+script = ExtResource("3_phase")
+health_threshold = 0.3
+announcement = "BOSS_PHASE_OVERLORD_FURY"
+reinforcement = ExtResource("6_brute")
+reinforcement_count = 1
+self_effect = ExtResource("7_rage")
+war_cry_effect = ExtResource("8_cry")
+enables_throw = true
+
+[resource]
+script = ExtResource("1_boss_data")
+enemy_id = &"orc_overlord"
+display_name = "ENEMY_ORC_OVERLORD_NAME"
+description = "ENEMY_ORC_OVERLORD_DESC"
+health = 5200.0
+damage = 110.0
+attack_speed = 0.6
+attack_range = 0.3
+armor = 45.0
+magic_resist = 20.0
+crit_chance = 0.15
+crit_multiplier = 1.5
+character_scene = ExtResource("2_scene")
+placeholder_style = &"orc_overlord"
+placeholder_tint = Color(0.45, 0.08, 0.07, 1.0)
+placeholder_accent = Color(1.0, 0.35, 0.12, 1.0)
+move_speed = 0.11
+attack_type = &"melee"
+reward = 600
+special_ability = &"boss_stages"
+placeholder_scale = 1.95
+phases = Array[ExtResource("3_phase")]([SubResource("phase_1"), SubResource("phase_2"), SubResource("phase_3")])
+slam_damage = 85.0
+slam_interval = 9.0
+slam_effect = ExtResource("9_stun")
+rush_damage = 85.0
+rush_interval = 9.0
+rush_effect = ExtResource("9_stun")
+throw_damage = 70.0
+throw_interval = 8.0
+throw_effect = ExtResource("9_stun")
+last_defense_damage_ratio = 0.25
+last_defense_knockback_cells = 2.0
+reinforcement_offset_cells = 1.0

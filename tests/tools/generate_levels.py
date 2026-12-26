@@ -12,6 +12,7 @@ ENEMIES = {
     "drummer": "orc_drummer", "brute": "orc_brute", "warlock": "bosses/orc_blood_warlock",
     "forge_lord": "bosses/orc_forge_lord", "pack_warlord": "bosses/orc_pack_warlord", "rockbreaker": "bosses/orc_rockbreaker",
     "fume_master": "bosses/orc_fume_master", "barrow_reaver": "bosses/orc_barrow_reaver",
+    "frost_chieftain": "bosses/orc_frost_chieftain", "overlord": "bosses/orc_overlord",
 }
 # wave = (delay_before, big, [(enemy, count, start, interval, lanes?)])
 BLOOD_HILLS = {
@@ -256,6 +257,85 @@ BARROW_DOWNS = {
         (18, True, [("warrior", 6, 0, 2.5), ("barrow_reaver", 1, 6, 1, [2]), ("wolf", 3, 10, 4), ("drummer", 1, 8, 1), ("axe", 2, 14, 4)]),
     ]),
 }
+# Frost Fangs: glaciers beyond the Ashen Wastes. Ice geysers (fissures) burst
+# with freezing spray that slows; ice blocks fill some cells.
+FROST_FANGS = {
+    1: dict(type="normal", gold=130, marks=1, rocks=[(5, 1), (5, 3)], fissures=[(3, 0), (3, 4), (6, 2)], waves=[
+        (30, False, [("warrior", 3, 0, 6), ("wolf", 1, 14, 1)]),
+        (12, False, [("wolf", 2, 0, 4), ("shield", 2, 4, 5), ("axe", 1, 8, 1)]),
+        (12, False, [("berserker", 2, 0, 4), ("shaman", 1, 5, 1), ("wolf", 2, 7, 4)]),
+        (15, True, [("warrior", 7, 0, 1.8), ("wolf", 3, 3, 3), ("brute", 1, 6, 1), ("shield", 2, 2, 5)]),
+        (15, True, [("warrior", 8, 0, 1.5), ("wolf", 4, 3, 2.5), ("brute", 2, 6, 6), ("shaman", 2, 8, 5), ("drummer", 1, 10, 1)]),
+    ]),
+    2: dict(type="normal", gold=140, marks=1, rocks=[(7, 2)], fissures=[(2, 1), (2, 3), (4, 0), (4, 4), (5, 2)], waves=[
+        (30, False, [("warrior", 3, 0, 6), ("axe", 1, 14, 1)]),
+        (12, False, [("shield", 2, 0, 4), ("axe", 2, 4, 5)]),
+        (12, False, [("wolf", 3, 0, 3), ("berserker", 2, 5, 4), ("shaman", 1, 8, 1)]),
+        (15, True, [("shield", 3, 0, 4), ("warrior", 6, 2, 2), ("axe", 3, 5, 3), ("brute", 1, 8, 1)]),
+        (15, True, [("wolf", 4, 0, 2.5), ("warrior", 7, 2, 1.6), ("drummer", 2, 5, 6), ("brute", 2, 8, 6), ("axe", 2, 10, 4)]),
+    ]),
+    3: dict(type="challenge", gold=170, marks=2, rocks=[(3, 2), (6, 0), (6, 4)], fissures=[(1, 1), (1, 3), (4, 2), (5, 0), (5, 4)], waves=[
+        (30, False, [("warrior", 2, 0, 6), ("drummer", 1, 10, 1), ("wolf", 2, 14, 4)]),
+        (12, False, [("brute", 1, 0, 1), ("berserker", 2, 3, 4), ("shaman", 1, 6, 1)]),
+        (12, False, [("berserker", 3, 0, 3), ("brute", 2, 4, 6), ("axe", 2, 6, 5), ("drummer", 1, 8, 1)]),
+        (15, True, [("brute", 3, 0, 6), ("wolf", 4, 2, 3), ("drummer", 2, 3, 6), ("shaman", 2, 6, 5)]),
+        (15, True, [("brute", 3, 0, 5), ("berserker", 5, 3, 2.5), ("drummer", 2, 4, 6), ("warrior", 7, 1, 1.6), ("wolf", 3, 8, 3)]),
+    ]),
+    4: dict(type="assault", gold=180, marks=2, rocks=[(7, 1), (7, 3)], fissures=[(3, 1), (3, 3), (5, 2)], waves=[
+        (30, False, [("warrior", 3, 0, 5), ("warrior", 2, 12, 4)]),
+        (12, False, [("wolf", 3, 0, 3), ("berserker", 2, 5, 4)]),
+        (12, True, [("warrior", 6, 0, 1.8), ("shield", 2, 2, 4), ("drummer", 1, 4, 1), ("axe", 2, 6, 4)]),
+        (15, True, [("berserker", 5, 0, 2.5), ("wolf", 5, 4, 2.5), ("shaman", 2, 6, 5), ("brute", 2, 8, 6)]),
+        (15, True, [("warrior", 10, 0, 1.3), ("shield", 4, 2, 3), ("berserker", 5, 5, 2.5), ("drummer", 2, 4, 6), ("wolf", 4, 8, 2.5), ("brute", 3, 10, 6)]),
+    ]),
+    5: dict(type="boss", gold=280, marks=4, rocks=[(6, 1), (6, 3)], fissures=[(3, 2), (4, 0), (4, 4)], waves=[
+        (30, False, [("warrior", 3, 0, 7), ("wolf", 1, 18, 1)]),
+        (15, False, [("shield", 2, 0, 5), ("shaman", 1, 6, 1), ("wolf", 2, 8, 5)]),
+        (12, False, [("berserker", 2, 0, 4), ("drummer", 1, 4, 1), ("warrior", 2, 8, 4)]),
+        (15, True, [("brute", 1, 0, 1), ("warrior", 5, 2, 2), ("shaman", 2, 6, 5), ("wolf", 3, 9, 3)]),
+        (18, True, [("warrior", 6, 0, 2.5), ("frost_chieftain", 1, 6, 1, [2]), ("shield", 3, 10, 4), ("drummer", 1, 8, 1), ("axe", 2, 14, 4)]),
+    ]),
+}
+
+# Black Citadel: the orcs' last stronghold and the end of the campaign.
+# Fire pits (fissures) burn in the courtyard; fallen masonry blocks cells.
+BLACK_CITADEL = {
+    1: dict(type="normal", gold=150, marks=1, rocks=[(4, 0), (4, 4)], fissures=[(6, 1), (6, 3)], waves=[
+        (30, False, [("warrior", 3, 0, 5), ("warrior", 1, 12, 1)]),
+        (12, False, [("shield", 2, 0, 4), ("axe", 2, 4, 5), ("berserker", 1, 8, 1)]),
+        (12, False, [("brute", 1, 0, 1), ("berserker", 2, 3, 4), ("shaman", 1, 6, 1)]),
+        (15, True, [("warrior", 8, 0, 1.6), ("shield", 3, 2, 4), ("drummer", 1, 4, 1), ("brute", 1, 8, 1)]),
+        (15, True, [("warrior", 9, 0, 1.4), ("berserker", 4, 3, 3), ("brute", 2, 6, 6), ("shaman", 2, 8, 5), ("drummer", 2, 10, 5)]),
+    ]),
+    2: dict(type="normal", gold=160, marks=1, rocks=[(6, 2)], fissures=[(2, 0), (2, 4), (4, 2), (5, 1), (5, 3)], waves=[
+        (30, False, [("warrior", 3, 0, 6), ("berserker", 1, 14, 1)]),
+        (12, False, [("berserker", 2, 0, 4), ("axe", 2, 4, 5)]),
+        (12, False, [("shield", 2, 0, 4), ("shaman", 2, 4, 6), ("wolf", 2, 6, 4)]),
+        (15, True, [("berserker", 4, 0, 3), ("warrior", 6, 2, 2), ("drummer", 2, 4, 6), ("brute", 1, 8, 1)]),
+        (15, True, [("brute", 2, 0, 6), ("berserker", 5, 3, 2.5), ("warrior", 7, 2, 1.6), ("drummer", 2, 5, 6), ("axe", 3, 8, 3)]),
+    ]),
+    3: dict(type="challenge", gold=190, marks=2, rocks=[(3, 1), (3, 3), (7, 0), (7, 4)], fissures=[(1, 2), (5, 0), (5, 2), (5, 4)], waves=[
+        (30, False, [("warrior", 2, 0, 6), ("drummer", 1, 10, 1), ("brute", 1, 14, 1)]),
+        (12, False, [("brute", 2, 0, 6), ("berserker", 2, 3, 4)]),
+        (12, False, [("berserker", 3, 0, 3), ("brute", 2, 4, 6), ("shaman", 2, 6, 5), ("drummer", 1, 8, 1)]),
+        (15, True, [("brute", 3, 0, 6), ("warrior", 6, 2, 2), ("drummer", 2, 3, 6), ("shaman", 2, 6, 5), ("axe", 2, 8, 4)]),
+        (15, True, [("brute", 4, 0, 5), ("berserker", 5, 3, 2.5), ("drummer", 2, 4, 6), ("warrior", 7, 1, 1.6), ("shield", 3, 8, 3)]),
+    ]),
+    4: dict(type="assault", gold=200, marks=2, rocks=[(5, 2)], fissures=[(3, 0), (3, 4), (6, 1), (6, 3)], waves=[
+        (30, False, [("warrior", 3, 0, 5), ("warrior", 2, 12, 4)]),
+        (12, False, [("wolf", 3, 0, 3), ("berserker", 2, 5, 4)]),
+        (12, True, [("warrior", 7, 0, 1.6), ("shield", 2, 2, 4), ("drummer", 2, 4, 5), ("axe", 2, 6, 4)]),
+        (15, True, [("berserker", 6, 0, 2.2), ("wolf", 4, 4, 3), ("shaman", 2, 6, 5), ("brute", 3, 8, 5)]),
+        (15, True, [("warrior", 11, 0, 1.2), ("shield", 4, 2, 3), ("berserker", 6, 5, 2.2), ("drummer", 2, 4, 6), ("axe", 3, 8, 3), ("brute", 3, 10, 5)]),
+    ]),
+    5: dict(type="boss", gold=400, marks=6, rocks=[(7, 1), (7, 3)], fissures=[(4, 0), (4, 4), (2, 2)], waves=[
+        (30, False, [("warrior", 3, 0, 7), ("warrior", 1, 18, 1)]),
+        (15, False, [("shield", 2, 0, 5), ("shaman", 1, 6, 1), ("berserker", 2, 8, 5)]),
+        (12, False, [("berserker", 2, 0, 4), ("drummer", 1, 4, 1), ("brute", 1, 8, 1)]),
+        (15, True, [("brute", 2, 0, 7), ("warrior", 6, 2, 2), ("shaman", 2, 6, 5), ("wolf", 3, 9, 3)]),
+        (18, True, [("warrior", 6, 0, 2.5), ("overlord", 1, 6, 1, [2]), ("shield", 3, 10, 4), ("drummer", 2, 8, 6), ("axe", 2, 14, 4)]),
+    ]),
+}
 TERRITORIES = {
     "border_marches": dict(levels=BORDER_MARCHES, theme="border_marches"),
     "blood_hills": dict(levels=BLOOD_HILLS, theme="blood_hills"),
@@ -265,6 +345,10 @@ TERRITORIES = {
     "sulfur_mines": dict(levels=SULFUR_MINES, theme="sulfur_mines", fissure_interval=16.0,
         fissure_warning=1.8, fissure_damage=40.0, fissure_effect="acid", fissure_color=(0.62, 0.95, 0.25)),
     "barrow_downs": dict(levels=BARROW_DOWNS, theme="barrow_downs"),
+    "frost_fangs": dict(levels=FROST_FANGS, theme="frost_fangs", fissure_interval=15.0,
+        fissure_warning=1.6, fissure_damage=35.0, fissure_effect="frost_slow", fissure_color=(0.55, 0.9, 1.0)),
+    "black_citadel": dict(levels=BLACK_CITADEL, theme="black_citadel", fissure_interval=13.0,
+        fissure_warning=1.4, fissure_damage=60.0, fissure_effect="burning"),
 }
 
 

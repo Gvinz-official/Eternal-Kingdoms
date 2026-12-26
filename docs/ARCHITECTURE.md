@@ -508,6 +508,29 @@ Cartoon Dark Fantasy: чиби-пропорции, крупные выразит
   проверку данных.
 * Уровни фронтов генерирует `tests/tools/generate_levels.py`.
 
+## 6i. Атмосфера боя и дальние земли
+
+* `AmbientParticles` (`scripts/battle/ambient_particles.gd`) — узел в `Field`
+  над юнитами (z 6). Слои частиц (`layers_for(theme)`) выбираются по
+  `BattlefieldTheme.terrain_style`; положение каждой частицы — функция времени
+  и её зерна, без состояния и без аллокаций за кадр. Качество «низкое» — каждая
+  вторая частица и без тумана.
+* `assets/shaders/atmosphere.gdshader` — на `ColorRect` между полем и HUD
+  (`Battle._setup_atmosphere`): виньетка, цветокоррекция по цветам темы, свет
+  базы и орков. `mouse_filter = IGNORE`, клики проходят к полю.
+* Тряска: `Battle.shake(strength)` сдвигает `Field` и затухает в `_process`
+  (выключен, пока трясти нечего). Источники: `CombatManager.effect_spawned`
+  (SLAM, RUSH, ERUPTION) и `BaseManager.last_defense_activated`.
+* Походка: `PlaceholderFigure.walking` (ставит `Enemy` в `_physics_process`)
+  включает покачивание только трансформом, без перерисовки.
+* Смерть орка: опрокидывание и пыль (`VisualEffect.Kind.BURST`), защитника —
+  прежнее «сплющивание».
+* Новые стили поля `frost` и `citadel`, местности карты `glacier` и `fortress`.
+  Боссы `orc_frost_chieftain` (дыхание с `frost_slow` + удар) и `orc_overlord`
+  (три стадии: удар, рывок, бросок) собраны из существующих атак
+  `BossController` без нового кода; их облик — `OrcArt._draw_warlord_gear`
+  поверх каркаса вождя.
+
 ## 6a. Звук, настройки, анимации интерфейса
 
 * **Звук.** `Synth` (`scripts/audio/synth.gd`) — маленький офлайн-синтезатор:

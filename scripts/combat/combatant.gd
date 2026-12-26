@@ -142,7 +142,17 @@ func _on_health_died() -> void:
 	# The combatant is already out of the fight; the fade is only cosmetic.
 	var tween := create_tween()
 	tween.set_parallel()
-	tween.tween_property(visual, "modulate:a", 0.0, DEATH_DURATION)
-	tween.tween_property(visual, "scale", Vector2(1.25, 0.2), DEATH_DURATION) \
-		.set_ease(Tween.EASE_IN)
+	visual.walking = false
+	tween.tween_property(visual, "modulate:a", 0.0, DEATH_DURATION).set_ease(Tween.EASE_IN)
+	if get_team() == Team.ENEMIES:
+		# Orcs topple backwards and sink.
+		tween.tween_property(visual, "rotation", 1.15, DEATH_DURATION * 0.7) \
+			.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_IN)
+		tween.tween_property(visual, "position:y", visual.position.y + 8.0, DEATH_DURATION)
+	else:
+		tween.tween_property(visual, "scale", Vector2(1.25, 0.2), DEATH_DURATION) \
+			.set_ease(Tween.EASE_IN)
+	if combat != null:
+		combat.spawn_effect(VisualEffect.Kind.BURST, global_position + Vector2(0, -10),
+			Color(0.75, 0.7, 0.6), 26.0)
 	tween.chain().tween_callback(queue_free)

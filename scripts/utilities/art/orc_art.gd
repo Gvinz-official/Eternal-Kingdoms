@@ -23,6 +23,21 @@ const EYE := Color(1.0, 0.86, 0.25)
 
 static func draw(ci: CanvasItem, o: Vector2, s: float, tint: Color, accent: Color,
 		alpha: float, variant: StringName, broken := false) -> void:
+	# The Frost Chieftain and the Overlord share the chieftain's frame and
+	# add their own gear on top (see _draw_warlord_gear).
+	var warlord := StringName()
+	if variant in [&"frost_chieftain", &"overlord"]:
+		warlord = variant
+		variant = &"chieftain"
+	if warlord == &"overlord":
+		# Great spiked banner pole on the back.
+		ci.draw_line(o + Vector2(20, -20) * s, o + Vector2(30, -118) * s, K.a(Color(0.2, 0.15, 0.12), alpha), 4.0 * s, true)
+		var flag := K.pts(o, s, [Vector2(30, -116), Vector2(62, -110), Vector2(54, -96), Vector2(62, -82), Vector2(29, -86)])
+		K.body(ci, flag, accent.darkened(0.25), alpha, s, o.x + 50 * s)
+		_skull(ci, o + Vector2(44, -98) * s, 6.0 * s, Color(0.1, 0.08, 0.08), alpha, s)
+	elif warlord == &"frost_chieftain":
+		# Icy frost aura behind him.
+		K.glow(ci, o + Vector2(0, -50) * s, 60.0 * s, accent, alpha * 0.35)
 	var robed := variant in [&"shaman", &"warlock", &"fume_master", &"barrow_reaver"]
 	var hunch := 6.0 if robed else 0.0
 	var bulk := 6.0 if variant in [&"brute", &"chieftain", &"forge_lord"] else (3.0 if variant in [&"warlock", &"barrow_reaver"] else 0.0)
@@ -150,6 +165,63 @@ static func draw(ci: CanvasItem, o: Vector2, s: float, tint: Color, accent: Colo
 	var head := o + Vector2(-8 - hunch * 0.6, -71 + hunch * 1.4) * s
 	_draw_head(ci, head, s, skin, tint, accent, alpha, variant)
 	_draw_front_arm(ci, o, s, skin, tint, accent, alpha, variant, broken, bulk, hunch)
+	if warlord != StringName():
+		_draw_warlord_gear(ci, o, s, head, tint, accent, alpha, warlord, bulk)
+
+
+## Gear over the chieftain frame: a wolf-fur mantle, an icicle crown and a
+## frost-rimed blade for the Frost Chieftain; spiked black plate, a horned
+## great helm and burning eyes for the Overlord.
+static func _draw_warlord_gear(ci: CanvasItem, o: Vector2, s: float, head: Vector2, tint: Color,
+		accent: Color, alpha: float, warlord: StringName, bulk: float) -> void:
+	if warlord == &"frost_chieftain":
+		var mantle := K.pts(o, s, [Vector2(-32 - bulk, -60), Vector2(-20, -70), Vector2(4, -72), Vector2(28 + bulk, -64),
+			Vector2(30 + bulk, -52), Vector2(18, -56), Vector2(6, -50), Vector2(-8, -56), Vector2(-22, -50), Vector2(-34 - bulk, -52)])
+		K.body(ci, mantle, Color(0.88, 0.9, 0.94), alpha, s, o.x + 14 * s)
+		for x in [-24.0, -12.0, 0.0, 12.0, 22.0]:
+			ci.draw_line(o + Vector2(x, -66) * s, o + Vector2(x + 2, -58) * s, K.a(Color(0.62, 0.66, 0.74), alpha), 1.4 * s, true)
+		# Wolf head on the shoulder.
+		var wolf := K.pts(o, s, [Vector2(-38 - bulk, -64), Vector2(-30 - bulk, -76), Vector2(-24 - bulk, -70),
+			Vector2(-18 - bulk, -78), Vector2(-14 - bulk, -64)])
+		K.body(ci, wolf, Color(0.78, 0.8, 0.86), alpha, s)
+		ci.draw_circle(o + Vector2(-26 - bulk, -68) * s, 1.8 * s, K.a(accent, alpha))
+		# Icicle crown.
+		var band := K.pts(head, s, [Vector2(-14, -10), Vector2(12, -12), Vector2(12, -7), Vector2(-14, -5)])
+		K.body(ci, band, Color(0.55, 0.6, 0.7), alpha, s)
+		for i in 5:
+			var x := -12.0 + i * 6.0
+			var h := 12.0 + (6.0 if i == 2 else 0.0) - absf(i - 2) * 2.0
+			var spike := K.pts(head, s, [Vector2(x - 2.5, -10), Vector2(x, -10 - h), Vector2(x + 2.5, -10)])
+			K.body(ci, spike, Color(0.75, 0.92, 1.0, 0.95), alpha, s)
+		K.glow(ci, head + Vector2(0, -24) * s, 10.0 * s, accent, alpha * 0.7)
+		# Frost on the weapon hand.
+		var hand := o + Vector2(-31 - bulk, -38) * s
+		K.glow(ci, hand, 16.0 * s, accent, alpha * 0.6)
+		for k in 4:
+			K.sparkle(ci, hand + Vector2(-10 + k * 6, -20 - (k % 2) * 10) * s, 3.0 * s, Color(0.9, 1.0, 1.0), alpha)
+	else:
+		var plate := Color(0.16, 0.14, 0.16)
+		var breast := K.pts(o, s, [Vector2(-22 - bulk, -60), Vector2(20 + bulk, -60), Vector2(22 + bulk, -30),
+			Vector2(-24 - bulk, -30)])
+		K.body(ci, breast, plate, alpha, s, o.x + 10 * s, 0.25, 0.2)
+		ci.draw_line(o + Vector2(-1, -60) * s, o + Vector2(-1, -30) * s, K.a(accent.darkened(0.2), alpha), 2.0 * s, true)
+		_skull(ci, o + Vector2(-1, -46) * s, 6.0 * s, accent, alpha, s)
+		for p in [Vector2(-30 - bulk, -66), Vector2(-20 - bulk, -70), Vector2(18 + bulk, -66)]:
+			var spike := K.pts(o, s, [(p as Vector2) + Vector2(-3, 4), (p as Vector2) + Vector2(0, -10), (p as Vector2) + Vector2(3, 4)])
+			K.body(ci, spike, Color(0.55, 0.55, 0.58), alpha, s)
+		# Horned great helm with a slit visor and burning eyes.
+		var helm := K.pts(head, s, [Vector2(-16, 6), Vector2(-16, -12), Vector2(-6, -20), Vector2(8, -19),
+			Vector2(15, -10), Vector2(15, 6), Vector2(0, 10)])
+		K.body(ci, helm, plate.lightened(0.05), alpha, s, head.x + 5 * s, 0.25, 0.2)
+		for side in [-1.0, 1.0]:
+			var root := head + Vector2(10.0 * side - 1.0, -14) * s
+			var horn := PackedVector2Array([root + Vector2(-3, 2) * s, root + Vector2(16 * side, -10) * s,
+				root + Vector2(22 * side, -26) * s, root + Vector2(10 * side, -8) * s, root + Vector2(3, -2) * s])
+			K.body(ci, horn, Color(0.85, 0.8, 0.68), alpha, s)
+		ci.draw_rect(Rect2(head + Vector2(-12, -6) * s, Vector2(24, 4) * s), K.a(Color(0.02, 0.01, 0.01), alpha))
+		for x in [-6.0, 4.0]:
+			K.glow(ci, head + Vector2(x, -4) * s, 6.0 * s, accent, alpha)
+			ci.draw_circle(head + Vector2(x, -4) * s, 1.8 * s, K.a(Color(1.0, 0.9, 0.6), alpha))
 
 
 static func _draw_legs(ci: CanvasItem, o: Vector2, s: float, bulk: float, alpha: float) -> void:

@@ -31,6 +31,14 @@ var apply_upgrades: bool = true
 var selected_unit: UnitData
 var outcome: Outcome = Outcome.PLAYING
 
+const ATMOSPHERE_SHADER := preload("res://assets/shaders/atmosphere.gdshader")
+
+## Weather over the field and the colour grade over it (see _setup_atmosphere).
+var ambient: AmbientParticles
+var atmosphere: ColorRect
+var _field_origin := Vector2.ZERO
+var _shake := 0.0
+
 @onready var field: Node2D = $Field
 @onready var background: BattlefieldBackground = $Field/Background
 @onready var grid: GridManager = $Field/Grid
@@ -77,6 +85,7 @@ func _ready() -> void:
 	for cell in level.fertile_cells:
 		grid.set_fertile(cell, level.fertile_bonus)
 	fissures.setup(level)
+	_setup_atmosphere(level.battlefield_theme)
 
 	resources.amount_changed.connect(hud.set_resource_amount)
 	resources.setup(economy)
@@ -119,6 +128,7 @@ func _ready() -> void:
 
 	get_viewport().size_changed.connect(_layout)
 	_layout()
+	set_process(false)
 	if auto_start_waves:
 		waves.start(level)
 
@@ -239,6 +249,7 @@ func _on_enemy_reached_base(enemy: Enemy) -> void:
 
 
 func _on_last_defense_activated(_lane: int) -> void:
+	shake(7.0)
 	hud.show_banner(tr("LAST_DEFENSE_TRIGGERED") % tr(faction.last_defense_name),
 		faction.last_defense_color)
 
@@ -287,6 +298,54 @@ func _finish(result: Outcome) -> void:
 	hud.show_result(result == Outcome.VICTORY, reward)
 
 
+## Weather particles over the field and the colour grade / vignette between
+## the field and the HUD, both from the battlefield theme.
+func _setup_atmosphere(theme: BattlefieldTheme) -> void:
+	ambient = AmbientParticles.new()
+	ambient.name = "Ambient"
+	ambient.battlefield_theme = theme
+	field.add_child(ambient)
+	atmosphere = ColorRect.new()
+	atmosphere.name = "Atmosphere"
+	atmosphere.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var material := ShaderMaterial.new()
+	material.shader = ATMOSPHERE_SHADER
+	if theme != null:
+		material.set_shader_parameter("grade_color", theme.backdrop.lerp(theme.treeline, 0.5).lightened(0.15))
+		material.set_shader_parameter("base_light", theme.base_glow)
+		material.set_shader_parameter("enemy_light", theme.enemy_glow)
+	atmosphere.material = material
+	add_child(atmosphere)
+	move_child(atmosphere, field.get_index() + 1)
+	combat.effect_spawned.connect(_on_effect_for_shake)
+
+
+## Shakes the field for a heavy blow (boss slams, explosions, last defences).
+func shake(strength: float) -> void:
+	if ProgressionManager.is_low_quality():
+		return
+	_shake = maxf(_shake, strength)
+	set_process(true)
+
+
+func _on_effect_for_shake(kind: VisualEffect.Kind, _position: Vector2) -> void:
+	match kind:
+		VisualEffect.Kind.SLAM, VisualEffect.Kind.RUSH:
+			shake(5.0)
+		VisualEffect.Kind.ERUPTION:
+			shake(3.5)
+
+
+func _process(delta: float) -> void:
+	if _shake <= 0.05:
+		_shake = 0.0
+		field.position = _field_origin
+		set_process(false)
+		return
+	_shake = maxf(_shake - delta * 18.0, 0.0)
+	field.position = _field_origin + Vector2(randf_range(-1, 1), randf_range(-1, 1)) * _shake
+
+
 func _is_campaign_level() -> bool:
 	return WorldMapManager.campaign != null and WorldMapManager.campaign.find_level(level.level_id) == level
 
@@ -301,3 +360,6 @@ func _layout() -> void:
 	var free_height := view.y - HUD_TOP_HEIGHT - BOTTOM_MARGIN
 	var y := HUD_TOP_HEIGHT + maxf(0.0, (free_height - field_size.y) * 0.5)
 	field.position = Vector2(roundf(x), roundf(y))
+	_field_origin = field.position
+	if atmosphere != null:
+		atmosphere.size = view

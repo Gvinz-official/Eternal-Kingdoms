@@ -17,7 +17,7 @@ const PLACEHOLDER_STYLES: Array[StringName] = [
 	&"undead_gravedigger", &"undead_skeleton_archer", &"undead_skeleton_warrior", &"undead_ghoul",
 	&"undead_necromancer", &"undead_banshee", &"undead_bone_golem", &"undead_lich",
 	&"orc_warrior", &"orc_shieldbearer", &"orc_wolf_rider", &"orc_berserker",
-	&"orc_shaman", &"orc_axe_thrower", &"orc_drummer", &"orc_brute", &"orc_chieftain", &"orc_blood_warlock", &"orc_forge_lord", &"orc_pack_warlord", &"orc_rockbreaker", &"orc_fume_master", &"orc_barrow_reaver",
+	&"orc_shaman", &"orc_axe_thrower", &"orc_drummer", &"orc_brute", &"orc_chieftain", &"orc_blood_warlock", &"orc_forge_lord", &"orc_pack_warlord", &"orc_rockbreaker", &"orc_fume_master", &"orc_barrow_reaver", &"orc_frost_chieftain", &"orc_overlord",
 ]
 
 ## Localization key of the name.

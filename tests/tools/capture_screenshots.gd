@@ -7,7 +7,8 @@ extends SceneTree
 ## -- --scenario=hills renders the Blood Hills territory (field, boss, map);
 ## -- --scenario=wastes renders the Ashen Wastes territory;
 ## -- --scenario=humans renders the Humans faction (battle, cards, upgrades);
-## -- --scenario=fronts renders the dwarf, goblin and undead fronts and bosses.
+## -- --scenario=fronts renders the dwarf, goblin and undead fronts and bosses;
+## -- --scenario=far renders the Frost Fangs and the Black Citadel.
 ## Output: res://tests/output/screenshots/ (git-ignored).
 ## Autoloads are reached through the tree: their global names are not yet
 ## available when a -s script is compiled, so game classes stay untyped here.
@@ -34,6 +35,7 @@ func _run() -> void:
 	var goblins_only := false
 	var undead_only := false
 	var fronts_only := false
+	var far_only := false
 	for arg in OS.get_cmdline_user_args():
 		if arg == "--scenario=campaign":
 			campaign_only = true
@@ -55,6 +57,8 @@ func _run() -> void:
 			undead_only = true
 		if arg == "--scenario=fronts":
 			fronts_only = true
+		if arg == "--scenario=far":
+			far_only = true
 		if arg.begins_with("--size="):
 			var parts := arg.trim_prefix("--size=").split("x")
 			size = Vector2i(int(parts[0]), int(parts[1]))
@@ -65,6 +69,11 @@ func _run() -> void:
 	root.get_node("ProgressionManager").reset_progress()
 	if undead_only:
 		await _undead(suffix)
+		await root.get_node("AudioManager").shutdown()
+		quit()
+		return
+	if far_only:
+		await _fronts("_far")
 		await root.get_node("AudioManager").shutdown()
 		quit()
 		return
@@ -736,6 +745,17 @@ func _fronts(suffix: String) -> void:
 			Vector2i(1, 2): &"necromancer", Vector2i(3, 2): &"bone_golem", Vector2i(1, 3): &"skeleton_archer",
 			Vector2i(0, 4): &"gravedigger", Vector2i(2, 4): &"ghoul"}],
 	]
+	if suffix == "_far":
+		fronts = [
+			[&"elves", &"frost_fangs", &"orc_frost_chieftain", 4, {Vector2i(0, 0): &"forest_novice", Vector2i(1, 0): &"rune_sorcerer",
+				Vector2i(0, 1): &"forest_novice", Vector2i(1, 1): &"frost_seer", Vector2i(0, 2): &"forest_novice",
+				Vector2i(1, 2): &"rune_sorcerer", Vector2i(2, 2): &"sun_priestess", Vector2i(4, 2): &"grove_guardian",
+				Vector2i(1, 3): &"moon_seer", Vector2i(1, 4): &"rune_sorcerer", Vector2i(0, 4): &"forest_novice"}],
+			[&"humans", &"black_citadel", &"orc_overlord", 4, {Vector2i(0, 0): &"tax_collector", Vector2i(1, 0): &"archer",
+				Vector2i(0, 1): &"tax_collector", Vector2i(1, 1): &"crossbowman", Vector2i(0, 2): &"tax_collector",
+				Vector2i(1, 2): &"archer", Vector2i(2, 2): &"standard_bearer", Vector2i(4, 2): &"royal_knight",
+				Vector2i(1, 3): &"paladin", Vector2i(1, 4): &"archer", Vector2i(0, 4): &"tax_collector"}],
+		]
 	for front in fronts:
 		progression.set_faction(front[0])
 		root.get_node("FactionManager").select_faction(front[0])
