@@ -438,3 +438,5 @@ STAT_ATTACK_SPEED,Атак %.1f/с
 STAT_ARMOR,Броня %d
 STAT_COOLDOWN,Перезарядка %.0f с
 MENU_FACTION,Фракция: %s
+TERRITORY_STARS,Звёзды: %d из %d
+REWARD_NEW_BEST_STARS,Новый рекорд!

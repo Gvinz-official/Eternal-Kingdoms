@@ -10,6 +10,9 @@ var unlocked_units: Array[UnitData] = []
 var captured_territory: TerritoryData
 ## Territories opened by the capture.
 var opened_territories: Array[TerritoryData] = []
+## Stars of this victory (0 = not rated) and whether they beat the level's best.
+var stars: int = 0
+var new_best_stars: bool = false
 
 
 func is_empty() -> bool:

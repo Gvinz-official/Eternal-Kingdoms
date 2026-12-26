@@ -113,6 +113,20 @@ func is_level_completed(level_id: StringName) -> bool:
 	return (_data.completed_levels as PackedStringArray).has(String(level_id))
 
 
+## Best stars of a won level (0 if never rated).
+func get_level_stars(level_id: StringName) -> int:
+	return int((_data.level_stars as Dictionary).get(String(level_id), 0))
+
+
+## Best stars summed over a territory's levels.
+func get_territory_stars(territory: TerritoryData) -> int:
+	var total := 0
+	for level in territory.levels:
+		if level != null:
+			total += get_level_stars(level.level_id)
+	return total
+
+
 func get_completed_level_count() -> int:
 	return (_data.completed_levels as PackedStringArray).size()
 
@@ -127,10 +141,17 @@ func is_territory_captured(territory_id: StringName) -> bool:
 ##
 ## A level lists unlocks for every faction; only units of [param faction] (the
 ## selected faction when null) are unlocked.
-func complete_level(level: LevelData, campaign: CampaignData, faction: FactionData = null) -> RewardResult:
+func complete_level(level: LevelData, campaign: CampaignData, faction: FactionData = null,
+		stars := 0) -> RewardResult:
 	var result := RewardResult.new()
 	if level == null:
 		return result
+	result.stars = clampi(stars, 0, 3)
+	if result.stars > get_level_stars(level.level_id):
+		result.new_best_stars = true
+		var best: Dictionary = _data.level_stars
+		best[String(level.level_id)] = result.stars
+		_data.level_stars = best
 	if faction == null:
 		var factions := get_node_or_null(^"/root/FactionManager")
 		faction = factions.get_selected_faction() if factions != null else null

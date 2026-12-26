@@ -548,6 +548,16 @@ Cartoon Dark Fantasy: чиби-пропорции, крупные выразит
   `UnitPortrait` принимает любой `CombatantData`; `zoom` и `feet_drop`
   настраивают крупность.
 
+## 6k. Звёзды уровней
+
+* Сохранение версии 4: ключ `level_stars` (id уровня → 1..3) входит в
+  `SaveManager.PROGRESS_KEYS`, поэтому у каждой фракции свой набор. Чтение
+  отбрасывает пустые ключи, не-целые и значения < 1, обрезает до 3.
+* `ProgressionManager.complete_level(level, campaign, faction, stars)` хранит
+  лучший результат; `RewardResult.stars` и `new_best_stars`. Звёзды считает
+  `Battle.get_victory_stars()`. Карта читает `get_level_stars` и
+  `get_territory_stars`.
+
 ## 6a. Звук, настройки, анимации интерфейса
 
 * **Звук.** `Synth` (`scripts/audio/synth.gd`) — маленький офлайн-синтезатор:

@@ -110,6 +110,8 @@ func select_territory(territory: TerritoryData) -> void:
 		_panel_rewards.text = ""
 	else:
 		_panel_rewards.text = tr("TERRITORY_CAPTURE_REWARD") % [territory.capture_reward_gold, territory.capture_reward_marks]
+		_panel_rewards.text += "\n" + tr("TERRITORY_STARS") % [ProgressionManager.get_territory_stars(territory),
+			territory.levels.size() * 3]
 	_place_panel(territory)
 	if not _panel.visible:
 		UiMotion.pop_in(_panel, 0.94)
@@ -165,14 +167,41 @@ func _add_level_button(territory: TerritoryData, index: int) -> void:
 	button.tooltip_text = tr(level.display_name)
 	var state := ""
 	if WorldMapManager.is_level_completed(level):
-		state = tr("LEVEL_STATE_DONE")
+		pass  # the stars on the right say it is won
 	elif not WorldMapManager.is_level_available(territory, index):
 		state = tr("LEVEL_STATE_LOCKED")
 	button.text = "%d. %s — %s%s" % [index + 1, tr(level.display_name), tr(LEVEL_TYPE_KEYS[level.level_type]),
 		("  (%s)" % state) if not state.is_empty() else ""]
+	if WorldMapManager.is_level_completed(level):
+		# Best stars on the right of the button; a won level from an old save has none yet.
+		var stars := ProgressionManager.get_level_stars(level.level_id)
+		var stars_label := Label.new()
+		stars_label.name = "Stars"
+		stars_label.text = stars_text(stars)
+		stars_label.add_theme_font_size_override(&"font_size", 18)
+		stars_label.add_theme_color_override(&"font_color", Color(1.0, 0.82, 0.3))
+		stars_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		button.add_child(stars_label)
+		stars_label.set_anchors_and_offsets_preset(Control.PRESET_CENTER_RIGHT, Control.PRESET_MODE_MINSIZE, 12)
+		button.add_theme_constant_override(&"h_separation", 0)
+		button.add_theme_stylebox_override(&"normal", _padded(button, &"normal"))
+		button.add_theme_stylebox_override(&"hover", _padded(button, &"hover"))
+		button.add_theme_stylebox_override(&"pressed", _padded(button, &"pressed"))
 	button.disabled = not WorldMapManager.is_level_available(territory, index)
 	button.pressed.connect(GameManager.open_level.bind(territory, level))
 	_levels.add_child(button)
+
+
+## "★★☆" for 2 of 3 stars.
+static func stars_text(stars: int) -> String:
+	return "★".repeat(clampi(stars, 0, 3)) + "☆".repeat(3 - clampi(stars, 0, 3))
+
+
+## The theme style with room on the right for the stars.
+func _padded(button: Button, state: StringName) -> StyleBox:
+	var style := button.get_theme_stylebox(state).duplicate() as StyleBox
+	style.content_margin_right = 76.0
+	return style
 
 
 func _add_note(text: String) -> void:
@@ -195,7 +224,8 @@ func _progress_text(territory: TerritoryData, status: TerritoryData.Status) -> S
 	for level in territory.levels:
 		if WorldMapManager.is_level_completed(level):
 			won += 1
-	return "%d/%d" % [won, territory.levels.size()]
+	var stars := ProgressionManager.get_territory_stars(territory)
+	return "%d/%d" % [won, territory.levels.size()] + ("  ★%d" % stars if stars > 0 else "")
 
 
 func _first_open_territory() -> TerritoryData:

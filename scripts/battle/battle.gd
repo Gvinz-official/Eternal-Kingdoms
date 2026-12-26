@@ -293,7 +293,7 @@ func _finish(result: Outcome) -> void:
 	pickups.input_enabled = false
 	get_tree().paused = true
 	if result == Outcome.VICTORY and record_progress and _is_campaign_level():
-		reward = ProgressionManager.complete_level(level, WorldMapManager.campaign)
+		reward = ProgressionManager.complete_level(level, WorldMapManager.campaign, null, get_victory_stars())
 	finished.emit(result)
 	hud.show_result(result == Outcome.VICTORY, reward, get_victory_stars())
 

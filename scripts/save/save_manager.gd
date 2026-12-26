@@ -9,14 +9,15 @@ extends RefCounted
 ##
 ## Versions: 1 — progress and language; 2 — upgrades, volumes, graphics
 ## quality and fullscreen; 3 — every playable faction keeps its own campaign
-## progress ("progress" holds the active faction, "progress_<id>" the others).
+## progress ("progress" holds the active faction, "progress_<id>" the others);
+## 4 — best stars (1-3) of each won level.
 ## Older saves are upgraded on load (missing values get defaults);
 ## a save from a newer game version is read as far as it is understood.
 
-const VERSION := 3
+const VERSION := 4
 ## Keys of one faction's campaign progress.
 const PROGRESS_KEYS: PackedStringArray = ["completed_levels", "captured_territories", "unlocked_units",
-	"gold", "marks", "upgrades"]
+	"gold", "marks", "upgrades", "level_stars"]
 ## Section prefix of the factions that are not being played.
 const OTHER_PROGRESS_PREFIX := "progress_"
 const QUALITY_LEVELS: PackedStringArray = ["high", "low"]
@@ -45,6 +46,7 @@ static func default_data() -> Dictionary:
 		"gold": 0,
 		"marks": 0,
 		"upgrades": {},
+		"level_stars": {},  # level id -> best stars (1-3)
 		"faction_progress": {},  # faction id -> progress (PROGRESS_KEYS) of the factions not played now
 		"locale": "",
 		"music_volume": 0.6,
@@ -150,6 +152,7 @@ static func _read_progress(file: ConfigFile, section: String) -> Dictionary:
 		"gold": maxi(_read_int(file, section, "gold"), 0),
 		"marks": maxi(_read_int(file, section, "marks"), 0),
 		"upgrades": _read_levels(file, section, "upgrades"),
+		"level_stars": _read_stars(file, section, "level_stars"),
 	}
 
 
@@ -159,6 +162,7 @@ static func _write_progress(file: ConfigFile, section: String, progress: Diction
 	file.set_value(section, "gold", int(progress.get("gold", 0)))
 	file.set_value(section, "marks", int(progress.get("marks", 0)))
 	file.set_value(section, "upgrades", Dictionary(progress.get("upgrades", {})))
+	file.set_value(section, "level_stars", Dictionary(progress.get("level_stars", {})))
 
 
 static func _read_string(file: ConfigFile, section: String, key: String) -> String:
@@ -193,6 +197,20 @@ static func _read_levels(file: ConfigFile, section: String, key: String) -> Dict
 		if (typeof(id) == TYPE_STRING or typeof(id) == TYPE_STRING_NAME) and not String(id).is_empty() \
 				and typeof(level) == TYPE_INT and level > 0:
 			result[String(id)] = mini(level, MAX_UPGRADE_LEVEL)
+	return result
+
+
+## Level stars: string keys with whole values 1-3 are kept.
+static func _read_stars(file: ConfigFile, section: String, key: String) -> Dictionary:
+	var value: Variant = file.get_value(section, key, {})
+	var result := {}
+	if typeof(value) != TYPE_DICTIONARY:
+		return result
+	for id: Variant in value:
+		var stars: Variant = value[id]
+		if (typeof(id) == TYPE_STRING or typeof(id) == TYPE_STRING_NAME) and not String(id).is_empty() \
+				and typeof(stars) == TYPE_INT and stars >= 1:
+			result[String(id)] = mini(stars, 3)
 	return result
 
 

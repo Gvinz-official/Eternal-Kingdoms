@@ -438,3 +438,5 @@ STAT_ATTACK_SPEED,Attacks %.1f/s
 STAT_ARMOR,Armour %d
 STAT_COOLDOWN,Cooldown %.0f s
 MENU_FACTION,Faction: %s
+TERRITORY_STARS,Stars: %d of %d
+REWARD_NEW_BEST_STARS,New best result!

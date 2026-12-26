@@ -303,7 +303,7 @@ func _campaign(suffix: String) -> void:
 	root.get_node("FactionManager").select_faction(&"elves")
 	var edge = world.get_territory(&"forest_edge")
 	for i in 2:
-		progression.complete_level(edge.levels[i], world.campaign)
+		progression.complete_level(edge.levels[i], world.campaign, null, 3 - i)
 	screen = load("res://scenes/world_map/world_map.tscn").instantiate()
 	root.add_child(screen)
 	await _save("campaign_map_ru%s.png" % suffix)
@@ -326,9 +326,10 @@ func _campaign(suffix: String) -> void:
 	battle.free()
 	paused = false
 	for i in range(3, 5):
-		progression.complete_level(edge.levels[i], world.campaign)
+		progression.complete_level(edge.levels[i], world.campaign, null, i - 2)
 	screen = load("res://scenes/world_map/world_map.tscn").instantiate()
 	root.add_child(screen)
+	screen.select_territory(edge)
 	await _save("campaign_map_captured%s.png" % suffix)
 	screen.free()
 	var elves = root.get_node("FactionManager").get_faction(&"elves")

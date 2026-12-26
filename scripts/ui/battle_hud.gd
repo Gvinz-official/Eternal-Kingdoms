@@ -297,6 +297,8 @@ func _build_reward_display(reward: RewardResult) -> void:
 		_unlock_cards.add_child(_unlock_card(unit))
 	_unlock_cards.visible = _unlock_cards.get_child_count() > 0
 	var lines := PackedStringArray()
+	if reward.new_best_stars and not reward.first_victory:
+		lines.append(tr("REWARD_NEW_BEST_STARS"))
 	if reward.captured_territory != null:
 		lines.append(tr("REWARD_TERRITORY_CAPTURED") % tr(reward.captured_territory.display_name))
 	for territory in reward.opened_territories:

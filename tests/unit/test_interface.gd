@@ -100,3 +100,53 @@ func test_army_screen_describes_units_and_previews_the_orcs() -> void:
 	var stats: String = screen.describe_stats(FactionManager.get_faction(&"elves").get_unit(&"rune_sorcerer"))
 	assert_true(stats.contains(str(roundi(FactionManager.get_faction(&"elves").get_unit(&"rune_sorcerer").health))))
 	screen.free()
+
+
+func test_best_stars_are_saved_per_level_and_shown_on_the_map() -> void:
+	var original_save := ProgressionManager.get_save_path()
+	ProgressionManager.configure("user://test_stars.cfg")
+	ProgressionManager.reset_progress()
+	ProgressionManager.set_faction(&"elves")
+	var campaign: CampaignData = load(CAMPAIGN)
+	var territory := campaign.get_territory(&"forest_edge")
+	var level := territory.levels[0]
+	var first := ProgressionManager.complete_level(level, campaign, null, 2)
+	assert_eq(first.stars, 2)
+	assert_true(first.new_best_stars)
+	assert_eq(ProgressionManager.get_level_stars(level.level_id), 2)
+	var worse := ProgressionManager.complete_level(level, campaign, null, 1)
+	assert_false(worse.new_best_stars)
+	assert_eq(ProgressionManager.get_level_stars(level.level_id), 2, "the best result is kept")
+	var better := ProgressionManager.complete_level(level, campaign, null, 3)
+	assert_true(better.new_best_stars)
+	# Saved: a fresh load sees the stars.
+	ProgressionManager.configure("user://test_stars.cfg")
+	assert_eq(ProgressionManager.get_level_stars(level.level_id), 3)
+	assert_eq(ProgressionManager.get_territory_stars(territory), 3)
+	# Each faction keeps its own stars.
+	ProgressionManager.set_faction(&"humans")
+	assert_eq(ProgressionManager.get_level_stars(level.level_id), 0)
+	ProgressionManager.set_faction(&"elves")
+	assert_eq(ProgressionManager.get_level_stars(level.level_id), 3)
+	# The map shows them on the won level's button.
+	var screen: Control = load("res://scenes/world_map/world_map.tscn").instantiate()
+	add_child(screen)
+	await wait_frames(1)
+	screen.select_territory(territory)
+	await wait_frames(1)
+	var stars_label: Label = screen.get_level_buttons()[0].get_node_or_null("Stars")
+	assert_not_null(stars_label)
+	assert_eq(stars_label.text, "★★★")
+	assert_null(screen.get_level_buttons()[1].get_node_or_null("Stars"), "no stars on an unwon level")
+	screen.free()
+	ProgressionManager.reset_progress()
+	ProgressionManager.configure(original_save)
+
+
+func test_edited_saves_cannot_hold_impossible_stars() -> void:
+	var file := ConfigFile.new()
+	file.set_value("meta", "version", 4)
+	file.set_value("progress", "level_stars", {"forest_edge_1": 9, "forest_edge_2": -1, "forest_edge_3": "x", "": 2})
+	file.save("user://test_bad_stars.cfg")
+	var data := SaveManager.new("user://test_bad_stars.cfg").load_data()
+	assert_eq(data.level_stars, {"forest_edge_1": 3})
