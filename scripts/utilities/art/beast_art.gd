@@ -25,7 +25,7 @@ static func draw_grove_guardian(ci: CanvasItem, o: Vector2, s: float, tint: Colo
 	# Trunk, slightly tapered and bulging.
 	var trunk := K.pts(o, s, [Vector2(-24, 0), Vector2(-12, 2), Vector2(12, 2), Vector2(24, 0),
 		Vector2(21, -24), Vector2(22, -46), Vector2(18, -60), Vector2(-18, -60), Vector2(-22, -46), Vector2(-21, -24)])
-	K.body(ci, trunk, tint, alpha, s, o.x + 7 * s, 0.12, 0.25)
+	K.part(ci, trunk, tint, alpha, s, o.x + 7 * s, 0.12, 0.25)
 	# Bark grooves.
 	var groove := K.a(tint.darkened(0.45), alpha)
 	for line in [[Vector2(-13, -2), Vector2(-15, -22), Vector2(-12, -44)], [Vector2(1, -1), Vector2(3, -18)],
@@ -33,9 +33,9 @@ static func draw_grove_guardian(ci: CanvasItem, o: Vector2, s: float, tint: Colo
 		ci.draw_polyline(K.pts(o, s, line), groove, 1.8 * s, true)
 	# Moss patch and knot.
 	var moss := K.pts(o, s, [Vector2(-22, -16), Vector2(-14, -20), Vector2(-8, -14), Vector2(-12, -8), Vector2(-21, -8)])
-	K.body(ci, moss, MOSS, alpha, s)
+	K.part(ci, moss, MOSS, alpha, s)
 	var knot := K.ellipse(o + Vector2(12, -12) * s, Vector2(3.5, 4.5) * s, 12)
-	K.body(ci, knot, tint.darkened(0.4), alpha, s)
+	K.part(ci, knot, tint.darkened(0.4), alpha, s)
 	# Face: dark hollows with glowing eyes, a wooden grin.
 	for x in [-7.0, 9.0]:
 		var hollow := K.ellipse(o + Vector2(x, -42) * s, Vector2(5.5, 6) * s, 14)
@@ -60,7 +60,7 @@ static func draw_grove_guardian(ci: CanvasItem, o: Vector2, s: float, tint: Colo
 		var stem := o + (m as Vector2) * s
 		K.stroke(ci, stem, stem + Vector2(0, -5) * s, 2.2, Color(0.95, 0.9, 0.8), alpha, s)
 		var cap := K.pts(stem, s, [Vector2(-5, -4), Vector2(0, -9), Vector2(5, -4)])
-		K.body(ci, cap, MUSHROOM, alpha, s)
+		K.part(ci, cap, MUSHROOM, alpha, s)
 		ci.draw_circle(stem + Vector2(-1.5, -6) * s, 0.9 * s, K.a(Color.WHITE, alpha))
 
 
@@ -70,7 +70,7 @@ static func _leaf_cluster(ci: CanvasItem, center: Vector2, r: float, alpha: floa
 		var angle := i * TAU / 30.0
 		var bump := r * (0.9 + 0.1 * cos(angle * 6.0))
 		blob.append(center + Vector2(cos(angle), sin(angle)) * bump)
-	K.body(ci, blob, LEAVES, alpha, s, center.x + r * 0.35, 0.2, 0.15)
+	K.part(ci, blob, LEAVES, alpha, s, center.x + r * 0.35, 0.2, 0.15)
 	ci.draw_circle(center + Vector2(-0.3, -0.35) * r, r * 0.3, K.a(Color(0.55, 0.82, 0.45, 0.8), alpha))
 
 
@@ -105,29 +105,29 @@ static func _wolf_body(ci: CanvasItem, o: Vector2, s: float, fur: Color, eye_col
 	# Tail.
 	var tail := K.pts(o, s, [Vector2(-22, -32) * f, Vector2(-38, -48) * f, Vector2(-44, -40) * f,
 		Vector2(-36, -32) * f, Vector2(-22, -26) * f])
-	K.body(ci, tail, fur, alpha, s)
+	K.part(ci, tail, fur, alpha, s)
 	# Body.
 	var torso := K.pts(o, s, [Vector2(-26, -22) * f, Vector2(-28, -34) * f, Vector2(-14, -44) * f,
 		Vector2(10, -46) * f, Vector2(24, -40) * f, Vector2(26, -26) * f, Vector2(14, -18) * f, Vector2(-14, -18) * f])
-	K.body(ci, torso, fur, alpha, s, o.x + 6 * s)
+	K.part(ci, torso, fur, alpha, s, o.x + 6 * s)
 	var chest := K.pts(o, s, [Vector2(14, -22) * f, Vector2(21, -36) * f, Vector2(25, -27) * f, Vector2(19, -19) * f])
 	K.fill(ci, chest, K.a(belly, alpha))
 	# Fur tufts along the back.
 	for x in [-12.0, -2.0, 8.0]:
 		var tuft := K.pts(o, s, [Vector2(x - 4, -43) * f, Vector2(x + 1, -50) * f, Vector2(x + 4, -44) * f])
-		K.body(ci, tuft, fur.darkened(0.12), alpha, s)
+		K.part(ci, tuft, fur.darkened(0.12), alpha, s)
 	for x in [-18.0, 12.0]:
 		_leg(ci, o + Vector2(x * dir, 0) * s, s, fur, alpha)
 	# Head with ears, snout and teeth.
 	var head := o + Vector2(28 * dir, -42) * s
 	for ear in [-6.0, 3.0]:
 		var e := K.pts(head, s, [Vector2(ear - 4, -6) * f, Vector2(ear - 1, -19) * f, Vector2(ear + 4, -6) * f])
-		K.body(ci, e, fur.darkened(0.15), alpha, s)
+		K.part(ci, e, fur.darkened(0.15), alpha, s)
 	var skull := K.pts(head, s, [Vector2(-10, 6) * f, Vector2(-11, -4) * f, Vector2(-3, -10) * f,
 		Vector2(6, -8) * f, Vector2(19, -2) * f, Vector2(20, 3) * f, Vector2(8, 8) * f])
-	K.body(ci, skull, fur, alpha, s)
+	K.part(ci, skull, fur, alpha, s)
 	var jaw := K.pts(head, s, [Vector2(-2, 8) * f, Vector2(17, 4) * f, Vector2(14, 9) * f, Vector2(0, 11) * f])
-	K.body(ci, jaw, fur.darkened(0.2), alpha, s)
+	K.part(ci, jaw, fur.darkened(0.2), alpha, s)
 	for t in [8.0, 13.0]:
 		K.fill(ci, K.pts(head, s, [Vector2(t, 3.5) * f, Vector2(t + 1.2, 7) * f, Vector2(t + 2.4, 3.5) * f]),
 			K.a(Color.WHITE, alpha))
@@ -139,6 +139,6 @@ static func _wolf_body(ci: CanvasItem, o: Vector2, s: float, fur: Color, eye_col
 static func _leg(ci: CanvasItem, foot: Vector2, s: float, fur: Color, alpha: float) -> void:
 	var leg := K.pts(foot, s, [Vector2(-5, -26), Vector2(5, -26), Vector2(3, -12), Vector2(2.4, -3),
 		Vector2(-2.4, -3), Vector2(-3, -12)])
-	K.body(ci, leg, fur, alpha, s)
+	K.part(ci, leg, fur, alpha, s)
 	var paw := K.ellipse(foot + Vector2(0, -1.5) * s, Vector2(4.5, 2.6) * s, 12)
-	K.body(ci, paw, fur.darkened(0.1), alpha, s)
+	K.part(ci, paw, fur.darkened(0.1), alpha, s)
