@@ -240,6 +240,7 @@ func _content(suffix: String) -> void:
 		orc.global_position.x = battle.grid.to_global(Vector2((spots[i].x + 0.5) * battle.grid.cell_size.x, 0)).x
 	battle.combat.process_mode = Node.PROCESS_MODE_DISABLED
 	battle.enemies.process_mode = Node.PROCESS_MODE_DISABLED
+	await _settle_figures(battle)
 	battle.units.process_mode = Node.PROCESS_MODE_DISABLED
 	await create_timer(0.4).timeout
 	await _save("content_roster%s.png" % suffix)
@@ -380,6 +381,7 @@ func _hills(suffix: String) -> void:
 		e.global_position.x = battle.grid.to_global(Vector2((pair[2] + 0.5) * battle.grid.cell_size.x, 0)).x
 	battle.combat.process_mode = Node.PROCESS_MODE_DISABLED
 	battle.enemies.process_mode = Node.PROCESS_MODE_DISABLED
+	await _settle_figures(battle)
 	battle.units.process_mode = Node.PROCESS_MODE_DISABLED
 	battle.grid.hovered_cell = Vector2i(6, 1)
 	await _save("hills_field%s.png" % suffix)
@@ -451,6 +453,7 @@ func _wastes(suffix: String) -> void:
 		var e = battle.enemies.spawn_enemy(o.get_enemy(pair[0]), pair[1])
 		e.global_position.x = battle.grid.to_global(Vector2((pair[2] + 0.5) * battle.grid.cell_size.x, 0)).x
 		e.process_mode = Node.PROCESS_MODE_DISABLED
+	await _settle_figures(battle)
 	battle.units.process_mode = Node.PROCESS_MODE_DISABLED
 	var fissures = battle.fissures
 	fissures._timers[fissures.cells.find(Vector2i(2, 0))] = 1.0  # glowing warning
@@ -599,6 +602,7 @@ func _marches(suffix: String) -> void:
 		var e = battle.enemies.spawn_enemy(o.get_enemy(pair[0]), pair[1])
 		e.global_position.x = battle.grid.to_global(Vector2((pair[2] + 0.5) * battle.grid.cell_size.x, 0)).x
 		e.process_mode = Node.PROCESS_MODE_DISABLED
+	await _settle_figures(battle)
 	battle.units.process_mode = Node.PROCESS_MODE_DISABLED
 	await create_timer(0.3).timeout
 	await _save("marches_field%s.png" % suffix, 2)
@@ -784,3 +788,13 @@ func _fronts(suffix: String) -> void:
 		screen.select_territory(territory)
 		await _save("%s_map%s.png" % [front[1], suffix])
 		screen.free()
+
+
+## Lets the placement "pop" of freshly placed defenders finish before the
+## unit layer is frozen; otherwise they are captured squashed mid-animation.
+func _settle_figures(battle) -> void:
+	await create_timer(0.35).timeout
+	for unit in battle.units.get_children():
+		var figure = unit.get_node_or_null("Visual")
+		if figure != null and figure is Node2D:
+			figure.scale = Vector2.ONE

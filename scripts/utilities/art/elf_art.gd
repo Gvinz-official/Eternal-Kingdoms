@@ -40,20 +40,20 @@ static func draw(ci: CanvasItem, o: Vector2, s: float, tint: Color, accent: Colo
 	var back := K.pts(o, s, [Vector2(-15, -64), Vector2(-19, -44), Vector2(-14, -30),
 		Vector2(4, -32), Vector2(14, -48), Vector2(12, -64)])
 	if HOODED.has(variant):
-		K.body(ci, back, tint.darkened(0.3), alpha, s)
+		K.volume(ci, back, tint.darkened(0.3), alpha, s)
 	else:
-		K.body(ci, back, hair.darkened(0.12), alpha, s)
+		K.volume(ci, back, hair.darkened(0.12), alpha, s)
 	_draw_staff(ci, o, s, accent, alpha, variant)
 
 	# Little boots under the robe.
 	for x in [-8.0, 8.0]:
-		var boot := K.ellipse(o + Vector2(x, 1) * s, Vector2(7, 4) * s, 14)
-		K.body(ci, boot, BOOTS, alpha, s)
+		var boot := K.ellipse(o + Vector2(x, 1 - (1.5 if x < 0.0 else 0.0)) * s, Vector2(7, 4) * s, 14)
+		K.volume(ci, boot, BOOTS.darkened(0.2) if x < 0.0 else BOOTS, alpha, s)
 
 	# Robe: a bell with a darker right side, a lighter front panel and a hem trim.
 	var robe := K.pts(o, s, [Vector2(-wide, 0), Vector2(-wide * 0.55, 2.5), Vector2(0, 3),
 		Vector2(wide * 0.55, 2.5), Vector2(wide, 0), Vector2(13, -40), Vector2(0, -42), Vector2(-13, -40)])
-	K.body(ci, robe, tint, alpha, s, o.x + 6 * s)
+	K.volume(ci, robe, tint, alpha, s, o.x + 6 * s)
 	var panel := K.pts(o, s, [Vector2(-5, -40), Vector2(5, -40), Vector2(8, 2.8), Vector2(-8, 2.8)])
 	K.gradient(ci, panel, K.a(tint.lightened(0.32), alpha), K.a(tint.lightened(0.12), alpha))
 	ci.draw_line(o + Vector2(-5, -38) * s, o + Vector2(-8, 1) * s, K.a(accent, alpha), 1.6 * s, true)
@@ -61,35 +61,38 @@ static func draw(ci: CanvasItem, o: Vector2, s: float, tint: Color, accent: Colo
 	var hem := K.pts(o, s, [Vector2(-wide, 0), Vector2(-wide * 0.55, 2.5), Vector2(0, 3),
 		Vector2(wide * 0.55, 2.5), Vector2(wide, 0), Vector2(wide - 1.2, -5), Vector2(wide * 0.55, -2.5),
 		Vector2(0, -2), Vector2(-wide * 0.55, -2.5), Vector2(-wide + 1.2, -5)])
-	K.body(ci, hem, accent, alpha, s, INF, 0.2, 0.1)
+	K.volume(ci, hem, accent, alpha, s, INF, 0.2, 0.1)
 	for x in [-14.0, 0.0, 14.0]:
 		ci.draw_circle(o + Vector2(x, -1) * s, 1.3 * s, K.a(Color.WHITE, 0.8 * alpha))
 	if variant == &"sun" or variant == &"archmage":
 		var stole := K.pts(o, s, [Vector2(-3, -40), Vector2(3, -40), Vector2(4, -6), Vector2(0, -2), Vector2(-4, -6)])
-		K.body(ci, stole, accent if variant == &"sun" else GOLD, alpha, s)
+		K.volume(ci, stole, accent if variant == &"sun" else GOLD, alpha, s)
 
 	# Belt with a gem buckle.
 	var belt_half := 13.0 + (wide - 13.0) * 0.45
 	var belt := K.pts(o, s, [Vector2(-belt_half, -24), Vector2(belt_half, -24),
 		Vector2(belt_half - 0.6, -19.5), Vector2(-belt_half + 0.6, -19.5)])
-	K.body(ci, belt, tint.darkened(0.45), alpha, s)
+	K.volume(ci, belt, tint.darkened(0.45), alpha, s)
 	K.ball(ci, o + Vector2(0, -21.8) * s, 3.4 * s, accent, alpha, s)
 
+	# The mantle's shadow falling over the robe.
+	K.occlusion(ci, o + Vector2(1, -30) * s, Vector2(16, 3.5) * s, alpha)
 	# Shoulder mantle.
 	var mantle_color := GOLD if variant == &"archmage" else tint.darkened(0.22)
 	var mantle := K.pts(o, s, [Vector2(-15, -42), Vector2(15, -42), Vector2(19, -31),
 		Vector2(8, -28), Vector2(0, -30), Vector2(-8, -28), Vector2(-19, -31)])
-	K.body(ci, mantle, mantle_color, alpha, s, o.x + 7 * s)
+	K.volume(ci, mantle, mantle_color, alpha, s, o.x + 7 * s)
 	ci.draw_circle(o + Vector2(-9, -35) * s, 1.8 * s, K.a(accent, alpha))
 
 	# Front arm: flared sleeve and a hand around the staff.
 	var sleeve := K.pts(o, s, [Vector2(4, -40), Vector2(13, -39), Vector2(26, -30),
 		Vector2(23, -22), Vector2(14, -25), Vector2(4, -30)])
-	K.body(ci, sleeve, tint.darkened(0.12), alpha, s, o.x + 18 * s)
+	K.volume(ci, sleeve, tint.darkened(0.12), alpha, s, o.x + 18 * s)
 	var cuff := K.pts(o, s, [Vector2(21, -31), Vector2(26, -30), Vector2(23.5, -22), Vector2(19, -24)])
-	K.body(ci, cuff, accent, alpha, s, INF, 0.2, 0.1)
+	K.volume(ci, cuff, accent, alpha, s, INF, 0.2, 0.1)
 	K.ball(ci, o + Vector2(24, -29) * s, 4.6 * s, SKIN, alpha, s, false)
 
+	K.occlusion(ci, o + Vector2(2, -42) * s, Vector2(12, 4) * s, alpha)
 	_draw_head(ci, head, s, tint, accent, hair, alpha, variant)
 
 
@@ -120,21 +123,21 @@ static func _draw_head(ci: CanvasItem, head: Vector2, s: float, tint: Color, acc
 	# Long pointed ears (behind the face).
 	for side in [-1.0, 1.0]:
 		var ear := K.pts(head, s, [Vector2(side * 11, -2), Vector2(side * 27, -12), Vector2(side * 13, 6)])
-		K.body(ci, ear, SKIN, alpha, s)
+		K.volume(ci, ear, SKIN, alpha, s)
 		ci.draw_line(head + Vector2(side * 14, 0) * s, head + Vector2(side * 23, -9) * s,
 			K.a(Color(1, 0.6, 0.6, 0.6), alpha), 1.4 * s, true)
 	# Face.
 	var face := K.ellipse(head, Vector2(15, 14.5) * s, 26)
-	K.body(ci, face, SKIN, alpha, s, head.x + 9 * s, 0.06, 0.06)
+	K.volume(ci, face, SKIN, alpha, s, head.x + 9 * s, 0.06, 0.06)
 	var hooded := HOODED.has(variant)
 	if not hooded:
 		# Fringe and side locks.
 		var fringe := K.pts(head, s, [Vector2(-15.5, -1), Vector2(-14, -9), Vector2(-7, -15.5),
 			Vector2(3, -16), Vector2(12, -11), Vector2(15.5, -2), Vector2(10, -7), Vector2(4, -4),
 			Vector2(-2, -8), Vector2(-8, -3)])
-		K.body(ci, fringe, hair, alpha, s, head.x + 8 * s)
+		K.volume(ci, fringe, hair, alpha, s, head.x + 8 * s)
 		var lock := K.pts(head, s, [Vector2(-15.5, -3), Vector2(-17, 12), Vector2(-12, 9), Vector2(-11.5, -2)])
-		K.body(ci, lock, hair, alpha, s)
+		K.volume(ci, lock, hair, alpha, s)
 	# Eyes, brows, cheeks, smile.
 	var iris: Color = IRIS.get(variant, IRIS[&"caster"])
 	var calm := variant == &"moon" or variant == &"archmage"
@@ -158,12 +161,12 @@ static func _draw_headwear(ci: CanvasItem, head: Vector2, s: float, tint: Color,
 			_wizard_hat(ci, head, s, tint.darkened(0.1), accent, alpha, 50.0, true)
 		&"frost":
 			var circlet := K.pts(head, s, [Vector2(-14, -6), Vector2(14, -6), Vector2(13, -9.5), Vector2(-13, -9.5)])
-			K.body(ci, circlet, Color(0.75, 0.9, 1.0), alpha, s)
+			K.volume(ci, circlet, Color(0.75, 0.9, 1.0), alpha, s)
 			for i in 5:
 				var x := -10.0 + i * 5.0
 				var tall := 15.0 - absf(x) * 0.6
 				var spike := K.pts(head, s, [Vector2(x - 2.6, -9), Vector2(x, -9 - tall), Vector2(x + 2.6, -9)])
-				K.body(ci, spike, Color(0.78, 0.95, 1.0), alpha, s, head.x + (x + 0.5) * s, 0.3, 0.05)
+				K.volume(ci, spike, Color(0.78, 0.95, 1.0), alpha, s, head.x + (x + 0.5) * s, 0.3, 0.05)
 		&"sun":
 			ci.draw_arc(head, 14.0 * s, PI * 1.12, PI * 1.88, 18, K.a(GOLD, alpha), 3.2 * s, true)
 			K.ball(ci, head + Vector2(0, -13.5) * s, 3.2 * s, accent.lightened(0.2), alpha, s)
@@ -177,7 +180,7 @@ static func _hood(ci: CanvasItem, head: Vector2, s: float, tint: Color, accent: 
 	var hood := K.pts(head, s, [Vector2(-17, 6), Vector2(-18.5, -6), Vector2(-11, -18),
 		Vector2(0, -23), Vector2(11, -18), Vector2(18.5, -6), Vector2(17, 6),
 		Vector2(13, -2), Vector2(9, -9), Vector2(0, -12), Vector2(-9, -9), Vector2(-13, -2)])
-	K.body(ci, hood, hood_color, alpha, s, head.x + 9 * s)
+	K.volume(ci, hood, hood_color, alpha, s, head.x + 9 * s)
 	ci.draw_polyline(K.pts(head, s, [Vector2(-13, -2), Vector2(-9, -9), Vector2(0, -12),
 		Vector2(9, -9), Vector2(13, -2)]), K.a(accent, alpha), 1.6 * s, true)
 	match variant:
@@ -195,19 +198,19 @@ static func _hood(ci: CanvasItem, head: Vector2, s: float, tint: Color, accent: 
 		_:
 			# Leaf brooch.
 			var leaf := K.pts(head, s, [Vector2(-3, -15), Vector2(0, -21), Vector2(3, -15), Vector2(0, -12.5)])
-			K.body(ci, leaf, accent, alpha, s)
+			K.volume(ci, leaf, accent, alpha, s)
 
 
 static func _wizard_hat(ci: CanvasItem, head: Vector2, s: float, color: Color, accent: Color,
 		alpha: float, height: float, stars: bool) -> void:
 	var brim := K.ellipse(head + Vector2(0, -9) * s, Vector2(23, 5.5) * s, 24)
-	K.body(ci, brim, color.darkened(0.1), alpha, s, head.x + 12 * s)
+	K.volume(ci, brim, color.darkened(0.1), alpha, s, head.x + 12 * s)
 	var cone := K.pts(head, s, [Vector2(-13, -10), Vector2(13, -10), Vector2(8, -10 - height * 0.45),
 		Vector2(5, -10 - height * 0.8), Vector2(-4, -10 - height), Vector2(-2, -10 - height * 0.75),
 		Vector2(-7, -10 - height * 0.4)])
-	K.body(ci, cone, color, alpha, s, head.x + 4 * s)
+	K.volume(ci, cone, color, alpha, s, head.x + 4 * s)
 	var band := K.pts(head, s, [Vector2(-13, -10), Vector2(13, -10), Vector2(12, -15), Vector2(-12, -15)])
-	K.body(ci, band, GOLD if stars else accent, alpha, s, INF, 0.2, 0.1)
+	K.volume(ci, band, GOLD if stars else accent, alpha, s, INF, 0.2, 0.1)
 	if stars:
 		K.sparkle(ci, head + Vector2(-1, -28) * s, 4.0 * s, GOLD, alpha)
 		K.sparkle(ci, head + Vector2(3, -40) * s, 2.8 * s, accent, alpha)
@@ -232,7 +235,7 @@ static func _draw_staff(ci: CanvasItem, o: Vector2, s: float, accent: Color, alp
 			for shard in [Vector2(0, -17), Vector2(-9, -9), Vector2(9, -10)]:
 				var tip: Vector2 = top + (shard as Vector2) * s
 				var crystal := PackedVector2Array([top + Vector2(-3.2, 2) * s, tip, top + Vector2(3.2, 2) * s])
-				K.body(ci, crystal, Color(0.8, 0.96, 1.0), alpha, s, INF, 0.3, 0.05)
+				K.volume(ci, crystal, Color(0.8, 0.96, 1.0), alpha, s, INF, 0.3, 0.05)
 			K.ball(ci, top, 3.8 * s, Color.WHITE, alpha, s)
 		&"sun":
 			for i in 8:
@@ -256,7 +259,7 @@ static func _draw_staff(ci: CanvasItem, o: Vector2, s: float, accent: Color, alp
 		&"archmage":
 			var claw := K.pts(top, s, [Vector2(-8, 6), Vector2(-10, -6), Vector2(-4, 2), Vector2(4, 2),
 				Vector2(10, -6), Vector2(8, 6)])
-			K.body(ci, claw, GOLD, alpha, s)
+			K.volume(ci, claw, GOLD, alpha, s)
 			K.ball(ci, top + Vector2(0, -3) * s, 7.0 * s, accent, alpha, s)
 			for i in 3:
 				var mark := top + Vector2.from_angle(i * TAU / 3.0 - 0.5) * 17.0 * s
@@ -268,5 +271,5 @@ static func _draw_staff(ci: CanvasItem, o: Vector2, s: float, accent: Color, alp
 					var mark := top + Vector2.from_angle(i * TAU / 4.0 + 0.4) * 15.0 * s
 					K.ball(ci, mark, 2.4 * s, accent, alpha, s, false)
 			var gem := K.pts(top, s, [Vector2(0, -10), Vector2(6.5, 0), Vector2(0, 9), Vector2(-6.5, 0)])
-			K.body(ci, gem, accent, alpha, s, top.x + 1 * s, 0.35, 0.1)
+			K.volume(ci, gem, accent, alpha, s, top.x + 1 * s, 0.35, 0.1)
 			ci.draw_line(top + Vector2(-2, -4) * s, top + Vector2(0, -7) * s, K.a(Color.WHITE, 0.9 * alpha), 1.4 * s, true)

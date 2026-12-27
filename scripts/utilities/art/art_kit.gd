@@ -99,6 +99,75 @@ static func body(ci: CanvasItem, shape: PackedVector2Array, base: Color, alpha: 
 	outline(ci, shape, s, alpha)
 
 
+## Fills the part of [param shape] left of canvas x [param cut_x].
+static func shade_left(ci: CanvasItem, shape: PackedVector2Array, cut_x: float, color: Color) -> void:
+	var half := PackedVector2Array([
+		Vector2(-100000, -100000), Vector2(cut_x, -100000),
+		Vector2(cut_x, 100000), Vector2(-100000, 100000),
+	])
+	for piece in Geometry2D.intersect_polygons(shape, half):
+		fill(ci, piece, color)
+
+
+static func _bounds(shape: PackedVector2Array) -> Rect2:
+	var r := Rect2(shape[0], Vector2.ZERO)
+	for p in shape:
+		r = r.expand(p)
+	return r
+
+
+## A rounded, lit body part for light from the upper left: a stronger
+## top-to-bottom gradient, a form shadow on the right third (or right of
+## [param shade_x]), a cool reflected light along the shadow's far edge and a
+## warm rim on the lit left edge, then the ink outline.
+static func volume(ci: CanvasItem, shape: PackedVector2Array, base: Color, alpha: float, s: float,
+		shade_x := INF, light := 0.2, dark := 0.28) -> void:
+	if shape.size() < 3 or Geometry2D.triangulate_polygon(shape).is_empty():
+		return
+	var box := _bounds(shape)
+	gradient(ci, shape, a(base.lightened(light), alpha), a(base.darkened(dark), alpha))
+	var cut := shade_x if shade_x < INF else box.position.x + box.size.x * 0.66
+	shade_right(ci, shape, cut, a(Color(base.darkened(0.5), 0.42), alpha))
+	# Bounce light inside the shadow, near the far edge.
+	if box.size.x > 6.0 * s:
+		shade_right(ci, shape, box.end.x - box.size.x * 0.1, a(Color(0.6, 0.75, 1.0, 0.12), alpha))
+	# Rim light on the lit side and a soft top highlight.
+	shade_left(ci, shape, box.position.x + maxf(box.size.x * 0.14, 1.2 * s), a(Color(1.0, 0.96, 0.85, 0.22), alpha))
+	shade_above(ci, shape, box.position.y + box.size.y * 0.16, a(Color(1, 1, 1, 0.1), alpha))
+	outline(ci, shape, s, alpha)
+
+
+## Polished metal: sky reflected in the upper half, a hard horizon line, dark
+## ground reflection below, a form shadow on the right and a bright glint.
+static func metal(ci: CanvasItem, shape: PackedVector2Array, base: Color, alpha: float, s: float,
+		shade_x := INF) -> void:
+	if shape.size() < 3 or Geometry2D.triangulate_polygon(shape).is_empty():
+		return
+	var box := _bounds(shape)
+	gradient(ci, shape, a(base.lightened(0.5).lerp(Color(0.8, 0.9, 1.0), 0.25), alpha), a(base.darkened(0.15), alpha))
+	var horizon := box.position.y + box.size.y * 0.5
+	var below := PackedVector2Array([Vector2(-100000, horizon), Vector2(100000, horizon),
+		Vector2(100000, 100000), Vector2(-100000, 100000)])
+	for piece in Geometry2D.intersect_polygons(shape, below):
+		gradient(ci, piece, a(base.darkened(0.42), alpha), a(base.darkened(0.12), alpha))
+	var cut := shade_x if shade_x < INF else box.position.x + box.size.x * 0.7
+	shade_right(ci, shape, cut, a(Color(base.darkened(0.6), 0.35), alpha))
+	shade_left(ci, shape, box.position.x + maxf(box.size.x * 0.12, 1.2 * s), a(Color(1, 1, 1, 0.25), alpha))
+	outline(ci, shape, s, alpha)
+	# Glint: a short bright stroke and a sparkle point in the upper left.
+	if box.size.x > 5.0 * s and box.size.y > 5.0 * s:
+		var g := box.position + Vector2(box.size.x * 0.3, box.size.y * 0.24)
+		ci.draw_line(g - Vector2(box.size.x * 0.12, -box.size.y * 0.05), g + Vector2(box.size.x * 0.12, -box.size.y * 0.05),
+			a(Color(1, 1, 1, 0.8), alpha), maxf(1.2 * s, 1.0), true)
+		ci.draw_circle(g + Vector2(box.size.x * 0.12, -box.size.y * 0.05), 1.1 * s, a(Color(1, 1, 1, 0.9), alpha))
+
+
+## Soft contact shadow where one part tucks under another (chin, arms, belt).
+static func occlusion(ci: CanvasItem, center: Vector2, radii: Vector2, alpha: float) -> void:
+	ci.draw_colored_polygon(ellipse(center, radii, 18), a(Color(0.05, 0.03, 0.06, 0.28), alpha))
+	ci.draw_colored_polygon(ellipse(center, radii * 0.6, 14), a(Color(0.05, 0.03, 0.06, 0.18), alpha))
+
+
 ## Outlined circle with a soft shade and a highlight.
 static func ball(ci: CanvasItem, center: Vector2, radius: float, base: Color, alpha: float,
 		s: float, shine := true) -> void:
