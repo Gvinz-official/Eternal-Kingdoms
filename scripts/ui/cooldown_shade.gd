@@ -10,7 +10,7 @@ extends Control
 			return
 		ratio = value
 		queue_redraw()
-@export var color: Color = Color(0.02, 0.02, 0.04, 0.62)
+@export var color: Color = Color(0.02, 0.02, 0.05, 0.7)
 
 
 func _draw() -> void:

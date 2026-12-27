@@ -26,6 +26,8 @@ var _secondary_color := Color.TRANSPARENT
 var _secondary_style: StringName = &"ingot"
 var _secondary_icon: ResourceIcon
 var _secondary_label: Label
+## Seconds left while the card recharges, big over the portrait.
+var _countdown: Label
 
 
 func setup(unit_data: UnitData) -> void:
@@ -37,6 +39,20 @@ func setup(unit_data: UnitData) -> void:
 func _ready() -> void:
 	pressed.connect(func() -> void: card_pressed.emit(unit))
 	set_selected(false)
+	_countdown = Label.new()
+	_countdown.name = "Countdown"
+	_countdown.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_countdown.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_countdown.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_countdown.add_theme_font_size_override(&"font_size", 26)
+	_countdown.add_theme_color_override(&"font_color", Color(1.0, 0.93, 0.7))
+	_countdown.add_theme_color_override(&"font_outline_color", Color(0.05, 0.03, 0.06))
+	_countdown.add_theme_constant_override(&"outline_size", 6)
+	_countdown.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	_countdown.visible = false
+	add_child(_countdown)
+	_countdown.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_countdown.offset_bottom = -26.0  # centred over the portrait, above the name and cost
 	_refresh()
 
 
@@ -48,9 +64,22 @@ func set_availability(affordable: bool, cooldown_ratio: float) -> void:
 	_affordable = affordable
 	_cooldown_ratio = cooldown_ratio
 	_cooldown_shade.ratio = cooldown_ratio
-	_cost_label.add_theme_color_override(&"font_color",
-		COST_COLOR if affordable else COST_COLOR_UNAFFORDABLE)
-	modulate = Color.WHITE if is_available() else UNAVAILABLE_TINT
+	var recharging := cooldown_ratio > 0.0
+	var cost_color := COST_COLOR if affordable else COST_COLOR_UNAFFORDABLE
+	_cost_label.add_theme_color_override(&"font_color", cost_color.darkened(0.35) if recharging and affordable else cost_color)
+	# The whole card dims only when the resource is short; while recharging the
+	# curtain and the countdown show how long is left.
+	modulate = Color.WHITE if affordable else UNAVAILABLE_TINT
+	if _countdown != null:
+		_countdown.visible = recharging
+		if recharging and unit != null:
+			_countdown.text = str(ceili(cooldown_ratio * unit.cooldown))
+
+
+
+
+func get_countdown_text() -> String:
+	return _countdown.text if _countdown != null and _countdown.visible else ""
 
 
 func is_available() -> bool:

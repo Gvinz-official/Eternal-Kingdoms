@@ -252,3 +252,21 @@ func test_economy_data_is_valid() -> void:
 	assert_empty(faction.economy.validate())
 	assert_eq(faction.economy.sky_drop_amount, 25, "GDD: nature orb +25")
 	assert_eq(novice.production_amount, 25, "GDD: novice produces +25")
+
+
+func test_card_lights_up_again_once_recharged_and_affordable() -> void:
+	await _start_battle()
+	await wait_frames(1)
+	var card := battle.hud.get_cards()[0]
+	battle.deployment.deploy(novice, Vector2i(0, 0))
+	await wait_frames(1)
+	assert_false(card.is_available(), "not usable while recharging")
+	assert_eq(card.get_countdown_text(), str(ceili(novice.cooldown)), "seconds left shown on the card")
+	assert_eq(card.modulate, Color.WHITE, "the card is not greyed out just for recharging")
+	await simulate(novice.cooldown + 0.5)
+	await wait_frames(2)
+	assert_true(card.is_available())
+	assert_eq(card.get_countdown_text(), "", "no countdown once ready")
+	battle.resources.try_spend(battle.resources.get_amount() - 10)
+	await wait_frames(1)
+	assert_ne(card.modulate, Color.WHITE, "greyed out when the resource is short")
