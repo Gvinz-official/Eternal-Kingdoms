@@ -50,6 +50,24 @@ mkdir -p build/android
 godot --headless --path . --export-debug "Android" build/android/EternalKingdoms.apk
 ```
 
+Проверено: подписанный release-APK (~53 МБ, arm64 + armv7) собран в
+контейнере разработки. Что для этого понадобилось:
+- в настройках проекта включено `rendering/textures/vram_compression/import_etc2_astc`
+  (без него Godot отказывается экспортировать под Android);
+- шаблоны `android_release.apk` / `android_debug.apk` в папке шаблонов 4.8.stable;
+- Godot 4.8 проверяет в SDK наличие `platform-tools/adb`,
+  `build-tools/36.1.0/` (apksigner, zipalign) и `platforms/android-36/`;
+- ключ публикации передаётся через переменные окружения, а не через пресет:
+
+```bash
+export GODOT_ANDROID_KEYSTORE_RELEASE_PATH=/путь/к/eternal_kingdoms_release.keystore
+export GODOT_ANDROID_KEYSTORE_RELEASE_USER=eternal_kingdoms
+export GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD=...   # из KEYSTORE_INFO.txt
+godot --headless --path . --export-release "Android" build/android/EternalKingdoms.apk
+```
+
+Материалы для страницы itch.io — см. `docs/ITCH_PAGE.md`.
+
 Для Google Play нужен формат AAB: включите в пресете
 `gradle_build/use_gradle_build=true`, `gradle_build/export_format=1` и
 установите шаблон сборки Android («Проект → Установить шаблон сборки Android»).

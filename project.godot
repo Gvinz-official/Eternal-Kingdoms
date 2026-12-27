@@ -51,4 +51,5 @@ locale/translations=PackedStringArray("res://localization/en.en.translation", "r
 
 renderer/rendering_method="gl_compatibility"
 renderer/rendering_method.mobile="gl_compatibility"
+textures/vram_compression/import_etc2_astc=true
 environment/defaults/default_clear_color=Color(0.055, 0.047, 0.075, 1)
