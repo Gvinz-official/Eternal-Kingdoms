@@ -59,7 +59,9 @@ func _ready() -> void:
 ## Updates the availability display: dimmed when the unit cannot be bought,
 ## with a shrinking curtain while the card recharges.
 func set_availability(affordable: bool, cooldown_ratio: float) -> void:
-	if affordable == _affordable and is_equal_approx(cooldown_ratio, _cooldown_ratio):
+	# Exact comparison: reaching zero must always refresh, even from a tiny
+	# remainder that is_equal_approx would treat as equal.
+	if affordable == _affordable and cooldown_ratio == _cooldown_ratio:
 		return
 	_affordable = affordable
 	_cooldown_ratio = cooldown_ratio

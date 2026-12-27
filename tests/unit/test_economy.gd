@@ -270,3 +270,14 @@ func test_card_lights_up_again_once_recharged_and_affordable() -> void:
 	battle.resources.try_spend(battle.resources.get_amount() - 10)
 	await wait_frames(1)
 	assert_ne(card.modulate, Color.WHITE, "greyed out when the resource is short")
+
+
+func test_countdown_disappears_even_after_a_tiny_last_remainder() -> void:
+	await _start_battle()
+	await wait_frames(1)
+	var card := battle.hud.get_cards()[0]
+	card.set_availability(true, 0.000004)
+	assert_eq(card.get_countdown_text(), "1")
+	card.set_availability(true, 0.0)
+	assert_eq(card.get_countdown_text(), "", "the last second is cleared at zero")
+	assert_true(card.is_available())

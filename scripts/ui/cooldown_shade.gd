@@ -6,7 +6,7 @@ extends Control
 
 @export_range(0.0, 1.0) var ratio: float = 0.0:
 	set(value):
-		if is_equal_approx(value, ratio):
+		if value == ratio:
 			return
 		ratio = value
 		queue_redraw()
