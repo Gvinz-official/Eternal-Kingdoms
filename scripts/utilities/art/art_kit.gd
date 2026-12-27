@@ -162,6 +162,23 @@ static func metal(ci: CanvasItem, shape: PackedVector2Array, base: Color, alpha:
 		ci.draw_circle(g + Vector2(box.size.x * 0.12, -box.size.y * 0.05), 1.1 * s, a(Color(1, 1, 1, 0.9), alpha))
 
 
+## Picks the treatment by colour: steel, iron, gold and bronze get polished
+## metal, everything else rounded volume.
+static func part(ci: CanvasItem, shape: PackedVector2Array, base: Color, alpha: float, s: float,
+		shade_x := INF, light := 0.2, dark := 0.28) -> void:
+	if is_metal(base):
+		metal(ci, shape, base, alpha, s, shade_x)
+	else:
+		volume(ci, shape, base, alpha, s, shade_x, light, dark)
+
+
+static func is_metal(c: Color) -> bool:
+	var steel := c.s < 0.15 and c.v > 0.4 and c.v < 0.88
+	var gold := absf(c.h - 0.121) < 0.04 and c.s > 0.5 and c.s < 0.8 and c.v > 0.75
+	var bronze := absf(c.h - 0.083) < 0.015 and c.s > 0.6 and c.s < 0.75 and c.v > 0.65 and c.v < 0.88
+	return steel or gold or bronze
+
+
 ## Soft contact shadow where one part tucks under another (chin, arms, belt).
 static func occlusion(ci: CanvasItem, center: Vector2, radii: Vector2, alpha: float) -> void:
 	ci.draw_colored_polygon(ellipse(center, radii, 18), a(Color(0.05, 0.03, 0.06, 0.28), alpha))

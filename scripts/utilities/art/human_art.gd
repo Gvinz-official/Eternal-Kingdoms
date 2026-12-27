@@ -52,16 +52,7 @@ static func draw(ci: CanvasItem, o: Vector2, s: float, tint: Color, accent: Colo
 ## treatment, everything else rounded volume shading.
 static func _part(ci: CanvasItem, shape: PackedVector2Array, base: Color, alpha: float, s: float,
 		shade_x := INF, light := 0.2, dark := 0.28) -> void:
-	if _is_metal(base):
-		K.metal(ci, shape, base, alpha, s, shade_x)
-	else:
-		K.volume(ci, shape, base, alpha, s, shade_x, light, dark)
-
-
-static func _is_metal(c: Color) -> bool:
-	var steel := c.s < 0.15 and c.v > 0.4 and c.v < 0.88
-	var gold := absf(c.h - GOLD.h) < 0.05 and c.s > 0.5 and c.v > 0.75
-	return steel or gold
+	K.part(ci, shape, base, alpha, s, shade_x, light, dark)
 
 
 # --- Body ---------------------------------------------------------------------------

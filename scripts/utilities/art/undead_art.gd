@@ -42,6 +42,7 @@ static func draw(ci: CanvasItem, o: Vector2, s: float, tint: Color, accent: Colo
 	var head := o + Vector2(2, -48) * s
 	if variant == &"ghoul":
 		head = o + Vector2(10, -34) * s
+	K.occlusion(ci, head + Vector2(0, 11) * s, Vector2(11, 3.5) * s, alpha)
 	_draw_head(ci, head, s, tint, accent, alpha, variant)
 	_draw_front(ci, o, s, tint, accent, alpha, variant)
 
@@ -51,12 +52,12 @@ static func draw(ci: CanvasItem, o: Vector2, s: float, tint: Color, accent: Colo
 static func _draw_skeleton_body(ci: CanvasItem, o: Vector2, s: float, tint: Color, accent: Color, alpha: float,
 		variant: StringName) -> void:
 	for x in [-6.0, 6.0]:
-		K.stroke(ci, o + Vector2(x, -20) * s, o + Vector2(x, -2) * s, 3.0, BONE, alpha, s)
+		K.stroke(ci, o + Vector2(x, -20) * s, o + Vector2(x, -2) * s, 3.0, BONE_DARK if x < 0.0 else BONE, alpha, s)
 		K.ball(ci, o + Vector2(x, -11) * s, 2.4 * s, BONE, alpha, s, false)
 		var foot := K.pts(o, s, [Vector2(x - 3, -3), Vector2(x + 6, -3), Vector2(x + 6, 1), Vector2(x - 3, 1)])
-		K.body(ci, foot, BONE, alpha, s * 0.7)
+		K.part(ci, foot, BONE, alpha, s * 0.7)
 	var pelvis := K.ellipse(o + Vector2(0, -21) * s, Vector2(9, 4) * s, 14)
-	K.body(ci, pelvis, BONE, alpha, s)
+	K.part(ci, pelvis, BONE, alpha, s)
 	# Spine and ribs (behind armour scraps for the warrior).
 	K.stroke(ci, o + Vector2(0, -22) * s, o + Vector2(0, -42) * s, 3.0, BONE_DARK, alpha, s)
 	for i in 4:
@@ -66,7 +67,7 @@ static func _draw_skeleton_body(ci: CanvasItem, o: Vector2, s: float, tint: Colo
 		ci.draw_arc(o + Vector2(0, y) * s, w * s, PI * 0.1, PI * 0.9, 8, K.a(BONE, alpha), 2.0 * s, true)
 	if variant == &"skeleton_warrior":
 		var plate := K.pts(o, s, [Vector2(-11, -26), Vector2(11, -26), Vector2(12, -40), Vector2(-12, -40)])
-		K.body(ci, plate, tint, alpha, s, o.x + 6 * s, 0.2, 0.2)
+		K.part(ci, plate, tint, alpha, s, o.x + 6 * s, 0.2, 0.2)
 		ci.draw_line(o + Vector2(-8, -34) * s, o + Vector2(8, -32) * s, K.a(tint.darkened(0.4), alpha), 1.4 * s)
 	for side in [-1.0, 1.0]:
 		K.ball(ci, o + Vector2(side * 12, -41) * s, 3.4 * s, BONE, alpha, s, false)
@@ -76,54 +77,54 @@ static func _draw_robe(ci: CanvasItem, o: Vector2, s: float, tint: Color, accent
 		variant: StringName) -> void:
 	var robe := K.pts(o, s, [Vector2(-16, 2), Vector2(16, 2), Vector2(12, -30), Vector2(8, -42), Vector2(-8, -42),
 		Vector2(-12, -30)])
-	K.body(ci, robe, tint, alpha, s, o.x + 6 * s)
+	K.part(ci, robe, tint, alpha, s, o.x + 6 * s)
 	# Ragged hem.
 	for i in 5:
 		var x := -14.0 + i * 7.0
 		ci.draw_colored_polygon(K.pts(o, s, [Vector2(x, 1), Vector2(x + 7, 1), Vector2(x + 3.5, 6)]),
 			K.a(tint.darkened(0.2), alpha))
 	var trim := K.pts(o, s, [Vector2(-3, 2), Vector2(3, 2), Vector2(3, -40), Vector2(-3, -40)])
-	K.body(ci, trim, accent.darkened(0.3) if variant != &"gravedigger" else Color(0.4, 0.32, 0.22), alpha, s * 0.6)
+	K.part(ci, trim, accent.darkened(0.3) if variant != &"gravedigger" else Color(0.4, 0.32, 0.22), alpha, s * 0.6)
 	if variant == &"lich":
 		for side in [-1.0, 1.0]:
 			var spike := K.pts(o, s, [Vector2(side * 8, -42), Vector2(side * 18, -50), Vector2(side * 14, -38)])
-			K.body(ci, spike, BONE, alpha, s * 0.8)
+			K.part(ci, spike, BONE, alpha, s * 0.8)
 
 
 static func _draw_ghoul_body(ci: CanvasItem, o: Vector2, s: float, tint: Color, accent: Color, alpha: float) -> void:
 	# Hunched on all fours-ish: crouched legs, long arms, bony back.
 	for x in [-10.0, 0.0]:
 		var leg := K.pts(o, s, [Vector2(x - 4, -2), Vector2(x + 4, -2), Vector2(x + 6, -14), Vector2(x - 2, -16)])
-		K.body(ci, leg, ROT, alpha, s)
+		K.part(ci, leg, ROT, alpha, s)
 	var back := K.pts(o, s, [Vector2(-16, -12), Vector2(10, -16), Vector2(18, -26), Vector2(8, -36), Vector2(-8, -34),
 		Vector2(-18, -22)])
-	K.body(ci, back, ROT.lightened(0.05), alpha, s, o.x + 6 * s)
+	K.part(ci, back, ROT.lightened(0.05), alpha, s, o.x + 6 * s)
 	for i in 4:
 		var p := o + Vector2(-10 + i * 5, -34 + absf(i - 1.5) * 1.5) * s
 		ci.draw_colored_polygon(K.pts(p, s, [Vector2(-2, 1), Vector2(0, -5), Vector2(2, 1)]), K.a(BONE, alpha))
 	var rag := K.pts(o, s, [Vector2(-14, -14), Vector2(8, -17), Vector2(6, -11), Vector2(-12, -9)])
-	K.body(ci, rag, tint, alpha, s)
+	K.part(ci, rag, tint, alpha, s)
 
 
 static func _draw_head(ci: CanvasItem, head: Vector2, s: float, tint: Color, accent: Color, alpha: float,
 		variant: StringName) -> void:
 	if variant == &"ghoul":
 		var face := K.ellipse(head, Vector2(11, 9) * s, 20)
-		K.body(ci, face, ROT.lightened(0.1), alpha, s, head.x + 5 * s)
+		K.part(ci, face, ROT.lightened(0.1), alpha, s, head.x + 5 * s)
 		for ex in [2.0, 8.0]:
 			ci.draw_circle(head + Vector2(ex, -2) * s, 2.6 * s, K.a(Color(0.1, 0.05, 0.05), alpha))
 			ci.draw_circle(head + Vector2(ex, -2) * s, 1.2 * s, K.a(Color(1.0, 0.35, 0.3), alpha))
 		var jaw := K.pts(head, s, [Vector2(2, 4), Vector2(14, 3), Vector2(12, 8), Vector2(3, 8)])
-		K.body(ci, jaw, Color(0.25, 0.08, 0.08), alpha, s * 0.6)
+		K.part(ci, jaw, Color(0.25, 0.08, 0.08), alpha, s * 0.6)
 		for tx in [5.0, 8.0, 11.0]:
 			ci.draw_colored_polygon(K.pts(head, s, [Vector2(tx - 1, 4), Vector2(tx + 1, 4), Vector2(tx, 7)]),
 				K.a(BONE, alpha))
 		return
 	# A skull (under a hood for robed casters).
 	var skull := K.ellipse(head, Vector2(10, 10.5) * s, 22)
-	K.body(ci, skull, BONE, alpha, s, head.x + 5 * s, 0.06, 0.08)
+	K.part(ci, skull, BONE, alpha, s, head.x + 5 * s, 0.06, 0.08)
 	var jaw := K.pts(head, s, [Vector2(-3, 6), Vector2(9, 6), Vector2(8, 11), Vector2(-2, 11)])
-	K.body(ci, jaw, BONE_DARK, alpha, s * 0.7)
+	K.part(ci, jaw, BONE_DARK, alpha, s * 0.7)
 	for tx in [0.0, 3.0, 6.0]:
 		ci.draw_line(head + Vector2(tx, 6) * s, head + Vector2(tx, 10) * s, K.a(K.INK, alpha), 0.9 * s)
 	var glow_color := accent if variant != &"gravedigger" else GHOST
@@ -136,19 +137,19 @@ static func _draw_head(ci: CanvasItem, head: Vector2, s: float, tint: Color, acc
 		&"necromancer", &"gravedigger":
 			var hood := K.pts(head, s, [Vector2(-14, 8), Vector2(-14, -6), Vector2(-4, -15), Vector2(8, -14),
 				Vector2(14, -6), Vector2(11, -7), Vector2(6, -10), Vector2(-6, -9), Vector2(-9, 8)])
-			K.body(ci, hood, tint.darkened(0.15), alpha, s)
+			K.part(ci, hood, tint.darkened(0.15), alpha, s)
 		&"lich":
 			var crown := K.pts(head, s, [Vector2(-10, -7), Vector2(-9, -17), Vector2(-5, -11), Vector2(0, -20),
 				Vector2(5, -11), Vector2(9, -17), Vector2(10, -7)])
-			K.body(ci, crown, Color(0.75, 0.68, 0.4), alpha, s)
+			K.part(ci, crown, Color(0.75, 0.68, 0.4), alpha, s)
 			ci.draw_circle(head + Vector2(0, -12) * s, 1.8 * s, K.a(accent, alpha))
 		&"skeleton_warrior":
 			var helm := K.pts(head, s, [Vector2(-11, 0), Vector2(-10, -10), Vector2(0, -14), Vector2(10, -10),
 				Vector2(11, -3), Vector2(4, -4), Vector2(-4, 2)])
-			K.body(ci, helm, IRON, alpha, s, head.x + 4 * s)
+			K.part(ci, helm, IRON, alpha, s, head.x + 4 * s)
 		&"skeleton_archer":
 			var cap := K.pts(head, s, [Vector2(-11, -3), Vector2(-7, -12), Vector2(6, -13), Vector2(11, -5)])
-			K.body(ci, cap, tint, alpha, s)
+			K.part(ci, cap, tint, alpha, s)
 
 
 static func _draw_back(ci: CanvasItem, o: Vector2, s: float, tint: Color, accent: Color, alpha: float,
@@ -156,7 +157,7 @@ static func _draw_back(ci: CanvasItem, o: Vector2, s: float, tint: Color, accent
 	match variant:
 		&"skeleton_archer":
 			var quiver := K.pts(o, s, [Vector2(-16, -24), Vector2(-9, -26), Vector2(-6, -44), Vector2(-13, -42)])
-			K.body(ci, quiver, WOOD, alpha, s)
+			K.part(ci, quiver, WOOD, alpha, s)
 			for i in 3:
 				K.stroke(ci, o + Vector2(-10 + i * 2, -42) * s, o + Vector2(-8 + i * 2, -50) * s, 1.2, BONE_DARK, alpha, s)
 		&"gravedigger":
@@ -173,7 +174,7 @@ static func _draw_front(ci: CanvasItem, o: Vector2, s: float, tint: Color, accen
 		&"gravedigger":
 			K.stroke(ci, hand + Vector2(-4, 10) * s, hand + Vector2(4, -20) * s, 2.6, WOOD, alpha, s)
 			var blade := K.pts(hand, s, [Vector2(-10, 10), Vector2(2, 8), Vector2(0, 22), Vector2(-8, 22)])
-			K.body(ci, blade, IRON, alpha, s)
+			K.part(ci, blade, IRON, alpha, s)
 		&"skeleton_archer":
 			ci.draw_arc(hand + Vector2(6, 0) * s, 16.0 * s, -PI * 0.42, PI * 0.42, 12, K.a(K.INK, alpha), 4.2 * s, true)
 			ci.draw_arc(hand + Vector2(6, 0) * s, 16.0 * s, -PI * 0.42, PI * 0.42, 12, K.a(WOOD, alpha), 2.6 * s, true)
@@ -182,7 +183,7 @@ static func _draw_front(ci: CanvasItem, o: Vector2, s: float, tint: Color, accen
 			ci.draw_line(top, bottom, K.a(Color(0.85, 0.85, 0.8), alpha), 1.0 * s)
 		&"skeleton_warrior":
 			var shield := K.ellipse(o + Vector2(16, -24) * s, Vector2(9, 12) * s, 18)
-			K.body(ci, shield, WOOD, alpha, s)
+			K.part(ci, shield, WOOD, alpha, s)
 			ci.draw_arc(o + Vector2(16, -24) * s, 9.0 * s, 0, TAU, 16, K.a(IRON, alpha), 2.0 * s)
 			K.ball(ci, o + Vector2(16, -24) * s, 2.6 * s, IRON, alpha, s, false)
 			K.stroke(ci, o + Vector2(10, -20) * s, o + Vector2(24, -52) * s, 2.6, IRON.lightened(0.2), alpha, s)
@@ -221,7 +222,7 @@ static func _draw_banshee(ci: CanvasItem, o: Vector2, s: float, tint: Color, acc
 		ci.draw_polyline(PackedVector2Array([start, start + Vector2(-10, 8) * s, start + Vector2(-18, 20) * s,
 			start + Vector2(-26, 30) * s]), K.a(Color(0.85, 0.9, 1.0, 0.8), alpha), 2.0 * s, true)
 	var face := K.ellipse(o + Vector2(2, -52) * s, Vector2(9, 10) * s, 20)
-	K.body(ci, face, Color(0.88, 0.92, 1.0), alpha, s)
+	K.part(ci, face, Color(0.88, 0.92, 1.0), alpha, s)
 	for ex in [-1.0, 6.0]:
 		ci.draw_circle(o + Vector2(ex, -54) * s, 2.6 * s, K.a(Color(0.08, 0.04, 0.15), alpha))
 	var mouth := K.ellipse(o + Vector2(3, -46) * s, Vector2(3, 4.5) * s, 12)
@@ -235,10 +236,10 @@ static func _draw_banshee(ci: CanvasItem, o: Vector2, s: float, tint: Color, acc
 static func _draw_golem(ci: CanvasItem, o: Vector2, s: float, tint: Color, accent: Color, alpha: float) -> void:
 	for x in [-11.0, 11.0]:
 		var leg := K.pts(o, s, [Vector2(x - 7, 2), Vector2(x + 7, 2), Vector2(x + 6, -20), Vector2(x - 6, -20)])
-		K.body(ci, leg, BONE_DARK, alpha, s)
+		K.part(ci, leg, BONE_DARK, alpha, s)
 	var torso := K.pts(o, s, [Vector2(-22, -16), Vector2(22, -16), Vector2(26, -40), Vector2(14, -54),
 		Vector2(-14, -54), Vector2(-26, -40)])
-	K.body(ci, torso, BONE, alpha, s, o.x + 10 * s, 0.1, 0.2)
+	K.part(ci, torso, BONE, alpha, s, o.x + 10 * s, 0.1, 0.2)
 	for p in [Vector2(-12, -44), Vector2(6, -46), Vector2(-4, -30), Vector2(14, -30), Vector2(-16, -26)]:
 		var c := o + (p as Vector2) * s
 		K.ball(ci, c, 4.6 * s, BONE.lightened(0.04), alpha, s, true)
@@ -250,11 +251,11 @@ static func _draw_golem(ci: CanvasItem, o: Vector2, s: float, tint: Color, accen
 	for side in [-1.0, 1.0]:
 		var arm := K.pts(o, s, [Vector2(side * 22, -50), Vector2(side * 32, -46), Vector2(side * 30, -16),
 			Vector2(side * 22, -18)])
-		K.body(ci, arm, BONE_DARK, alpha, s)
+		K.part(ci, arm, BONE_DARK, alpha, s)
 		K.ball(ci, o + Vector2(side * 27, -14) * s, 6.0 * s, BONE, alpha, s, true)
 	var head := o + Vector2(4, -60) * s
 	var skull := K.ellipse(head, Vector2(8, 8) * s, 18)
-	K.body(ci, skull, BONE, alpha, s)
+	K.part(ci, skull, BONE, alpha, s)
 	for ex in [1.0, 7.0]:
 		K.glow(ci, head + Vector2(ex - 2, 0) * s, 3.0 * s, accent, alpha)
 		ci.draw_circle(head + Vector2(ex - 2, 0) * s, 1.2 * s, K.a(accent.lightened(0.4), alpha))
