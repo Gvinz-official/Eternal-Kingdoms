@@ -5,12 +5,34 @@
 
 | Файл | Куда на itch.io |
 |---|---|
-| `cover_630x500.png` (и `cover_1260x1000.png` для чётких экранов) | Cover image |
-| `banner_960x270.png` | Edit theme → Banner |
+| `cover_630x500.png` (и `cover_1260x1000.png` для чётких экранов; `_ru` — с русским подзаголовком) | Cover image |
+| `page/banner_en.png` / `page/banner_ru.png` (прозрачный фон) | Edit theme → Banner |
+| `page/page_background.png` | Edit theme → Background image |
+| `page/faction_*.png` | картинки внутри описания |
+| `page/description_en.html` / `_ru.html` | описание (режим HTML редактора) |
+| `page/THEME.txt` | цвета и шрифты темы |
+| `page/page_mockup.png` | как будет выглядеть страница |
 | `screenshots/01…10_*.png` (1920×1080) | Screenshots, по порядку номеров |
 | `uploads/EternalKingdoms-0.7.0-windows.zip` | Uploads, отметить **Windows** |
 | `uploads/EternalKingdoms-0.7.0-linux.zip` | Uploads, отметить **Linux** |
 | `uploads/EternalKingdoms-0.7.0-android.apk` | Uploads, отметить **Android** |
+
+## Оформление страницы (Edit theme)
+
+- **Фон:** `#120C1C`, картинка `page_background.png` без повтора, сверху по центру.
+- **Колонка:** `#1E1530`, рамки `#3A2C52`.
+- **Текст** `#E8E0F0`, **ссылки** `#4FE0C0` (бирюза эльфов), **кнопки** `#E8B24A`
+  (золото короны) с текстом `#1E1530`.
+- **Шрифты:** основной Open Sans, заголовки Lato.
+- В описании картинки фракций идут перед текстом о каждой расе. Сначала загрузите
+  их кнопкой «Upload image», затем вставьте HTML.
+
+Как пересоздать арт (обложку, шапку, фон, полосы отрядов):
+
+```bash
+xvfb-run -a godot --path . --audio-driver Dummy --rendering-driver opengl3 --resolution 1260x1000 -s res://tests/tools/render_cover.gd -- --locale=en
+xvfb-run -a godot --path . --audio-driver Dummy --rendering-driver opengl3 --resolution 1920x1080 -s res://tests/tools/render_page_art.gd
+```
 
 ## Поля страницы
 
