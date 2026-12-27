@@ -27,6 +27,7 @@ var current_deck: Array[UnitData] = []
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	InputActions.register()
+	ensure_translations()
 	var saved_locale := ProgressionManager.get_locale()
 	set_locale(saved_locale if not saved_locale.is_empty() else OS.get_locale_language(), false)
 	if ProgressionManager.has_chosen_faction():
@@ -129,6 +130,41 @@ func apply_display_settings() -> void:
 func quit_game() -> void:
 	await AudioManager.shutdown()
 	get_tree().quit()
+
+
+## Texts normally come from the .translation files the editor imports from
+## localization/*.csv. When the game runs from a checkout that was never
+## imported (or the import failed), they are missing and every label shows
+## its raw key, so the CSV is read directly instead.
+func ensure_translations() -> void:
+	for locale in SUPPORTED_LOCALES:
+		var existing := TranslationServer.get_translation_object(locale)
+		if existing != null and existing.locale.begins_with(locale) \
+				and existing.get_message(&"MENU_PLAY") != &"":
+			continue
+		var loaded := load_csv_translation("res://localization/%s.csv" % locale, locale)
+		if loaded != null:
+			TranslationServer.add_translation(loaded)
+
+
+## Reads one language column of a localization CSV ("keys,<locale>").
+static func load_csv_translation(path: String, locale: String) -> Translation:
+	var file := FileAccess.open(path, FileAccess.READ)
+	if file == null:
+		push_warning("GameManager: no translations at %s" % path)
+		return null
+	var header := file.get_csv_line()
+	var column := header.find(locale)
+	if column < 1:
+		return null
+	var translation := Translation.new()
+	translation.locale = locale
+	while not file.eof_reached():
+		var row := file.get_csv_line()
+		if row.size() <= column or row[0].strip_edges().is_empty():
+			continue
+		translation.add_message(row[0], row[column].c_unescape())
+	return translation
 
 
 ## Switches the game language at runtime. Unsupported locales fall back to

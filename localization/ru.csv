@@ -331,7 +331,7 @@ UNIT_SKELETON_ARCHER_DESC,"Дешёвый стрелок. Проклятые к�
 UNIT_SKELETON_WARRIOR_NAME,Скелет-воин
 UNIT_SKELETON_WARRIOR_DESC,"Держит линию мечом и щитом. Первый смертельный удар его не убивает: кости собираются обратно с половиной здоровья."
 UNIT_RISEN_SKELETON_NAME,Восставший
-UNIT_RISEN_SKELETON_DESC,Павший орк, поднятый некромантом. Держится 25 секунд.
+UNIT_RISEN_SKELETON_DESC,"Павший орк, поднятый некромантом. Держится 25 секунд."
 UNIT_GHOUL_NAME,Вурдалак
 UNIT_GHOUL_DESC,"Рвёт орков когтями и лечится, пожирая их: 60 % нанесённого урона возвращается здоровьем."
 UNIT_BANSHEE_NAME,Банши

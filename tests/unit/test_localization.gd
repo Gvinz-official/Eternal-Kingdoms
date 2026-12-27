@@ -54,3 +54,30 @@ func _read_keys(file_name: String) -> Dictionary:
 				fail("duplicate key %s in %s" % [line[0], file_name])
 			keys[line[0]] = line[1]
 	return keys
+
+
+func test_every_csv_row_has_exactly_key_and_text() -> void:
+	for locale in ["en", "ru"]:
+		var file := FileAccess.open("res://localization/%s.csv" % locale, FileAccess.READ)
+		var line := 1
+		file.get_csv_line()
+		while not file.eof_reached():
+			var row := file.get_csv_line()
+			line += 1
+			if row.size() == 1 and row[0].is_empty():
+				continue
+			assert_eq(row.size(), 2, "%s.csv line %d has %d columns (unquoted comma?)" % [locale, line, row.size()])
+
+
+func test_texts_load_straight_from_csv_when_not_imported() -> void:
+	for locale in ["en", "ru"]:
+		var direct := GameManager.load_csv_translation("res://localization/%s.csv" % locale, locale)
+		assert_not_null(direct)
+		var imported := TranslationServer.get_translation_object(locale)
+		assert_eq(direct.get_message_count(), _read_keys("%s.csv" % locale).size(), "%s: every key loads" % locale)
+		# The imported (compressed) translation cannot list its keys, so compare text by text.
+		var differ := 0
+		for key in direct.get_message_list():
+			if direct.get_message(key) != imported.get_message(key):
+				differ += 1
+		assert_eq(differ, 0, "%s: the CSV gives the same texts as the import" % locale)

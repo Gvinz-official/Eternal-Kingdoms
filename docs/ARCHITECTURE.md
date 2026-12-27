@@ -548,6 +548,13 @@ Cartoon Dark Fantasy: чиби-пропорции, крупные выразит
   `UnitPortrait` принимает любой `CombatantData`; `zoom` и `feet_drop`
   настраивают крупность.
 
+## 6l. Локализация без импорта
+
+`GameManager.ensure_translations()` при старте проверяет переводы
+TranslationServer; если импортированного `.translation` нет (свежий клон,
+сбой импорта), он загружает `localization/<locale>.csv` напрямую
+(`load_csv_translation`).
+
 ## 6k. Звёзды уровней
 
 * Сохранение версии 4: ключ `level_stars` (id уровня → 1..3) входит в
